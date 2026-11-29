@@ -132,11 +132,11 @@ What each module is for:
    `Localization`. No other module holds user-facing strings.
 6. **No re-exports.** `@_exported import` is not used.
 7. **Packages.** `Packages/ClamKit` holds every module except the Telegram
-   source. `Packages/SourceTelegram`, created in M2, holds `SourceTelegram` and
-   the TDLib binary and depends on `ClamKit` only for `SourceAPI`. The manifest
-   of `ClamKit` declares no dependency on that package; SwiftPM would allow one
-   (L4), so the boundary check fails on it. `ClamKit` builds and tests without
-   downloading TDLib.
+   source. `Packages/SourceTelegram`, created in stage 3 of `v0.1.0`, holds
+   `SourceTelegram` and the TDLib binary and depends on `ClamKit` only for
+   `SourceAPI`. The manifest of `ClamKit` declares no dependency on that
+   package; SwiftPM would allow one (L4), so the boundary check fails on it.
+   `ClamKit` builds and tests without downloading TDLib.
 8. **Growing.** A new module that fits a layer and its row above (a new
    `Feature…`, `Source…` or `Skin…`) is added by the spec of its epic. A new
    layer or a change of these rules is a new ADR.
@@ -200,3 +200,12 @@ What appears:
   locally."): the boundary check is run by the check command on kyukhin's Mac
   and, as a second line, by the pull-request workflow on GitHub. The modules,
   the rules and the check itself are unchanged.
+- 2026-11-28 and 2026-11-29: the milestones are named as versions, on
+  kyukhin's words of 2026-11-28: "The milestones must be named as versions,
+  plus a wishlist with what is not sorted yet. We start with version 0.1." A
+  milestone is a release to the App Store, on kyukhin's words of 2026-11-29:
+  "No. Milestones are releases to the App Store, redo it." The first release
+  is `v0.1.0`, and the milestones M0 to M5 of the roadmap are its stages 1 to
+  6. Rule 7 says that `Packages/SourceTelegram` is created in stage 3 of
+  `v0.1.0`, "Telegram reads"; it said M2. The rule itself and the decision
+  are unchanged; the status stays `accepted`.

@@ -1,14 +1,14 @@
 # E-01: Stack and project skeleton
 
-> Status: approved by kyukhin 2026-11-27 · Milestone: M0 · Tasks: none yet · Updated: 2026-11-27
+> Status: approved by kyukhin 2026-11-27 · Milestone: v0.1.0 · Epic: #6 · Tickets: none yet · Updated: 2026-11-29
 
 Read first: `docs/architecture/OVERVIEW.md`; ADR-0001 (stack), ADR-0002
 (modules) and ADR-0005 (the review of every pull request), all accepted on
 2026-11-27; `docs/specs/E-03-automated-code-review.md`, the epic that goes
-first in M0. E-03 creates the `Makefile`, the check tool, `.gitignore` and the
-workflow, and this epic adds to them. The split is in the E-03 spec, "What
-moves from E-01 to E-03". Where this spec says "from E-03", that spec owns the
-text.
+first in stage 1 of `v0.1.0`, "Skeleton". E-03 creates the `Makefile`, the
+check tool, `.gitignore` and the workflow, and this epic adds to them. The
+split is in the E-03 spec, "What moves from E-01 to E-03". Where this spec
+says "from E-03", that spec owns the text.
 
 ## Why
 
@@ -21,8 +21,10 @@ onto kyukhin's phone. E-01 covers no MVP item. It prepares:
 - PRD §3: a public repository; no third-party code that sends data anywhere.
 - Invariant 4 in CLAUDE.md: secrets never get into git.
 - PRD §11: Clam builds from a clean clone.
-- Roadmap, M0: kyukhin installs a build from TestFlight, every check passes on
-  a clean clone on kyukhin's Mac, and a PR gets the free checks on GitHub.
+- Stage 1 of `v0.1.0`, "Skeleton", in the description of the milestone on
+  GitHub, "Done when": kyukhin installs a build from TestFlight, every check
+  passes on a clean clone on kyukhin's Mac, and a PR gets the free checks on
+  GitHub.
 
 ## Behavior
 
@@ -91,7 +93,9 @@ it.
 
 ### What kyukhin does by hand, once
 
-Nobody else can do K1 to K5, K7 and K8. K6 is done.
+Nobody else can do K1 to K5, K7 and K8. K6 is done. Whether the others are
+done is the state of their issues on GitHub, assigned to kyukhin: #40 (K1),
+#41 (K2 to K5 and K7) and #42 (K8).
 
 - **K1. The Mac.** Update macOS to 26.6 or a later 26.x (it is 26.5.2) and
   install Xcode 27.x, before the first task of this epic; `xcode-select`
@@ -369,7 +373,8 @@ on the tool's sources once.
    a failure it stays and its path is printed.
 
 For a working tree without changes the copy holds the same files as a fresh
-`git clone` of `HEAD`: this is the "clean clone" of the roadmap and of PRD §11.
+`git clone` of `HEAD`: this is the "clean clone" of stage 1 of `v0.1.0` and of
+PRD §11.
 For a task that is not committed yet it holds what the commit of the task will
 contain, so QA checks it before the commit.
 
@@ -570,16 +575,16 @@ the `secrets` check and the review among them.
 The `MediaSource` contract and the fake source (E-02); the review and the
 first checks (E-03); the license and the README (E-04); the retro look and
 the real icon (E-05); Russian and Greek (E-06); background audio (E-08); the
-CarPlay scene and entitlement (E-09); TDLib (M2); the privacy manifest, which
-arrives with the first API that requires one; the store listing and App
-Review (E-15).
+CarPlay scene and entitlement (E-09); TDLib (stage 3 of `v0.1.0`, "Telegram
+reads"); the privacy manifest, which arrives with the first API that requires
+one; the store listing and App Review (E-15).
 
 ## Test plan
 
 C6 and C8 moved to E-03 whole, and so did a part of C9. Their rows keep their
 numbers and name the criteria of E-03 that replaced them.
 
-| No. | Acceptance criterion | Task | Proved by |
+| No. | Acceptance criterion | Ticket | Proved by |
 |---|---|---|---|
 | C1 | `make clean-check` passes on the repository: in a clean copy, without `Config/Local.xcconfig` and with Xcode 27 as the only tool outside macOS, every step of `make check` passes | — | by hand by QA: the command and its output. Second line: the `check` job on a fresh GitHub runner |
 | C2 | `make test` runs the unit tests of every module of `Packages/ClamKit` on a simulator and exits with an error when a test fails | — | unit: the tests of the version model; by hand by QA: break one assertion and see the error exit |
@@ -619,7 +624,8 @@ Questions 1 to 4 of the first draft are closed:
    checks that need no secrets as a second line that does not block a merge;
    by kyukhin's two answers of 2026-11-27.
 3. **When a build goes to TestFlight:** only on request; not answered,
-   accepted by default on 2026-11-27. Asked again at M4.
+   accepted by default on 2026-11-27. Asked again at stage 5 of `v0.1.0`,
+   "The position is never lost".
 4. **kyukhin's iPhone:** an iPhone 16 with a current iOS, by kyukhin's answer
    of 2026-11-27; the minimum iOS 26.0 stands.
 
@@ -698,3 +704,23 @@ Question 5 is closed with option (a), by kyukhin's "yes" of 2026-11-27:
     that Xcode writes; the formatter covers the sources of the tool; the time
     limits of the two jobs, 30 and 20 minutes; no path filter in
     `.coderabbit.yaml`.
+- 2026-11-28 and 2026-11-29: the plan and the tasks moved from files of the
+  repository to GitHub, on kyukhin's words of 2026-11-28: "This does not fit,
+  it is all wrong. We must work by milestones, epics and tasks in them." The
+  milestones are named as versions, on kyukhin's words of the same day: "The
+  milestones must be named as versions, plus a wishlist with what is not
+  sorted yet. We start with version 0.1." A milestone is a release to the App
+  Store, on kyukhin's words of 2026-11-29: "No. Milestones are releases to
+  the App Store, redo it." The first release is `v0.1.0`, and the milestones
+  M0 to M5 of the roadmap are its stages 1 to 6: M0 is stage 1, "Skeleton",
+  M2 is stage 3, "Telegram reads", and M4 is stage 5, "The position is never
+  lost". References are updated, with no change of behavior or design; the
+  status stays `approved`. The header names the epic issue, #6, and the
+  milestone by its version, and says "Tickets"; the column of the test plan
+  is "Ticket". "Read first", "Why" and "The clean copy" name stage 1 of
+  `v0.1.0`; its text in the description of the milestone on GitHub is what
+  the roadmap said about M0. "Not in E-01" names stage 3 for TDLib, and the
+  closed open question 3 names stage 5. "What kyukhin does by hand, once"
+  names the issues of K1 to K5, K7 and K8. The entry of "Decisions" that
+  cites the roadmap keeps its wording, "M0" included; those words of kyukhin
+  are now in the epic issue of E-03, #8.
