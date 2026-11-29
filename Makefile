@@ -6,7 +6,7 @@ TOOL_PACKAGE := Tools/ClamChecks
 # A compiler warning in the tool fails the build, so it fails lint, test-tools and check.
 SWIFT_FLAGS := -Xswiftc -warnings-as-errors
 # The commands of the check tool that `make lint` runs, one after the other.
-CHECKS := whitespace
+CHECKS := language whitespace tracked-files secrets
 
 .PHONY: lint test-tools check
 

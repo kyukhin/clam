@@ -45,6 +45,52 @@ struct GitRepository {
       .map { Array($0) }
   }
 
+  /// What git says about one path when only the files of the repository are asked.
+  struct IgnoreDecision: Equatable {
+    /// The file that holds the winning pattern, as git prints it (`.gitignore` for the one in
+    /// the root, `.git/info/exclude`, a path below the root, the global excludes file), or nil
+    /// when no pattern matches.
+    let source: String?
+    /// The winning line; a line that starts with `!` re-includes the path.
+    let pattern: String?
+
+    /// True when the `.gitignore` in the root ignores the path: no other file counts.
+    var isIgnoredByRootFile: Bool {
+      source == ".gitignore" && pattern.map { !$0.hasPrefix("!") } == true
+    }
+  }
+
+  /// Asks `git check-ignore` about paths that need not exist, as if none were tracked, and with
+  /// `core.ignorecase` off so that the answer is the same on every machine. The paths must not
+  /// hold a character that git quotes.
+  func ignoreDecisions(for paths: [String]) throws -> [String: IgnoreDecision] {
+    let result = try Self.runGit(
+      [
+        "-c", "core.ignorecase=false", "check-ignore", "--verbose", "--non-matching",
+        "--no-index", "--",
+      ] + paths,
+      in: root, environment: environment)
+    guard result.status == 0 || result.status == 1 else {
+      throw ToolError(description: "git check-ignore failed with status \(result.status)")
+    }
+    var decisions: [String: IgnoreDecision] = [:]
+    for line in String(decoding: result.standardOutput, as: UTF8.self).split(separator: "\n") {
+      let halves = line.split(separator: "\t", maxSplits: 1, omittingEmptySubsequences: false)
+      guard halves.count == 2 else {
+        continue
+      }
+      let fields = halves[0].split(separator: ":", maxSplits: 2, omittingEmptySubsequences: false)
+      guard fields.count == 3 else {
+        continue
+      }
+      decisions[String(halves[1])] =
+        fields[0].isEmpty
+        ? IgnoreDecision(source: nil, pattern: nil)
+        : IgnoreDecision(source: String(fields[0]), pattern: String(fields[2]))
+    }
+    return decisions
+  }
+
   private struct GitResult {
     let status: Int32
     let standardOutput: [UInt8]

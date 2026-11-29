@@ -6,3 +6,9 @@ public protocol Check: Sendable {
 
   func violations(in file: CheckedFile) throws -> [Violation]
 }
+
+/// A check that also looks at the repository as a whole, once per run, and not only at one file
+/// at a time. Its violations are sorted and printed with the others.
+protocol RepositoryCheck: Check {
+  func violations(in repository: GitRepository) throws -> [Violation]
+}

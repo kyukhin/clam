@@ -20,9 +20,9 @@ own the first, the index in `docs/specs/README.md` the second.
 | Specs | `docs/specs/`: E-01, E-03 | Both approved on 2026-11-27, neither implemented |
 | `LICENSE` | the root | MIT |
 | `README.md` | the root | Describes the kit, not the app. E-04 rewrites it |
-| `.gitignore` | the root | Written before the stack was chosen; #36 added the lines for the tool's build output and the editor's files. #38 rewrites it |
+| `.gitignore` | the root | Rewritten by #38 for the Swift stack: it holds the patterns of the table of `tracked-files`, by group, and the check holds it in place. Spec E-03, "The four checks" |
 | `Makefile` | the root | `lint`, `test-tools`, `check`. Spec E-03, "Commands" |
-| `Tools/ClamChecks` | | The check tool `clam-checks`: a Swift package for macOS with tests, no dependency. It has the command `whitespace`; the other three wait for #38. Spec E-03, "The check tool" |
+| `Tools/ClamChecks` | | The check tool `clam-checks`: a Swift package for macOS with tests, no dependency. It has the four commands of E-03: `language`, `whitespace`, `tracked-files` and `secrets`. Spec E-03, "The check tool" |
 | `.github/workflows/ci.yml` | | The workflow with the job `check`, which runs `make check` on the `xcode-27` runner for a pull request into `master` and a push to `master`. The job `compat` is decided for E-01. Spec E-03, "Checks on GitHub: the second line" |
 | `.coderabbit.yaml` | the root | The settings of the review bot. Spec E-03, "`.coderabbit.yaml`". The bot reads it only after kyukhin adds `clam` to its installation (spec E-03, H1) |
 | The repository `kyukhin/clam` on GitHub | | Public. Its settings are in force, see "GitHub" |
@@ -33,18 +33,15 @@ first task that changes something for the user creates it).
 ## Commands
 
 **Exists:** `make lint`, `make test-tools` and `make check` (spec E-03,
-"Commands"). `make lint` runs the check `whitespace`; `make test-tools` runs the
-tests of the tool; `make check` prints the Swift version, then runs both. The
-developer runs `make check`. The other three checks of E-03 (language, files
-that must not be tracked, secrets) are decided and wait for #38. The skills
-of QA (steps 11 and 12) and of the committer ("File hygiene" and "Final check
-before the commit") still hold their own commands; the dispatcher changes them.
+"Commands"). `make lint` runs the four checks (`language`, `whitespace`, `tracked-files`,
+`secrets`), all of them even when one fails; `make test-tools` runs the tests
+of the tool; `make check` prints the Swift version, then runs both. The
+developer runs `make check`.
 
 **Decided:**
 
 | Commands | Owner | Made real by |
 |---|---|---|
-| The three checks of the files that `make lint` does not run yet: language, files that must not be tracked, secrets | spec E-03, "The four checks" | #38 |
 | `make build`, `make test`, `make ui-test`, `make format`, `make archive`, `make clean-check`, `make testflight`. `make lint` and `make check` grow: the formatter, the boundary and dependency checks, the build, the tests, the archive | spec E-01, "Commands" | E-01 |
 
 Who runs what, once it exists. The developer: `make check`. QA and the
@@ -105,8 +102,9 @@ and Greek text lives only here (CLAUDE.md, "Language"):
 - `AppStore/metadata/el/`
 
 The base language is English. These are the paths to exclude in the language
-commands of the QA and committer skills. From E-03 on the `language` check
-holds the same list.
+commands of the QA and committer skills. The `language` check of `make lint`
+holds the same list, in one place in `Tools/ClamChecks` (spec E-03, "The four
+checks"); a test compares it with the row of ADR-0001.
 
 ## Secrets
 

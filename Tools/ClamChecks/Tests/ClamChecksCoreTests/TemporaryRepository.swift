@@ -142,3 +142,23 @@ enum Letters {
   static let cyrillicZhe = String(Unicode.Scalar(0x0416)!)
   static let latinEAcute = String(Unicode.Scalar(0x00E9)!)
 }
+
+extension Letters {
+  /// A character from its code point, for the tests of `language`.
+  static func scalar(_ value: UInt32) -> String {
+    String(Unicode.Scalar(value)!)
+  }
+}
+
+/// A file of the real repository, found from the place of the test source. Used where a test ties
+/// the tool to a document or to a file that the tool does not own.
+enum RepositoryFile {
+  static func read(_ path: String, file: String = #filePath) throws -> String {
+    var url = URL(fileURLWithPath: file)
+    // This file is Tools/ClamChecks/Tests/ClamChecksCoreTests/<name>.swift.
+    for _ in 0..<5 {
+      url.deleteLastPathComponent()
+    }
+    return try String(contentsOf: url.appendingPathComponent(path), encoding: .utf8)
+  }
+}
