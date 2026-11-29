@@ -86,14 +86,14 @@ Assumed, not verified:
 
 | No. | Assumption | Where it gets verified |
 |---|---|---|
-| A1 | **How `kyukhin/clam`, with 0 stars, is treated.** The docs say a review has to be asked for (V2); LibreDict, with 3 stars under the same account, is reviewed without asking (L4). Which of the two holds for `clam` is not known. The limit is taken to be LibreDict's: one review an hour (L5) | The first review: E-03, C10 |
-| A2 | The installation on kyukhin's account is limited to selected repositories and does not include `clam`. This follows from L2 and L4; the token at hand cannot list installations | kyukhin's step H1 of E-03 |
-| A3 | Two minutes are enough to see whether the bot started by itself. Its check appeared after 28 and after 83 seconds in the two cases of L4 | E-03, C10, and the evaluation |
+| A1 | **How `kyukhin/clam`, with 0 stars, is treated.** The docs say a review has to be asked for (V2); LibreDict, with 3 stars under the same account, is reviewed without asking (L4). Which of the two holds for `clam` is not known. The limit is taken to be LibreDict's: one review an hour (L5) | Answered on 2026-11-29 (E-03, C10): `clam` is treated as LibreDict is. The bot starts by itself: its check appeared 11, 12 and 13 seconds after pull requests #49, #50 and #51 of `kyukhin/clam` were opened. Its comment on each reviewed pull request says: "Your plan provides up to 1 included review per hour; 0 remain after this review." |
+| A2 | The installation on kyukhin's account is limited to selected repositories and does not include `clam`. This follows from L2 and L4; the token at hand cannot list installations | Answered on 2026-11-29: on #48 the comment `@coderabbitai review` got no answer before kyukhin added `clam` to the installation (H1 of E-03, issue #43) and was answered 7 seconds after it was posted again, afterwards |
+| A3 | Two minutes are enough to see whether the bot started by itself. Its check appeared after 28 and after 83 seconds in the two cases of L4 | Answered on 2026-11-29 for `clam`: 11 to 13 seconds (A1). The evaluation looks at it again |
 | A4 | PRs from forks are reviewed like any other. The docs state only where the configuration of a fork PR is read from (V7) | The first PR from a fork |
 | A5 | The bot writes in the configured language whatever the language of the PR | PRs here are English anyway |
 | A6 | A reply with a reason in a thread becomes a "learning", and the same finding does not come back | The evaluation after 10 PRs |
 | A7 | The permissions of the App cannot be narrowed for one repository | Not needed unless kyukhin wants fewer |
-| A8 | **What the bot does with the force push of a fold** (Decision, item 8). In LibreDict a force push that brought fixes was reviewed when the hour allowed, and the review posted new comments (L4, L5, L11). A fold brings no new file content. Whether the bot then reviews the folded commit, in full, in part or not at all, and whether that uses the review of the hour, is not known; the docs are silent (V20) | The first PR with a fix round, and the evaluation |
+| A8 | **What the bot does with a force push that brings no new content.** Until 2026-11-28 that was the push of a fold. Since then a fix is folded before it is pushed (Decision, item 8), so the force push of a fix round brings the fix, as in LibreDict, where such a push was reviewed when the hour allowed, with new comments (L4, L5, L11). The first such push on `clam`, on #50, came 4 minutes after the review of the pull request and got "Review rate limited". The case without new content is now a task branch moved onto the fresh `master` (CLAUDE.md, "After a merge"): whether the bot reviews it again, in full, in part or not at all, and whether that uses the review of the hour, is not known; the docs are silent (V20) | The first pull request that is moved after its review, and the evaluation |
 
 ## Options
 
@@ -183,25 +183,29 @@ kyukhin's choice, against the architect's recommendation.**
    date, a link to each thread, what is wrong) to the QA report of the
    ticket, `docs/qa/NNNN.md`, where NNNN is the number of the ticket's issue.
    Then developer → qa → committer: a new commit in the same branch, with a
-   `fix:` subject, pushed by the dispatcher. This is the path kyukhin's own
-   comments on a PR already take.
-   The dispatcher looks for a review of the new commit once, by items 4 and
-   5; within the hour after the first review there is none (L5), and QA's
-   check of the fix stands. A defect found in the fix commit is a stop:
+   `fix:` subject. The dispatcher folds it into the task's commit and pushes
+   the result (item 8). This is the path kyukhin's own comments on a PR
+   already take.
+   The dispatcher looks for a review of the pushed commit once, by items 4
+   and 5; within the hour after the first review there is none (L5), and
+   QA's check of the fix stands. A defect found in that review is a stop:
    kyukhin sees the findings and the options. In a PR that holds documents
    only, a defect goes to the role that owns the document.
 8. **One task, one commit.** `2026-11-27 (kyukhin)`: "we squash into one
    commit and force-push the branch". A fix commit does not reach `master` as
-   a commit of its own. Before the report the dispatcher folds the commits of
-   the branch into the task's commit, checks that the fold changed no file
-   and pushes the branch with `--force-with-lease`. The fold is not the
-   committer's: its agent definition forbids `rebase` and a force push. Its
-   report on a fix commit says whether the message of the task's commit
-   still describes the result. The fold changes no file, so it needs no new
-   QA, and nobody waits for a review of the folded commit. A fix after
-   kyukhin's own comments on a PR is folded the same way. The steps are in
-   CLAUDE.md, "One task, one commit"; the options that were weighed are under
-   "Merging by rebase only" below.
+   a commit of its own, and since 2026-11-28 it does not reach GitHub either:
+   kyukhin answered "3 yes" to "Do I fold a fix into the task's commit before
+   pushing it, not before the report?". Before the push the dispatcher folds
+   the commits of the branch into the task's commit, checks that the fold
+   changed no file and pushes the branch with `--force-with-lease`. A round
+   of fixes is one push, and the review and the `check` job run on the commit
+   that will be merged. The fold is not the committer's: its agent definition
+   forbids `rebase` and a force push. Its report on a fix commit says whether
+   the message of the task's commit still describes the result. The fold
+   changes no file, so it needs no new QA. A fix after kyukhin's own comments
+   on a PR is folded the same way. The steps are in CLAUDE.md, "One task, one
+   commit"; the options that were weighed are under "Merging by rebase only"
+   below.
 9. **No code changes outside the pipeline.** Nobody applies a suggestion of the
    bot on the GitHub page, ticks a box in its comments (L7), or gives it a
    command that changes code (V5) or `@coderabbitai approve`. Every change
@@ -240,7 +244,7 @@ right column is what kyukhin accepted on 2026-11-27.
 | PR description | The bot appends its own block (L7) | The bot's summary stays in its own comment; the description stays the committer's |
 | Answers to threads | From kyukhin's account: "Fixed: …", "Kept as is. …" (L8) | The same forms |
 | Rounds on one PR | Up to five reviews, each more than an hour after the one before (L9) | One fix round, then a stop for kyukhin |
-| Fixes after a review | Folded into the commit and force-pushed, or separate `fix` commits (L9) | A `fix` commit first, folded into the task's commit and force-pushed before the report: one commit per task on `master`, the way of LibreDict's PR 384 (item 8) |
+| Fixes after a review | Folded into the commit and force-pushed, or separate `fix` commits (L9) | A `fix` commit first, folded into the task's commit before it is pushed, so a round of fixes is one force push: one commit per task on `master`, the way of LibreDict's PR 384 (item 8) |
 | Merge | Rebase only | Rebase only (L10) |
 
 ### When CodeRabbit is unsuitable, and the fallback
@@ -287,9 +291,9 @@ Harder, and what we risk:
   and all signing material is on the Mac (E-01).
 - **The review is scarce: one an hour** (L5, A1). With two developers working
   in parallel the second PR of an hour gets none, and the commit of a fix
-  round is rarely reviewed again. Whether a review of `clam` also has to be
-  asked for each time, as the docs say for small repositories, is not known
-  (A1); the step works either way.
+  round is rarely reviewed again: the first one, on #50, was not (A8). A
+  review of `clam` does not have to be asked for, against what the docs say
+  for small repositories (A1); the step works either way.
 - **The report comes later,** by the length of the review: up to 15 minutes,
   and up to 30 more when the limit ends soon.
 - **A fix round is expensive:** a second run of the developer, QA and the
@@ -301,12 +305,13 @@ Harder, and what we risk:
   What a fix round changed is not a commit on `master`: it is read on the PR
   page, in the threads, in their answers and in the comparison GitHub keeps
   for a force push.
-- **Every fold is one more push.** The `check` job starts again on the folded
-  commit, and the PR page no longer shows the result it had on the same
-  files. The bot can answer the push with a review (L11, A8): such a review
-  comes after the dispatcher's answers, can come after the report, and can
-  use the one review of the hour (L5), which the next PR then lacks. As
-  CLAUDE.md stands on 2026-11-27, the dispatcher waits for neither.
+- **A fix round is one force push,** of the folded commit (item 8). The
+  `check` job and the bot see the commit that will be merged, and no push
+  follows the dispatcher's answers. The bot can answer the push with a
+  review (L11): the dispatcher looks for it once, before the report (item
+  7), and it can use the one review of the hour (L5), which the next PR then
+  lacks. Until 2026-11-28 the fold was a second push, after the answers;
+  that is the hole kyukhin's decision of that day closed.
 - **The dispatcher judges findings.** What bounds it: every "kept as is"
   carries a public reason, doubt means defect, design questions go to the
   architect.
@@ -335,11 +340,14 @@ What appears:
 
 This ADR proposed the wording of the review step for CLAUDE.md and for two
 skills. The dispatcher applied it on 2026-11-27, after kyukhin's answers, in
-the M2 wording described below; the commit is "docs: Add the review step and
-one-commit merges to the kit". The proposed text is no longer kept here: a
-second copy would drift. CLAUDE.md and the two skills hold the text in force.
-Where this ADR and the kit differ about a step, the kit says what is done and
-this ADR says why.
+the M2 wording described below; on `master` it is the commit `778e67b`,
+"docs: Add the review step and the delivery rules to the kit" (pull request
+#2). On 2026-11-28, before that pull request was merged, kyukhin moved the
+fold from before the report to before the push, and the commit holds that
+wording. The proposed text is no longer kept here: a second copy would
+drift. CLAUDE.md and the two skills hold the text in force. Where this ADR
+and the kit differ about a step, the kit says what is done and this ADR says
+why.
 
 ### Merging by rebase only
 
@@ -358,6 +366,10 @@ wordings were offered to kyukhin:
 | Costs | The history of `master` shows the fixes | A branch is rewritten after QA and after the review; an answer cannot name the commit of a fix; every fold is one more push for the `check` job and for the bot |
 | In LibreDict | PR 370 | PR 384 |
 
+The table is the offer of 2026-11-27. The last cost of M2, one more push for
+every fold, held for M2 as it was applied that day. Since 2026-11-28 the fold
+comes before the push and is no push of its own (item 8).
+
 The architect recommended M1: it rewrites nothing after QA and needs no new
 permission. `2026-11-27 (kyukhin)`, asked how fixes reach `master`: "4 we
 squash into one commit and force-push the branch". That is M2, against the
@@ -374,7 +386,7 @@ recommendation, and it is also the standing permission M2 needs; CLAUDE.md,
 | `CLAUDE.md` | "Git and GitHub": "PR.", "One task, one commit", "Merging", "kyukhin's comments on a PR" | Items 3 and 8 |
 | `CLAUDE.md` | "Review of a pull request", steps 1 to 6 | Items 4 to 7, 10 and 11 |
 | `CLAUDE.md` | "Standing permissions of kyukhin" | Commenting for the review (item 12); folding and force-pushing a task branch (item 8) |
-| `CLAUDE.md` | "What not to do", the last item | Item 9 |
+| `CLAUDE.md` | "What not to do", the item about the suggestions of the review bot | Item 9 |
 | `.claude/skills/committer/SKILL.md` | "Branch", the last item; "History", the last item; the report line `FOLDED MESSAGE` | The `fix:` commit, and what the dispatcher needs for the fold |
 | `.claude/skills/developer/SKILL.md` | "Before writing code", step 2; "Return from QA or from the review" | The developer reads "Review findings" and fixes only them |
 
@@ -390,15 +402,19 @@ The proposal was written for M1 and before kyukhin's answers.
 2. The fold is the dispatcher's. The M2 column of the proposal gave it to the
    committer, with `git rebase -i --autosquash`; the committer's agent
    definition forbids `rebase` and a force push.
-3. The typical task cycle ends with "fold into one commit" before the report,
-   and step 6 of "Review of a pull request" is "Fold and report": the
-   dispatcher waits neither for the `check` job nor for a review of the folded
-   commit.
+3. The fold is in the typical task cycle and in "Review of a pull request".
+   As applied on 2026-11-27 it came last: the cycle ended with "fold into one
+   commit" before the report, and step 6 was "Fold and report". Since
+   2026-11-28 it comes before the push: the fix round of the cycle ends with
+   "fold → push", step 4 folds, pushes and looks once for the review of the
+   pushed commit, and step 6 is "Report". The dispatcher does not wait for
+   the `check` job.
 4. An answer and the line "Review" of the report name no commit: `Fixed:
    <what changed>.` and "A fixed". The proposal had "Fixed in <hash>" in both.
-5. "kyukhin's comments on a PR": the new commit is folded before the next
-   report. Any other `--amend`, `rebase` or force push still needs kyukhin's
-   explicit request.
+5. "kyukhin's comments on a PR": the new commit is folded before it is
+   pushed; until 2026-11-28, before the next report. Any other `--amend`,
+   `rebase` or force push needs kyukhin's explicit request or another
+   standing permission of CLAUDE.md.
 6. "Standing permissions of kyukhin": the item about commenting reads "yes"
    with kyukhin's words and has no fallback for a "no"; it ends with "Nothing
    else is posted in kyukhin's name without asking." A second new item holds
@@ -412,8 +428,10 @@ The proposal was written for M1 and before kyukhin's answers.
 
 Applied as proposed: the diagram of the pipeline, stop rules 8 and 9, the
 line "GitHub check" of the report and the sentence after its template, the
-item "PR.", the introduction and steps 1 to 4 of "Review of a pull request",
-the last item of "What not to do", and both changes of the developer's skill.
+item "PR.", the introduction and steps 1 to 4 of "Review of a pull request"
+(step 4 without the fold, which it holds since 2026-11-28), the item of "What
+not to do" about the suggestions of the review bot, and both changes of the
+developer's skill.
 
 ## Sources
 
@@ -473,3 +491,24 @@ the last item of "What not to do", and both changes of the developer's skill.
   "Context" and "Options" cite the roadmap as it was on 2026-11-27. It is no
   file any more: its milestones and epics are on GitHub, E-03 as issue #8.
   The fold of a fix is still to be aligned, as the line above says.
+- 2026-11-29: aligned by the architect at the closing pass of E-03, from the
+  follow-ups issue #46. No decision changes; the status stays `accepted`.
+  - The fold, as kyukhin decided on 2026-11-28: decision items 7 and 8, the
+    row "Fixes after a review" of the comparison with LibreDict, the
+    consequence about the push of a fold, and points 3 and 5 of the list of
+    differences say "before it is pushed" and what follows from it.
+  - The first reviews on `kyukhin/clam` answer A1, A2 and A3: the bot starts
+    by itself within 13 seconds, one review an hour is included, and the
+    installation did not cover `clam` before H1. A8 is reworded: the force
+    push of a fix round now brings the fix, and the open case is a branch
+    moved onto the fresh `master`. The numbers were read through the GitHub
+    API on 2026-11-29 and are also in the test plan of the E-03 spec (C9,
+    C10).
+  - "The kit text" names the commit of the kit as it is on `master`,
+    `778e67b`. The table "Where the text in force is" names the item of "What
+    not to do" by what it says: it is no longer the last one.
+  - Added the same day, after QA check 1 of #46 (`docs/qa/0046.md`, N4): a
+    paragraph under the table of M1 and M2 says that the table is the offer
+    of 2026-11-27 and that its last cost of M2, one more push for every
+    fold, ended on 2026-11-28. "The kit text" says that the commit on
+    `master` already holds the wording of 2026-11-28.

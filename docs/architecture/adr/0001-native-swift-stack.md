@@ -189,7 +189,9 @@ Harder, and what we risk:
   download has to resume correctly in every case (E-18).
 - **kyukhin's Mac needs macOS 26.6 or a later 26.x and Xcode 27** before the
   first task (L1). Staying on macOS 26.x, not 27, keeps Xcode 26 usable until
-  E-09 is done.
+  E-09 is done. Met on 2026-11-29: macOS 26.7.3 and Xcode 27.2. Since that
+  day the Mac has no Xcode 26; the copy that E-09 needs is installed again
+  from the `.xip` (spec E-01, K1; #40).
 - **One Mac decides.** The checks that count and every TestFlight build run on
   kyukhin's Mac. The hosted runner only informs, so no clean machine stands
   between a change and `master`; a clean copy of the repository stands in for
@@ -258,3 +260,13 @@ What appears:
   2026-11-27, whose M1 is stage 2 of `v0.1.0`, "Retro shell", and whose M7 is
   the release `v0.5.0`, "Car". The plan itself is on GitHub now, not in a
   file.
+- 2026-11-29: the state of kyukhin's Mac moved on from L1 and L2, which stay
+  as the record of 2026-11-27. The Mac runs macOS 26.7.3 (QA read that on
+  2026-11-28, `docs/qa/TASK-003.md`) and Xcode 27.2 with Swift 6.4.2, and
+  has no Xcode 26: the App Store updated the one copy in place (#40). Its
+  simulator runtimes are still iOS 17.5 and iOS 26.4. The consequence about
+  the Mac says so. No decision changes, and the status stays `accepted`: the
+  row "Toolchain" asks for Xcode 27.x for the checks and the builds, which
+  the Mac now has, and the build with Xcode 26.6 is the job `compat` on
+  GitHub (spec E-01). What L2 and A4 need, the Simulator of an Xcode 26.x,
+  has to be back on the Mac before E-09 (spec E-01, K1).

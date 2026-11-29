@@ -107,6 +107,12 @@ tickets: the architect drafts the tickets and writes the names into the plan,
 the dispatcher creates the issues and writes their numbers into the header.
 That is not an edit of the spec and needs no new approval.
 
+The header names the milestone and the epic issue. It does not name the stage
+of the release: the last line of the epic issue does, and the description of
+the milestone lists the stages. A spec that needs the stage for its reasoning
+names it in "Why" (2026-11-29, architect: a second place for the stage would
+have to follow every move of an epic).
+
 ## Index
 
 | Spec | Status | Epic |

@@ -74,7 +74,7 @@ You do not fit the spec to the code and do not edit it.
 12. **Language.** Everything the task adds or changes is in English: code,
     comments, base UI strings, documents, the CHANGELOG (CLAUDE.md, "Language").
     Russian and Greek appear only in the localization resources listed in OVERVIEW.
-    `git diff -U0 -- . ':(exclude)<localization path>' | perl -CSD -ne 'print if /\p{Cyrillic}|\p{Greek}/'`
+    `git diff -U0 -- . ':(exclude)<localization path>' | perl -CSD -ne 'print if /\p{Script=Cyrillic}|\p{Script=Greek}/'`
     prints nothing; read new untracked files the same way. Any hit is a FAIL.
     A new or changed UI string without its Russian and Greek translations is a
     FAIL too.

@@ -1,6 +1,6 @@
 # E-01: Stack and project skeleton
 
-> Status: approved by kyukhin 2026-11-27 · Milestone: v0.1.0 · Epic: #6 · Tickets: none yet · Updated: 2026-11-29
+> Status: approved by kyukhin 2026-11-27 · Milestone: v0.1.0 · Epic: #6 · Tickets: #52 (T1), #53 (T2), #54 (T3), #55 (T4), #56 (T5), #57 (T7), #58 (T8), #59 (T9); T6 is not cut yet · Updated: 2026-11-29
 
 Read first: `docs/architecture/OVERVIEW.md`; ADR-0001 (stack), ADR-0002
 (modules) and ADR-0005 (the review of every pull request), all accepted on
@@ -93,18 +93,26 @@ it.
 
 ### What kyukhin does by hand, once
 
-Nobody else can do K1 to K5, K7 and K8. K6 is done. Whether the others are
-done is the state of their issues on GitHub, assigned to kyukhin: #40 (K1),
-#41 (K2 to K5 and K7) and #42 (K8).
+Nobody else can do K1 to K5, K7 and K8. K6 is done, and so is the first part
+of K1. Whether the others are done is the state of their issues on GitHub,
+assigned to kyukhin: #40 (K1; open for its second part), #41 (K2 to K5 and
+K7) and #42 (K8).
 
-- **K1. The Mac.** Update macOS to 26.6 or a later 26.x (it is 26.5.2) and
-  install Xcode 27.x, before the first task of this epic; `xcode-select`
-  points to Xcode 27. Keep an Xcode 26.x next to it, because E-09 needs its
-  Simulator: an update through the App Store replaces Xcode 26, so rename the
-  old `Xcode.app` first. Do not move to macOS 27 before E-09 is done: Xcode
-  26, the only Xcode with the CarPlay window in its Simulator, is not
-  supported there (ADR-0001). E-03 does not wait for K1: its tool builds with
-  the Xcode 26.4 the Mac has today.
+- **K1. The Mac.** Two parts.
+  1. macOS 26.6 or a later 26.x, and Xcode 27.x as the Xcode that
+     `xcode-select` points to, before the first task of this epic. Done: on
+     2026-11-29 the Mac runs macOS 26.7.3, and Xcode 27.2 is
+     `/Applications/Xcode.app` and is selected.
+  2. An Xcode 26.x next to it, as `/Applications/Xcode-26.app`, before E-09
+     (#14), whose probe needs its Simulator. No task of this epic needs it.
+     Not done: since 2026-11-29 the Mac has no Xcode 26. The copy has to be
+     the `.xip` from developer.apple.com: it carries no App Store receipt, so
+     the App Store does not update it. Renaming a copy that the App Store
+     installed does not protect it: on 2026-11-29 the App Store updated the
+     renamed copy in place, from 26.4 to 27.2 (#40).
+
+  Do not move to macOS 27 before E-09 is done: Xcode 26, the only Xcode with
+  the CarPlay window in its Simulator, is not supported there (ADR-0001).
 - **K2. The App ID.** developer.apple.com → Certificates, Identifiers &
   Profiles → Identifiers → new App ID, explicit, bundle id `com.kyukhin.Clam`,
   no capabilities.
@@ -279,6 +287,31 @@ them.
   - fixtures are stored only for `boundaries` and `dependencies`;
   - the time limits of the two jobs (see "Checks on GitHub");
   - `.coderabbit.yaml` gets no path filter in this epic.
+- 2026-11-29 (architect): K1 follows what happened on the Mac. The App Store
+  updated the one Xcode of the Mac in place, to 27.2, although the copy had
+  been renamed as K1 advised (#40). Nothing that was decided changes: the
+  checks and the builds use Xcode 27.x (ADR-0001), the build with Xcode 26.6
+  is the job `compat` on GitHub, and no check on the Mac needs a second
+  Xcode. The Xcode 26.x on the Mac is for the Simulator of E-09 only; K1
+  says where the copy has to come from, and that E-01 does not wait for it.
+- 2026-11-29 (architect): details fixed while the epic was cut into tickets,
+  each in its place under "Design"; none changes what kyukhin sees on the
+  phone, runs on the Mac or reads on GitHub:
+  - the commands write their build output under `DerivedData/` of the tree
+    they run in and print the version of their Xcode;
+  - `swift format` reads the Swift files of the checked set;
+  - the snapshot id is the id of the git tree of the clean copy;
+    `make clean-check` prints it, and a delivery stops if its copy does not
+    have the confirmed id;
+  - the version and the build number of a build that is no delivery are set
+    in `Config/Base.xcconfig`;
+  - what `dependencies` counts as a dependency, a binary target included,
+    and how a line of `Config/allowed-dependencies.txt` names one;
+  - `release-guard` reads `Config/Local.xcconfig`, which is outside the
+    checked set; the four values there are plain `KEY = value` lines;
+  - each task adds the exceptions of `whitespace` for the files it creates;
+  - the test plan gets the rows C13 and C14 for what "Project settings" and
+    "Checks" say and no row proved.
 
 ## Design
 
@@ -345,13 +378,41 @@ shows every command as it is when this epic is implemented.
 
 The simulator is picked by a script from the ones installed: an iPhone on the
 newest iOS runtime. No device name is written into the Makefile or the
-workflow. The Xcode is the one `xcode-select` points to, or `DEVELOPER_DIR`.
-From the first task of this epic that is Xcode 27 (K1).
+workflow. The Xcode is the one `xcode-select` points to, or `DEVELOPER_DIR`:
+on the Mac that is Xcode 27.2 since 2026-11-29 (K1).
 
-`swift format` covers every Swift file of the repository: the app, the UI
-tests, `Packages/` and `Tools/ClamChecks`. E-03 writes the tool before
-`.swift-format` exists, so the task that adds the formatter runs `make format`
-on the tool's sources once.
+`make build`, `make test`, `make ui-test` and `make archive` first print the
+version of the Xcode they run with, as `make check` prints the version of
+Swift (E-03): the log of a job names its Xcode. They write their build
+output, the test results and the unsigned archive included, under
+`DerivedData/` in the root of the tree they run in; the tool builds under
+`Tools/ClamChecks/.build/`. git ignores both, so the output of a clean copy
+is inside the copy.
+
+Read on the Mac on 2026-11-29, with Xcode 27.2 and a throwaway package whose
+deployment target is iOS 26.0: the installed runtimes are iOS 26.4 and iOS
+17.5, and none of iOS 27; `xcodebuild` builds the package for the iOS
+Simulator and lists the iPhones of the iOS 26.4 runtime among the
+destinations it accepts. No test was run on a simulator. `.iOS(.v26)` in a
+package manifest needs `swift-tools-version: 6.2` or later.
+
+Read again the same day, while the epic was cut into tickets, with a second
+throwaway package (two targets, a String Catalog, one Swift Testing test):
+`xcodebuild test` runs the test on the iPhone 17 simulator of the iOS 26.4
+runtime and passes, also with the reduced environment of the clean copy, and
+leaves no simulator booted; `xcodebuild build` for `generic/platform=iOS`
+passes with the iOS 27.2 SDK and no iOS 27 runtime; a compiler warning fails
+the build of a package target both with the build setting
+`SWIFT_TREAT_WARNINGS_AS_ERRORS=YES` on the command line and with
+`.treatAllWarnings(as: .error)` in the manifest. `make check` of E-03 passes
+with the reduced environment.
+
+`swift format` covers every Swift file of the checked set (E-03, "The check
+tool"): the app, the UI tests, `Packages/` and `Tools/ClamChecks`, and no
+build output. E-03 writes the tool before `.swift-format` exists, so the task
+that adds the formatter runs `make format` on the tool's sources once. With
+the defaults of the `swift format` of Xcode 27.2 (6.4.4)
+`swift format lint --strict` reports nothing on those sources (2026-11-29).
 
 ### The clean copy
 
@@ -378,14 +439,18 @@ PRD §11.
 For a task that is not committed yet it holds what the commit of the task will
 contain, so QA checks it before the commit.
 
-The snapshot id of a tree is the git hash of the files in its clean copy. The
-same files give the same id.
+The snapshot id of a tree is the git hash of the files in its clean copy: the
+id of the git tree of the copy's one commit. The same files give the same id.
+`make clean-check` prints it before it runs the checks.
 
 ### Project settings
 
 - Bundle id `$(CLAM_BUNDLE_ID)`, default `com.kyukhin.Clam` in
   `Config/Base.xcconfig`. Display name `Clam`. Deployment target iOS 26.0.
-  iPhone only.
+  iPhone only. The version, `0.1.0`, and the build number of a build that is
+  no delivery, `1`, are the build settings `MARKETING_VERSION` and
+  `CURRENT_PROJECT_VERSION` in `Config/Base.xcconfig`; a delivery sets the
+  second on the command line (see "TestFlight delivery").
 - Swift language mode 6 in the app target and in every module. Warnings are
   errors.
 - `Config/Base.xcconfig` ends with an optional include of
@@ -409,7 +474,10 @@ with no dependencies, the checked set, the output format, the exit statuses
 and four commands, `language`, `whitespace`, `tracked-files` and `secrets`
 (E-03, "The check tool" and "The four checks"). This epic adds three commands,
 each with tests; the tool then has seven. The new commands use the same
-output format and exit statuses and read only files of the checked set.
+output format and exit statuses. `boundaries` and `dependencies` read only
+files of the checked set. `release-guard` also reads `Config/Local.xcconfig`,
+which git ignores, and looks at the key file without opening it; a refusal
+that is about no file of the repository is a line `release-guard: message`.
 `make lint` runs all but `release-guard`.
 
 1. **`boundaries`:** the rules of ADR-0002, "How violations are caught".
@@ -423,6 +491,18 @@ On the repository `boundaries` and `dependencies` read the Xcode project,
 `App/`, `UITests/`, the packages under `Packages/` and the manifest of the
 tool. They do not read the fixtures under the tests of the tool.
 
+**What `dependencies` counts.** A dependency is a package that a manifest or
+the Xcode project names by a URL or by a registry identity, and a binary
+target of a manifest. A line of `Config/allowed-dependencies.txt` is that URL
+or identity, or the name of a binary target that a manifest names by a path,
+written exactly as it is declared. An empty line and a line that starts with
+`#` are no entries: "empty" means no entry. A package named by a path that
+leads outside the repository fails and cannot be listed: a clean clone does
+not have it. A package of the repository named by a path inside it is no
+dependency; the project names `Packages/ClamKit` so. The check does not see a
+library that is put into the repository as files: QA's reading of the diff
+and the size limit of `tracked-files` do.
+
 **Fixtures.** The rule of E-03 stands: a fixture that breaks one of its four
 checks is built by the test at run time. The fixture packages of `boundaries`
 (ADR-0002) and the fixtures of `dependencies` break none of the four and are
@@ -434,10 +514,13 @@ nothing. `tracked-files`: nothing, unless a new kind of output appears (see
 "Layout"). `whitespace` gets exceptions, which E-03 leaves to this epic: only
 for a file that Xcode writes in its own format, by a path pattern, and only
 for the rule that the file breaks. A file written by hand gets none. Known on
-2026-11-27: the project file, `*.pbxproj`, is indented with tabs (W2). The
-task that creates the project, the Info.plist, the String Catalog and the
-asset catalog runs `whitespace` on them as Xcode 27 writes them and adds what
-else they need. Each exception has a tool test and a line in "History".
+2026-11-27: the project file, `*.pbxproj`, is indented with tabs (W2). Known
+on 2026-11-29: a String Catalog, `*.xcstrings`, ends without a line feed (W5)
+when Xcode's own tool writes it (`xcrun xcstringstool sync`, Xcode 27.2).
+Each task that creates such a file (the project and its scheme, the
+Info.plist, the String Catalog, the asset catalog) runs `whitespace` on it as
+Xcode 27 writes it and adds what else it needs. Each exception has a tool
+test and a line in "History".
 
 ### Checks on GitHub: the second line
 
@@ -452,9 +535,9 @@ written there still holds. This epic changes three things:
   30 minutes.
 - A new job `compat`, on the runner `macos-26` with Xcode 26.6:
   `make build test`, with a time limit of 20 minutes. It builds and tests the
-  app and `Packages/ClamKit` only. From the first task of this epic no check
-  builds the tool with Xcode 26: the line of E-03 about Xcode 26.4 describes
-  the Mac before K1.
+  app and `Packages/ClamKit` only. No check builds the tool with Xcode 26:
+  it is built with Xcode 27.x, on the Mac and in `check` (E-03, "The check
+  tool").
 - Both jobs keep the test results of a failed run with
   `actions/upload-artifact`, GitHub's own action, pinned to a full commit
   hash.
@@ -506,10 +589,13 @@ With `CONFIRM` it works in this order and stops at the first failure:
    It refuses and names the reason unless all of these hold:
    - `CONFIRM` is the snapshot id of the tree as it is now;
    - the selected Xcode is 27.x;
-   - `Config/Local.xcconfig` gives the four values of "Project settings";
+   - `Config/Local.xcconfig` gives the four values of "Project settings", each
+     on one line of the form `KEY = value` with a value that is not empty: the
+     guard and the script read that file themselves;
    - the key file `~/.appstoreconnect/private_keys/AuthKey_<CLAM_ASC_KEY_ID>.p8`
      exists and only its owner can read it.
-2. **Checks.** It makes the clean copy and runs `make check` in it.
+2. **Checks.** It makes the clean copy, stops if the snapshot id of the copy
+   is not `CONFIRM`, and runs `make check` in it.
 3. **Archive.** It archives the Release configuration in the copy, signed
    manually, with the build number set to the UTC time. The values of
    `Config/Local.xcconfig` are passed to `xcodebuild` as build settings; the
@@ -530,8 +616,9 @@ printed. It does not stop a deliberate run.
 
 The upload goes to TestFlight only. Nothing is submitted to App Review in E-01.
 
-Checked on 2026-11-27 on kyukhin's Mac with Xcode 26.4: `xcodebuild -help`
-lists the options for the key (`-authenticationKeyPath`, `-authenticationKeyID`,
+Checked on 2026-11-27 on kyukhin's Mac with Xcode 26.4, and again on
+2026-11-29 with Xcode 27.2: `xcodebuild -help` lists the options for the key
+(`-authenticationKeyPath`, `-authenticationKeyID`,
 `-authenticationKeyIssuerID`) and the export option
 `testFlightInternalTestingOnly`; `altool --help` names
 `~/.appstoreconnect/private_keys/` among the folders it searches. Apple's help
@@ -584,23 +671,44 @@ one; the store listing and App Review (E-15).
 C6 and C8 moved to E-03 whole, and so did a part of C9. Their rows keep their
 numbers and name the criteria of E-03 that replaced them.
 
+The tickets, in the order of work: T1, the formatter; T2, `Packages/ClamKit`
+with its two modules and `make test`; T3, the Xcode project, the app and the
+commands that build it; T4, the job `compat`; T5, `dependencies`; T6,
+`boundaries`; T7, the clean copy; T8, `release-guard` and the snapshot id;
+T9, `make testflight`. T6 is cut after kyukhin's answer to ADR-0006, which
+decides what the test target of a skin may import; no other ticket waits for
+that answer.
+
+Rows with more than one ticket. C1: T3 proves that `make check` holds every
+step and passes in the working tree without `Config/Local.xcconfig`; T7
+proves the clean copy. C9: T3 grows `make check` and raises the time limit of
+`check`; T4 adds `compat` and the artifacts and corrects the limits after the
+first runs. C10: T8 proves the refusals and the snapshot id by the tests of
+the tool; T9 proves the plan by hand and the order of the delivery by QA's
+reading of the scripts. C13: T2 proves the settings of the package and of its
+modules, T3 those of the project and of the app. C14: T2 and T3 each prove
+the exceptions for the files they create.
+
 | No. | Acceptance criterion | Ticket | Proved by |
 |---|---|---|---|
-| C1 | `make clean-check` passes on the repository: in a clean copy, without `Config/Local.xcconfig` and with Xcode 27 as the only tool outside macOS, every step of `make check` passes | — | by hand by QA: the command and its output. Second line: the `check` job on a fresh GitHub runner |
-| C2 | `make test` runs the unit tests of every module of `Packages/ClamKit` on a simulator and exits with an error when a test fails | — | unit: the tests of the version model; by hand by QA: break one assertion and see the error exit |
-| C3 | `make ui-test` starts the app in a simulator and finds the three lines of the screen | — | UI test |
-| C4 | `make lint` runs `swift format lint --strict` before the commands of the check tool, exits with an error on a formatting violation and passes on the repository. As in E-03, every step runs even when another failed. `make check` includes it | — | by hand by QA: add a formatting violation and a violation of one check of E-03, see both reported by one run of `make lint`, and the error exit of `make lint` and of `make check` |
-| C5 | The boundary check fails on each of: a library target with a `Source…` or `Skin…` module in its dependency closure; `ClamKit` depending on the Telegram package; an import the layer table forbids; SwiftUI, UIKit or CarPlay imported by a core module; `@_exported import`. It passes on the repository | — | tool tests: one fixture per case and a clean fixture |
+| C1 | `make clean-check` passes on the repository: in a clean copy, without `Config/Local.xcconfig` and with Xcode 27 as the only tool outside macOS, every step of `make check` passes | T3, T7 | by hand by QA: the command and its output. Second line: the `check` job on a fresh GitHub runner |
+| C2 | `make test` runs the unit tests of every module of `Packages/ClamKit` on a simulator and exits with an error when a test fails | T2 | unit: the tests of the version model; by hand by QA: break one assertion and see the error exit |
+| C3 | `make ui-test` starts the app in a simulator and finds the three lines of the screen | T3 | UI test |
+| C4 | `make lint` runs `swift format lint --strict` before the commands of the check tool, exits with an error on a formatting violation and passes on the repository. As in E-03, every step runs even when another failed. `make check` includes it | T1 | by hand by QA: add a formatting violation and a violation of one check of E-03, see both reported by one run of `make lint`, and the error exit of `make lint` and of `make check` |
+| C5 | The boundary check fails on each of: a library target with a `Source…` or `Skin…` module in its dependency closure; `ClamKit` depending on the Telegram package; an import the layer table forbids; SwiftUI, UIKit or CarPlay imported by a core module; `@_exported import`. It passes on the repository | T6 | tool tests: one fixture per case and a clean fixture |
 | C6 | Moved to E-03 whole: the `language` check is C1 there. Nothing is checked under this number in E-01 | — | E-03, C1 |
-| C7 | The dependency check fails on a dependency that is not in `Config/allowed-dependencies.txt`. The file is empty and the app links no third-party code | — | tool tests on fixtures; the check on the repository |
+| C7 | The dependency check fails on a dependency that is not in `Config/allowed-dependencies.txt`. The file is empty and the app links no third-party code | T5 | tool tests on fixtures; the check on the repository |
 | C8 | Moved to E-03 whole: the `tracked-files` check and `.gitignore` are C3 there, with a wider list of patterns and a size limit. Nothing is checked under this number in E-01 | — | E-03, C3 |
-| C9 | When this epic is implemented, `.github/workflows/ci.yml` runs two jobs on a pull request into `master` and on a push to `master`: `check`, with the single command `make check`, which now holds every check, on `xcode-27`; and `compat`, with `make build test`, on `macos-26` with Xcode 26.6. `actions/upload-artifact` is GitHub's own action, pinned to a full commit hash. Every constraint of E-03, "Checks on GitHub", still holds for the file. The permissions, the secrets, the pinned checkout and the repository settings moved to E-03: C7 and C8 there | — | QA reads the workflow against this spec and against E-03, "Checks on GitHub". After the pull request of the task is opened: both jobs green on it prove the row. The dispatcher reads their state when it writes the report and does not wait for a run; a job that is red or not finished is named in the line "GitHub check" of the report, and kyukhin decides whether the task goes back to the developer |
-| C10 | `make testflight` without `CONFIRM` prints the plan and the snapshot id and builds and uploads nothing. With `CONFIRM` it refuses, before anything is built, and names the reason in each case of "TestFlight delivery", step 1. Otherwise it makes a clean copy, stops if a check fails in it, archives Release with the UTC time as the build number, signs manually, uploads and removes the copy. The scripts do not read, copy or print the key file, and `Config/Local.xcconfig` does not enter the copy | — | tool tests on temporary git repositories: one per refusal, one clean case, the same id for the same files and another id after a change; by hand by QA: `make testflight` prints the plan and leaves no archive; QA reads the scripts. QA does not run the command with `CONFIRM` |
-| C11 | A delivery puts a build into TestFlight; Clam installs from there and shows its screen | — | by hand, kyukhin and the dispatcher, see below |
-| C12 | The clean copy holds every tracked file and every new file git does not ignore, with their current content, and no ignored file. `make clean-check` leaves the working tree and its index as they were. When a check fails in the copy, it exits with an error, keeps the copy and prints its path | — | by hand by QA: with an ignored file and a new unformatted Swift file in the tree, run the command, look into the kept copy and compare `git status` before and after |
+| C9 | When this epic is implemented, `.github/workflows/ci.yml` runs two jobs on a pull request into `master` and on a push to `master`: `check`, with the single command `make check`, which now holds every check, on `xcode-27`; and `compat`, with `make build test`, on `macos-26` with Xcode 26.6. `actions/upload-artifact` is GitHub's own action, pinned to a full commit hash. Every constraint of E-03, "Checks on GitHub", still holds for the file. The permissions, the secrets, the pinned checkout and the repository settings moved to E-03: C7 and C8 there | T3, T4 | QA reads the workflow against this spec and against E-03, "Checks on GitHub". After the pull request of the task is opened: both jobs green on it prove the row. The dispatcher reads their state when it writes the report and does not wait for a run; a job that is red or not finished is named in the line "GitHub check" of the report, and kyukhin decides whether the task goes back to the developer |
+| C10 | `make testflight` without `CONFIRM` prints the plan and the snapshot id and builds and uploads nothing. With `CONFIRM` it refuses, before anything is built, and names the reason in each case of "TestFlight delivery", step 1. Otherwise it makes a clean copy, stops if a check fails in it, archives Release with the UTC time as the build number, signs manually, uploads and removes the copy. The scripts do not read, copy or print the key file, and `Config/Local.xcconfig` does not enter the copy | T8, T9 | tool tests on temporary git repositories: one per refusal, one clean case, the same id for the same files and another id after a change; by hand by QA: `make testflight` prints the plan and leaves no archive; QA reads the scripts. QA does not run the command with `CONFIRM` |
+| C11 | A delivery puts a build into TestFlight; Clam installs from there and shows its screen | T9 | by hand, kyukhin and the dispatcher, see below |
+| C12 | The clean copy holds every tracked file and every new file git does not ignore, with their current content, and no ignored file. `make clean-check` leaves the working tree and its index as they were. When a check fails in the copy, it exits with an error, keeps the copy and prints its path | T7 | by hand by QA: with an ignored file and a new unformatted Swift file in the tree, run the command, look into the kept copy and compare `git status` before and after |
+| C13 | The project has the settings of "Project settings". The app target and both modules compile in Swift language mode 6, and a compiler warning fails the build. The deployment target is iOS 26.0; the app is for the iPhone only and portrait only; its bundle id is `com.kyukhin.Clam` unless `Config/Local.xcconfig` sets `CLAM_BUNDLE_ID`; its version is `0.1.0`. The Info.plist of the built app has a launch screen key and `ITSAppUsesNonExemptEncryption` = `NO`, no background mode and no usage description; the app has no entitlements file. Release is signed manually, with the identity "Apple Distribution" and the profile named by `CLAM_RELEASE_PROFILE`; a Debug build for the simulator needs no signing and no `Config/Local.xcconfig`. `Config/Local.xcconfig.example` explains the five keys. A source file added under `App/` or `UITests/` needs no project edit. Unit tests use Swift Testing, UI tests XCUITest | T2, T3 | by hand by QA: `Package.swift`, the xcconfig files and the project file read against "Project settings"; `xcodebuild -showBuildSettings` for Debug and for Release; `plutil -p` on the Info.plist of the built app; an unused variable in a module fails `make test`, and one in the app target fails `make build`; a Swift file added under `App/` is compiled without a project edit |
+| C14 | `whitespace` has an exception only for a file that Xcode writes in its own format: one path pattern and one rule each. `*.pbxproj` is exempt from W2 and `*.xcstrings` from W5; any other exception is listed in "Checks". Every other rule still holds for an exempt file, and a file written by hand has no exception. `make lint` passes on the repository | T2, T3 | tool tests: for each exception, the exempt path passes its rule and still fails another rule, and a path that only resembles the pattern fails; `make lint` on the repository |
 
-C11, by hand, after K1 to K5, K7 and K8 (K6 is done), on the tree of the task
-that adds the delivery, before its commit:
+C11, by hand, after K2 to K5, K7 and K8 (K6 and the first part of K1 are
+done; the second part of K1 is not needed), on the tree of the task that adds
+the delivery, before its commit:
 
 1. kyukhin tells the dispatcher to ship a build. The agent session asks for
    permission before the command with `CONFIRM`; kyukhin allows the one run.
@@ -724,3 +832,56 @@ Question 5 is closed with option (a), by kyukhin's "yes" of 2026-11-27:
   names the issues of K1 to K5, K7 and K8. The entry of "Decisions" that
   cites the roadmap keeps its wording, "M0" included; those words of kyukhin
   are now in the epic issue of E-03, #8.
+- 2026-11-29: facts about the Mac corrected by the architect, from the
+  follow-ups issue of E-03, #46, before this epic is cut into tickets. The
+  status stays `approved`: no decision changes, and nothing changes in what
+  the app shows, in the commands or in the jobs.
+  - K1 has two parts. The first, macOS 26.6 or later and Xcode 27.x
+    selected, is done: the Mac runs macOS 26.7.3 (K1 said 26.5.2) and Xcode
+    27.2. The second, an Xcode 26.x next to it, is needed before E-09 and
+    not for this epic; that it serves E-09 was said before. The advice to
+    rename the old `Xcode.app` is gone: on 2026-11-29 the App Store updated
+    the renamed copy in place (#40). K1 says instead that the copy is the
+    `.xip` from developer.apple.com. The sentence about the tool of E-03 and
+    Xcode 26.4 is gone: the Mac has no Xcode 26.
+  - C11 and the list of kyukhin's steps name the parts of K1.
+  - "Commands" says which Xcode is selected and what was read about the
+    simulators with it. "Checks on GitHub" points to E-03 for the Xcode of
+    the tool. "TestFlight delivery": the options of `xcodebuild` and the
+    folder of `altool` were read again with Xcode 27.2.
+  - One more entry in "Decisions", for the above.
+  - Not changed here: K6. The parameter of the ruleset of `master` that #46
+    names, `require_extra_approval_for_unattributed_changes`, is in the
+    table that K6 points to, in the E-03 spec, "GitHub settings".
+- 2026-11-29: cut into the tickets T1 to T9 by the architect; the column
+  "Ticket" of the test plan holds their names, and two paragraphs above the
+  table say what each ticket is and which ticket proves which part of a row
+  with two. T6, the boundary check, is cut after kyukhin's answer to
+  ADR-0006. The status stays `approved`: the details below are the
+  architect's, and none changes what the app shows, what a command does for
+  kyukhin or the architecture.
+  - The test plan: new rows C13 (the project settings) and C14 (the
+    exceptions of `whitespace`). "Project settings" and "Checks" said it,
+    and no row proved it.
+  - Corrected: "Checks" said that every new command reads only files of the
+    checked set. `release-guard` reads `Config/Local.xcconfig`, which git
+    ignores, and looks at the key file; the sentence now holds for
+    `boundaries` and `dependencies`. A refusal of `release-guard` that is
+    about no file has no path in its line.
+  - "Checks": what `dependencies` counts as a dependency and how a line of
+    `Config/allowed-dependencies.txt` names one. A binary target counts:
+    TDLib will be one (ADR-0001). The exception of `whitespace` for a String
+    Catalog, read from Xcode 27.2's own tool. Each task adds the exceptions
+    for the files it creates; the text said one task.
+  - "Commands": the build output goes under `DerivedData/` of the tree; the
+    commands print the version of their Xcode; `swift format` reads the
+    Swift files of the checked set, and its defaults already pass on the
+    tool; what was read on the Mac about a test on the simulator, a build
+    for a device and warnings as errors.
+  - "The clean copy" and "TestFlight delivery": the snapshot id is the id of
+    the git tree of the copy; `make clean-check` prints it; a delivery stops
+    if its copy does not have the confirmed id; the four values of
+    `Config/Local.xcconfig` are plain `KEY = value` lines.
+  - "Project settings": where the version and the build number of a build
+    that is no delivery are set.
+  - One more entry in "Decisions", for the above.
