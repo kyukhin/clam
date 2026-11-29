@@ -1,8 +1,9 @@
 # Overview
 
-> As of 2026-11-29. **The first checks exist; nothing of the app does.** The
-> repository holds a `Makefile` and the Swift package of the check tool, and no
-> Xcode project and no app code.
+> As of 2026-11-29. **The first checks and the review of pull requests exist;
+> nothing of the app does.** E-03 is implemented. The repository holds a
+> `Makefile` and the Swift package of the check tool, and no Xcode project and
+> no app code.
 
 Read this file before every task. Each part below is marked **exists** or
 **decided**. A decided part names the document that owns it and the epic that
@@ -16,15 +17,15 @@ own the first, the index in `docs/specs/README.md` the second.
 |---|---|---|
 | The kit | `CLAUDE.md`, `.claude/agents/`, `.claude/skills/` | The pipeline of roles, its gates and the git rules |
 | Product and plan | `docs/product/PRD.md`; the plan is on GitHub, in `kyukhin/clam`: milestones, an issue for every epic and an issue, a ticket, for every task (CLAUDE.md, "The plan lives on GitHub") | The milestone is `v0.1.0`, the first release to the App Store. The work is in its stage 1, "Skeleton", whose order is E-03, E-01, E-04, E-02. A milestone is a release to the App Store, named by its version; `wishlist` holds what is not sorted into a release yet. No file of the repository holds the plan or the state of a ticket. These are kyukhin's decisions of 2026-11-28 and 2026-11-29 |
-| Decisions | `docs/architecture/adr/`: ADR-0001 (stack), ADR-0002 (modules), ADR-0005 (review) | All accepted on 2026-11-27. The numbers 0003 (the source contract) and 0004 (track identity and the position store) are kept for E-02 |
-| Specs | `docs/specs/`: E-01, E-03 | Both approved on 2026-11-27, neither implemented |
+| Decisions | `docs/architecture/adr/`: ADR-0001 (stack), ADR-0002 (modules), ADR-0005 (review), ADR-0006 (the test target of a skin) | The first three were accepted on 2026-11-27. ADR-0006 is `proposed` and waits for kyukhin: it adds an exception for tests to rule 2 of ADR-0002, which holds without it until then. The numbers 0003 (the source contract) and 0004 (track identity and the position store) are kept for E-02 |
+| Specs | `docs/specs/`: E-01, E-03 | What the four tickets of E-03 made exists: the rows below. Its follow-up T5, a stricter part 1 of `tracked-files`, is designed, waits for kyukhin's approval and does not exist (spec E-03, "Follow-up T5" and open question 5). Nothing of E-01 exists. The index in `docs/specs/README.md` holds the statuses |
 | `LICENSE` | the root | MIT |
 | `README.md` | the root | Describes the kit, not the app. E-04 rewrites it |
 | `.gitignore` | the root | Rewritten by #38 for the Swift stack: it holds the patterns of the table of `tracked-files`, by group, and the check holds it in place. Spec E-03, "The four checks" |
 | `Makefile` | the root | `lint`, `test-tools`, `check`. Spec E-03, "Commands" |
 | `Tools/ClamChecks` | | The check tool `clam-checks`: a Swift package for macOS with tests, no dependency. It has the four commands of E-03: `language`, `whitespace`, `tracked-files` and `secrets`. Spec E-03, "The check tool" |
 | `.github/workflows/ci.yml` | | The workflow with the job `check`, which runs `make check` on the `xcode-27` runner for a pull request into `master` and a push to `master`. The job `compat` is decided for E-01. Spec E-03, "Checks on GitHub: the second line" |
-| `.coderabbit.yaml` | the root | The settings of the review bot. Spec E-03, "`.coderabbit.yaml`". The bot reads it only after kyukhin adds `clam` to its installation (spec E-03, H1) |
+| `.coderabbit.yaml` | the root | The settings of the review bot. Spec E-03, "`.coderabbit.yaml`". The bot reads it since 2026-11-29, when kyukhin added `clam` to its installation (#43) |
 | The repository `kyukhin/clam` on GitHub | | Public. Its settings are in force, see "GitHub" |
 
 Not there yet: `docs/architecture/CONTRACTS.md` (E-02) and `CHANGELOG.md` (the
@@ -52,15 +53,17 @@ does (spec E-01, "Getting a build into TestFlight").
 
 ## Stack
 
-**Decided,** ADR-0001; nothing of it is in the repository. Native Swift in
-language mode 6, SwiftUI, AVFoundation, CarPlay templates, SwiftPM only; Xcode
-27; minimum iOS 26.0, iPhone only; no third-party code except TDLib, which
-arrives in stage 3 of `v0.1.0`, "Telegram reads". The reference is the table
-under "What the decision fixes" in ADR-0001.
+**Decided,** ADR-0001; nothing of the app is in the repository. Native Swift
+in language mode 6, SwiftUI, AVFoundation, CarPlay templates, SwiftPM only;
+Xcode 27; minimum iOS 26.0, iPhone only; no third-party code except TDLib,
+which arrives in stage 3 of `v0.1.0`, "Telegram reads". The reference is the
+table under "What the decision fixes" in ADR-0001.
 
-kyukhin's Mac on 2026-11-27: macOS 26.5.2 with Xcode 26.4. The check tool of
-E-03 builds with it. E-01 needs Xcode 27 before its first task (spec E-01,
-K1).
+kyukhin's Mac on 2026-11-29: macOS 26.7.3 with Xcode 27.2 (Swift 6.4.2) as
+the selected and only Xcode; simulator runtimes iOS 26.4 and iOS 17.5.
+`make check` runs with it, and E-01 needs no other Xcode. An Xcode 26.x,
+from the `.xip` of developer.apple.com, is needed before E-09 (spec E-01,
+K1; #40).
 
 ## Modules
 
@@ -120,8 +123,8 @@ that brings them (stage 3 of `v0.1.0`).
 | Part | State | Owner |
 |---|---|---|
 | The repository settings: a ruleset `master` (a pull request required, merges by rebase only, no required check), secret scanning with push protection, Dependabot, a read-only Actions token, no Actions secrets | **Exists,** in force since 2026-11-27 | spec E-03, "GitHub settings" |
-| The workflow `.github/workflows/ci.yml` with the job `check`, later also `compat` | `check`: **Exists** (#37), its first run is the one on the pull request of that ticket. `compat`: **Decided,** E-01 adds it | specs E-03 and E-01, "Checks on GitHub: the second line" |
-| The review of every pull request by CodeRabbit | **Decided.** E-03 makes it real. Its settings file `.coderabbit.yaml` exists (spec E-03, "`.coderabbit.yaml`"). The bot sees `clam` only from H1, when kyukhin adds the repository to its installation; H1 waits for the pull request with that file (spec E-03, H1) | ADR-0005; the steps are in CLAUDE.md, "Review of a pull request" |
+| The workflow `.github/workflows/ci.yml` with the job `check`, later also `compat` | `check`: **Exists** (#37). It runs for every pull request into `master` and every push to `master` since 2026-11-29, when the workflow reached `master`; the pull request that added it got no run. `compat`: **Decided,** E-01 adds it | specs E-03 and E-01, "Checks on GitHub: the second line" |
+| The review of every pull request by CodeRabbit | **Exists** since 2026-11-29 (#43), with the settings of `.coderabbit.yaml`. The bot starts by itself, 11 to 13 seconds after a pull request is opened, and a review takes 6 to 8 minutes. One review an hour is included: the push to #50, 4 minutes after its review, got "Review rate limited" | ADR-0005; spec E-03, "On a pull request" and C10; the steps are in CLAUDE.md, "Review of a pull request" |
 
 The jobs and the review are a second line, and neither is required for a
 merge. The checks on kyukhin's Mac decide whether a task is done, and
@@ -134,16 +137,6 @@ that first creates a command, a module or a path named here has this file in
 its change scope and updates that part in the same commit. Move a part from
 "decided" to "exists", keep the pointer to its owner and do not copy the
 owner's text.
-
-When E-03 is implemented:
-
-- The opening note: the checks exist, the app still does not.
-- "What exists": the `Makefile`, `Tools/ClamChecks`, the workflow,
-  `.coderabbit.yaml`, the rewritten `.gitignore`.
-- "Commands": the three commands exist; the sentence about the commands of
-  the skills goes.
-- "GitHub": the workflow and the review exist. Say whether the bot starts by
-  itself on `clam` and how many reviews an hour it gives (spec E-03, C10).
 
 When E-01 is implemented:
 
@@ -158,6 +151,6 @@ When E-01 is implemented:
 - "Secrets": `Config/Local.xcconfig` and its example file.
 - "GitHub": the job `compat`.
 
-After these two the file changes next with E-04 (the README and building with
+After E-01 the file changes next with E-04 (the README and building with
 one's own keys) and with E-02 (`CONTRACTS.md`, the first source modules, the
 first sound).

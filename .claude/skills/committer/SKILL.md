@@ -72,7 +72,7 @@ Quick but mandatory, even after QA:
   back to the developer with an explanation.
 - Search the index for non-English text outside the localization resources
   (CLAUDE.md, "Language"; their paths are in OVERVIEW):
-  `git diff --cached -U0 -- . ':(exclude)<localization path>' | perl -CSD -ne 'print if /\p{Cyrillic}|\p{Greek}/'`
+  `git diff --cached -U0 -- . ':(exclude)<localization path>' | perl -CSD -ne 'print if /\p{Script=Cyrillic}|\p{Script=Greek}/'`
   prints nothing. A hit is a stop: commit nothing and report it. Translating is
   an edit of content, so the task goes back to `developer` and `qa`.
 - New log lines: short, say why and not how, no personal data.
