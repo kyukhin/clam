@@ -18,7 +18,9 @@ public enum CommandLineTool {
   public static let exitError: Int32 = 2
 
   /// Every command the tool has. `make lint` runs the same list (see the `Makefile`).
-  public static let checks: [any Check] = [WhitespaceCheck()]
+  public static let checks: [any Check] = [
+    LanguageCheck(), WhitespaceCheck(), TrackedFilesCheck(), SecretsCheck(),
+  ]
 
   /// Runs one command over the repository that holds `currentDirectory`.
   public static func run(
@@ -59,6 +61,15 @@ public enum CommandLineTool {
           continue
         }
         violations += try check.violations(in: file)
+      } catch {
+        output.standardError("clam-checks: \(error)\n")
+        failed = true
+      }
+    }
+
+    if let repositoryCheck = check as? RepositoryCheck {
+      do {
+        violations += try repositoryCheck.violations(in: repository)
       } catch {
         output.standardError("clam-checks: \(error)\n")
         failed = true

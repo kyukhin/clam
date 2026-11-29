@@ -1,13 +1,22 @@
-# Secrets and local configuration
-local.properties
+# Signing material
+*.p12
+*.p8
+*.cer
+*.pem
+*.key
+*.mobileprovision
+*.provisionprofile
+*.certSigningRequest
+
+# Local configuration
+Config/Local.xcconfig
 .env
 .env.*
 !.env.example
-*.keystore
-*.jks
 secrets/
+.claude/settings.local.json
 
-# TDLib data and sessions
+# TDLib data
 tdlib/
 tdlib-db/
 *.tdlib
@@ -15,14 +24,20 @@ tdlib-db/
 *.db-journal
 *.binlog
 
-# Build output and IDE
-build/
-.gradle/
-.idea/
-*.iml
-.dart_tool/
-.DS_Store
+# Build output
+DerivedData/
 .build/
 .swiftpm/
-.#*
+xcuserdata/
+*.xcresult
+*.xcarchive
+*.ipa
+
+# Editor and system leftovers
+*~
 \#*#
+.#*
+*.swp
+*.orig
+*.rej
+.DS_Store
