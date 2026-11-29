@@ -67,7 +67,7 @@ Assumed, not verified:
 | No. | Assumption | Where it gets verified |
 |---|---|---|
 | A1 | The size TDLib adds to the installed app is acceptable. Nothing official states it; it is not measured. | The ADR before E-10 |
-| A2 | App Review accepts an app that links TDLib. Nothing found for or against. One developer reports a rejection under guideline 4.3(a) for an unofficial Telegram client built from Telegram's own iOS sources; that is about being a copy of Telegram, not about TDLib. | The ADR before E-10, then the first submission (M5) |
+| A2 | App Review accepts an app that links TDLib. Nothing found for or against. One developer reports a rejection under guideline 4.3(a) for an unofficial Telegram client built from Telegram's own iOS sources; that is about being a copy of Telegram, not about TDLib. | The ADR before E-10, then the first submission (the release `v0.1.0`, in its stage 6) |
 | A3 | `AVPlayer` fed through the resource loader plays and seeks MP3, a 12-hour file included, within the numbers of PRD §10, also in the background. The API is documented (V9); the behavior is not measured. | E-02 on the fake source, E-12 on Telegram |
 | A4 | The Simulator of Xcode 26.x shows an app in its CarPlay window when the entitlement is only in the entitlements file and Apple has not granted it. | E-09 |
 | A5 | XCUITest cannot drive the car screen. | E-09 |
@@ -150,7 +150,7 @@ Third-party code in the app:
 
 | Dependency | License | Why things are worse without it | Network |
 |---|---|---|---|
-| TDLib (`tdlib/td`), from M2 | BSL-1.0 | Telegram's own library for reading a user's channels and downloading parts of files; the Bot API does neither for this use (file size limit, sees only chats the bot was added to; rechecked in the ADR before E-10) | Telegram servers only |
+| TDLib (`tdlib/td`), from stage 3 of `v0.1.0` | BSL-1.0 | Telegram's own library for reading a user's channels and downloading parts of files; the Bot API does neither for this use (file size limit, sees only chats the bot was added to; rechecked in the ADR before E-10) | Telegram servers only |
 | OpenSSL, inside TDLib | Apache-2.0 | TDLib does not build without it | None of its own |
 | zlib, inside TDLib | zlib | TDLib does not build without it | None |
 
@@ -243,3 +243,18 @@ What appears:
   stays `accepted`: this is the change the acceptance came with.
 - 2026-11-27: assumption A7 is marked as answered, with kyukhin's words about
   the phone as E-01 records them. No decision changes.
+- 2026-11-28 and 2026-11-29: the milestones are named as versions, on
+  kyukhin's words of 2026-11-28: "The milestones must be named as versions,
+  plus a wishlist with what is not sorted yet. We start with version 0.1." A
+  milestone is a release to the App Store, on kyukhin's words of 2026-11-29:
+  "No. Milestones are releases to the App Store, redo it." The first release
+  is `v0.1.0`, and the milestones M0 to M5 of the roadmap are its stages 1 to
+  6. Two pointers to what comes later follow that: TDLib arrives in stage 3
+  of `v0.1.0`, "Telegram reads" (the table of third-party code said M2), and
+  assumption A2 is verified at the first submission, which is the release
+  `v0.1.0` itself, in its stage 6, "App Store, quietly" (it said M5). No
+  decision changes; the status stays `accepted`. "Consequences" still says
+  "the roadmap (E-09 in M1, M7)": that is the roadmap as it was on
+  2026-11-27, whose M1 is stage 2 of `v0.1.0`, "Retro shell", and whose M7 is
+  the release `v0.5.0`, "Car". The plan itself is on GitHub now, not in a
+  file.
