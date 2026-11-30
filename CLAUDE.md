@@ -40,7 +40,8 @@ only where kyukhin is needed (see "When to stop and wait for kyukhin").
   dialogue with kyukhin, PM is your own logic for choosing the next step.
   Before working in a role, read its skill: `.claude/skills/cpo/SKILL.md`,
   `.claude/skills/project-manager/SKILL.md`.
-- **Architect, Developer, QA, Committer** are subagents from `.claude/agents/`.
+- **Architect, Designer, Developer, QA, Committer** are subagents from
+  `.claude/agents/`.
   You call them, they work in a clean context and return a report. You do not
   do their work yourself: you do not write code for the developer or verify for
   QA. Even when doing it yourself seems faster, call the subagent. That is the
@@ -62,6 +63,10 @@ CPO ─► PM ─► Architect: epic spec ─► kyukhin gate ─► Architect: 
            └──────────── defect ────────────────┘
 ```
 
+An epic that shows a screen has one more step before its spec is approved:
+the designer draws the mockups of its screens, and kyukhin approves them (see
+"Design").
+
 ## The dispatcher loop
 
 1. Read the plan on GitHub (see "The plan lives on GitHub"): the current
@@ -71,7 +76,11 @@ CPO ─► PM ─► Architect: epic spec ─► kyukhin gate ─► Architect: 
 3. Do it: yourself (CPO/PM) or by calling a subagent with a clear brief: which
    ticket or epic, which files to read, what to return.
 4. Read the subagent's report. If it contains `QUESTION FOR KYUKHIN`,
-   `GATE REQUIRED` or `SPEC FOR APPROVAL`, stop and ask kyukhin.
+   `GATE REQUIRED`, `SPEC FOR APPROVAL` or `MOCKUPS FOR APPROVAL`, stop and
+   ask kyukhin. One step comes before that stop: when a `SPEC FOR APPROVAL`
+   names screens without an approved page, call the designer with that draft
+   first, and show kyukhin the spec and the mockups in one gate (see
+   "Design").
 5. Otherwise go on to the next step without a pause, up to the nearest stop.
 
 A typical cycle of a ticket without kyukhin:
@@ -84,8 +93,9 @@ review → (defect → developer → qa → committer → fold → push, once) �
 1. **After every committed task:** a short report (template below) and the
    question "merge and continue?". Do not start the next task before the answer.
 2. **Gates:** approval of the PRD; approval of the milestone plan; approval of
-   an epic spec, and again if the spec went back to `draft`; any ADR that
-   chooses or changes the stack, the module structure or the source contract.
+   an epic spec, and again if the spec went back to `draft`; approval of a
+   mockup, and again if it went back to `draft`; any ADR that chooses or
+   changes the stack, the module structure or the source contract.
 3. **Outward git:** creating the remote repository, the first push, merging a PR
    into `master`, publishing a release. Pushing a task branch and opening a PR
    too, until kyukhin gives a standing permission (see "Git and GitHub").
@@ -118,12 +128,13 @@ Silence is not consent. "OK, go on" is consent only to what was shown.
 
 ## Agreeing documents with kyukhin
 
-Applies to the PRD, the milestone plan, ADRs that need a gate and epic specs.
-The milestone plan is on GitHub: its documents are the descriptions of the
-milestones, with their stages, and the bodies of the epics. A change of the
-goal or of the "done when" of a milestone or of a stage, a new epic and
-moving an epic to another milestone or stage are a gate; the record of
-kyukhin's "yes" is a comment with kyukhin's words on the epic it concerns.
+Applies to the PRD, the milestone plan, ADRs that need a gate, epic specs and
+mockups (for a mockup see also "Design"). The milestone plan is on GitHub: its
+documents are the descriptions of the milestones, with their stages, and the
+bodies of the epics. A change of the goal or of the "done when" of a
+milestone or of a stage, a new epic and moving an epic to another milestone
+or stage are a gate; the record of kyukhin's "yes" is a comment with
+kyukhin's words on the epic it concerns.
 
 1. **Show a digest and the path to the file.** 5–10 lines: what the user will
    see, which decisions were made and what the alternatives were, what will have
@@ -141,6 +152,57 @@ kyukhin's "yes" is a comment with kyukhin's words on the epic it concerns.
 5. **An approved document does not change silently.** Every edit is a line in
    "History". An edit that the user will notice or that changes the
    architecture sends the document back to `draft`, which is a gate again.
+
+## Design
+
+2026-11-30 (kyukhin, translated): "Do not forget that the initial UI mockups
+must be developed by the designer and agreed with me; in general all design
+changes go only through me and the designer."
+
+- **Who decides the look.** The designer draws and kyukhin approves. The
+  architect says what a screen holds and does, the developer builds it as it
+  is drawn, QA compares the two. None of them, and not you, chooses a color,
+  a font, a size, a spacing, an icon, an animation or a layout.
+- **A mockup** is an HTML page in the repository, under `docs/design/`; the
+  rules and the index are in `docs/design/README.md` (2026-11-30, kyukhin,
+  translated: "We must not tie ourselves to Figma. We keep git + HTML.").
+  Figma is not used, neither as the place where the designer works nor as a
+  copy to look at.
+- **Order.** For an epic that shows a screen: the architect drafts the spec
+  and names in its report the screens that have no approved page; you call
+  the designer with that draft before kyukhin sees the spec; then kyukhin
+  gets the spec and the mockups in one gate. A spec whose screens have no
+  approved mockup is not approved, and a ticket that builds a screen names
+  the page it is built from.
+- **Showing a mockup to kyukhin** is a gate, by "Agreeing documents with
+  kyukhin": the digest and the path of the page. kyukhin opens the file in a
+  browser on the Mac. A mockup is published nowhere, neither as a page of
+  claude.ai nor on any other service (2026-11-30, kyukhin: "no" to "For the
+  phone I show a mockup as a private page on claude.ai that opens only under
+  your account: does that suit you?"). After kyukhin's "yes" set the status
+  `approved` in the index of `docs/design/README.md` and add kyukhin's words
+  to its "History".
+- **A change of an approved look** is drawn by the designer and approved by
+  kyukhin, like the first drawing. It starts in one of two ways. kyukhin
+  asks for it: record the words, then call the designer. Or a page is silent
+  about a state, or a thing cannot be built as it is drawn: the developer or
+  QA stops, and you call the designer, who draws the missing state or an
+  alternative as a `draft`. A wish of the architect, of a developer or of QA
+  to make a screen look different is neither of the two: it is a question
+  to kyukhin first. Until the new approval the screen is built as approved,
+  or not at all.
+- **The stubs of stage 1** have no mockup and carry no design decision. The
+  stub screens (the specs of E-01 and E-02) keep the plain system look that
+  their specs describe (2026-11-30, kyukhin: "yes" to "Do we leave the stub
+  screens of stage 1 (the three lines of text of E-01, the one button of
+  E-02) without the designer?"). The placeholder icon of the spec of E-01
+  stays without the designer too, as a stub only (2026-11-30, kyukhin: "Only
+  a stub; it must not get into any of the variants on the App Store.", in
+  answer to "Does the placeholder icon of the app also stay without the
+  designer?"). So no stub is in a build that goes to App Review or to the
+  App Store: the designer's screens and icon replace them in stage 2, and
+  E-15 checks it before the submission. An internal TestFlight build of
+  stage 1 carries the stubs.
 
 ## Report after a task
 
@@ -338,6 +400,8 @@ conversation):
 - what to return (the report format is described in the role's skill);
 - for QA and for a developer who fixes findings: the notes of the developer's
   last report, as the developer's words and not as facts;
+- for the designer: the screens and their epic, the spec of the epic (a
+  draft will do), and kyukhin's comments on a look in kyukhin's words;
 - special instructions of kyukhin from this conversation, if they concern the task.
 Decisions kyukhin made in the chat are first recorded where they belong (PRD,
 ADR, spec, the ticket): a subagent knows only what is written down.
@@ -446,6 +510,11 @@ docs/
   specs/README.md                spec rules, template, index
   specs/E-NN-*.md                epic spec: behavior, design, test plan
                                  (Architect writes, kyukhin approves)
+  design/README.md               rules of a mockup, index (Designer)
+  design/skin.md                 the look as named values (Designer)
+  design/screens/*.html          mockups, one page per screen
+                                 (Designer draws, kyukhin approves)
+  design/graphics/*.svg          sources of the graphics (Designer)
   qa/NNNN.md                     QA report of ticket #N, the number padded
                                  to four digits (QA)
 CHANGELOG.md                     what changed for the user (Developer)
@@ -467,6 +536,9 @@ The three QA reports written before 2026-11-28 keep their names
   after the fact.
 - Do not change the app to make a test pass: the product matters more, the test
   gets fixed.
+- Do not decide or change the look of a screen, and do not let the architect,
+  a developer or QA do it: a look comes from the designer and is approved by
+  kyukhin (see "Design").
 - Do not bypass checks (`--no-verify`, disabled tests).
 - Do not commit to `master` and do not create merge commits.
 - Do not start the next task without kyukhin's answer to the report.

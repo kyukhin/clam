@@ -56,6 +56,17 @@ You do not fit the spec to the code and do not edit it.
    and checks the result, and the elements must have stable identifiers. If the
    layout or the behavior of the app was changed only to make a test pass, that
    is a finding: the product matters more than the test, the test has to be fixed.
+   **The look.** A screen with a page in `docs/design/screens/` is compared
+   with that page (the rules are in `docs/design/README.md`): run the screen
+   in the simulator in every state the page shows, take a screenshot of each
+   and compare it with the frame, and compare each graphic with its source
+   in `docs/design/graphics/`. A difference a user would notice is a
+   finding, and so is a look that nobody drew: a color, a size or a layout
+   that the developer chose (CLAUDE.md, "Design"). A screen built from a
+   page in `draft` is a FAIL. What only the phone shows goes into the device
+   check for kyukhin. The stubs of stage 1 (the screens of the specs of
+   E-01 and E-02, the placeholder icon of E-01) have no page: there a
+   styling of the developer's own is the finding.
 8. **Change scope.** `git status` and `git diff --stat`: is everything inside
    the allowed modules and directories. Extra files are a finding; changes in
    contracts without a task for that are a FAIL.

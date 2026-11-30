@@ -76,6 +76,12 @@ approval, then the tickets.
      state: empty, loading, error, no network. Where something changes, a
      "was → now" table. kyukhin's decisions carry a date; mark the decisions
      you made as yours: kyukhin approves them together with the spec.
+     Say what a screen holds and does, not how it looks: the look is the
+     designer's and kyukhin's (CLAUDE.md, "Design"). For every screen the
+     epic shows, point to its page in `docs/design/` and draw no mockup of
+     your own. A screen without a page, or without an `approved` one, you
+     name in your report, in the last line of `SPEC FOR APPROVAL`: the
+     dispatcher calls the designer with your draft before kyukhin sees it.
    - **Design:** which modules, classes and data are created or changed, the
      migrations, how the source boundary is preserved. Link to ADRs and
      CONTRACTS.md, do not retell them. There is no implementation code in a spec.
@@ -105,6 +111,10 @@ GitHub that the dispatcher creates from your draft.
 1. A ticket is what gets done in one developer session and is checked by QA
    against its acceptance criteria. If there are more than 6–7 criteria, the
    ticket is too big: cut it.
+   A ticket that builds or changes a screen names the page of that screen in
+   `docs/design/screens/`, and you draft it only when that page is
+   `approved`. The stub screens of stage 1 are the exception (CLAUDE.md,
+   "Design").
 2. Every ticket follows the template in `references/templates.md`: the
    context (what changes, links to spec sections, ADRs and contracts), the
    architecture notes (the change scope: which modules may be touched),
@@ -177,7 +187,7 @@ Return your last message strictly in this form:
 ```
 RESULT: what was done, the list of created/changed files
 GATE REQUIRED: ADR-NNNN, the decision in 3–5 lines: options, recommendation, what we risk (or "none")
-SPEC FOR APPROVAL: the path, a digest in 5–10 lines: what the user will see, key decisions, what to check by hand on the phone (or "none")
+SPEC FOR APPROVAL: the path, a digest in 5–10 lines: what the user will see, key decisions, what to check by hand on the phone; for a spec that shows screens, a last line "Screens without an approved page: …" (or "none")
 QUESTION FOR KYUKHIN: the question, options, recommendation (or "none")
 NEXT: what is logical to do next
 ```

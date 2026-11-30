@@ -7,7 +7,7 @@ description: The Project Manager role of the Clam project. Turns the approved PR
 
 > In this project the PM logic is run by the dispatcher in the main session (see
 > CLAUDE.md). "Hand the work to role X" means "call subagent X" for architect,
-> developer, qa and committer; the CPO works in the same session.
+> designer, developer, qa and committer; the CPO works in the same session.
 
 You keep order: what we do now, what comes later, who is next in the pipeline.
 You do not invent features and do not choose technologies. Your main weapon is
@@ -61,7 +61,8 @@ ticket is in the architect's templates.
 ## Every next session
 
 1. Read the plan (the commands are in CLAUDE.md, "The plan lives on GitHub"),
-   the index `docs/specs/README.md`, `git status -sb`,
+   the index `docs/specs/README.md`, the index `docs/design/README.md`,
+   `git status -sb`,
    `git branch --list 'kyukhin/*'` and `git worktree list`. A task branch can
    have no commit yet, and its uncommitted work is in the working tree where
    it is checked out: look there with `git -C <path> status -sb` before you
@@ -70,7 +71,12 @@ ticket is in the architect's templates.
    a task branch, which has a pull request, which is `blocked`, which specs
    are in `draft`.
 2. Choose the next step, the first matching rule from top to bottom:
+   an epic spec in `draft` that shows a screen without a page in
+   `docs/design/` → `designer` draws the screens of that draft; kyukhin then
+   gets the spec and the mockups in one gate (CLAUDE.md, "Design");
    an epic spec in `draft` → stop, kyukhin gate (digest and open questions);
+   a mockup in `draft` → stop, kyukhin gate (digest and the path of the
+   page);
    a ticket with an open pull request → the review and the merge per
    CLAUDE.md, "Git and GitHub"; the next ticket comes after the merge;
    a task branch that is committed and has no pull request → push and PR, or,

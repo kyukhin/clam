@@ -1,7 +1,7 @@
 # PRD: Clam
 
 Status: approved (2026-11-27)
-Version: 1.3
+Version: 1.4
 
 ## 1. Problem
 
@@ -436,10 +436,18 @@ Everything in this section is a CPO decision unless a date and kyukhin are named
 - For the PM and the architect: the retro design (M13) needs mockups of every
   phone screen that kyukhin approves before the first interface task.
 - `2026-11-27 (kyukhin)`: creating skins needs a new agent, a designer. For
-  the PM: the designer role (an agent definition and a skill) joins the kit
-  before the first work on new skins; until kyukhin decides otherwise, the
-  mockups of the MVP look are drawn by the architect. For the architect: the
-  UI kit is built so that a skin can be replaced.
+  the architect: the UI kit is built so that a skin can be replaced.
+- `2026-11-30 (kyukhin)`: "Do not forget that the initial UI mockups must be
+  developed by the designer and agreed with me; in general all design changes
+  go only through me and the designer." And about the form of a mockup: "We
+  must not tie ourselves to Figma. We keep git + HTML." These words replace
+  the note of 2026-11-27 that the architect draws the mockups of the MVP
+  look until the designer joins the kit with new skins.
+- For the PM, following the words of 2026-11-30: the designer role (an agent
+  definition and a skill) is in the kit before the spec of the retro design
+  is written, and the designer draws the mockups of M13 as HTML pages in the
+  repository. The rules are in CLAUDE.md, "Design", and in
+  `docs/design/README.md`.
 
 ## 15. Change history
 
@@ -464,3 +472,4 @@ Everything in this section is a CPO decision unless a date and kyukhin are named
 | 2026-11-27 | 1.2 | Changeable skins in "Later"; the MVP look is built as a replaceable skin; a designer agent is needed for creating skins | kyukhin's request, made together with the approval |
 | 2026-11-27 | 1.3 | Back to draft. The car screen cannot be shown without Apple's entitlement, not even in a simulator: the readiness criterion about S7, the CarPlay risk and Q1 corrected | The architect's finding in ADR-0001; the earlier text rested on an assumption the PRD had marked "the architect confirms" |
 | 2026-11-27 | 1.3 | Approved | kyukhin: "I am ok with the PRD" |
+| 2026-11-30 | 1.4 | The mockups of the MVP look are drawn by the designer, not by the architect; every design change goes through the designer and kyukhin; a mockup is an HTML page in the repository. No change of what the app does or shows; the status stays `approved` | kyukhin's instruction: "all design changes go only through me and the designer"; "We keep git + HTML" |
