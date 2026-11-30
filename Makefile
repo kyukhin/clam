@@ -11,7 +11,7 @@ SWIFT_FLAGS := -Xswiftc -warnings-as-errors
 # The commands of the check tool that `make lint` runs after the formatter, one after the other.
 CHECKS := language whitespace tracked-files secrets
 
-.PHONY: lint format test-tools check
+.PHONY: lint format test-tools test check
 
 # Runs the formatting check first, then every command of the check tool. Every step runs even
 # when another fails, every violation is printed, and the exit is an error if any step failed.
@@ -32,7 +32,13 @@ format:
 test-tools:
 	@swift test --package-path $(TOOL_PACKAGE) $(SWIFT_FLAGS)
 
+# The unit tests of every module of Packages/ClamKit, on a simulator that the script picks. The
+# script prints the version of Xcode first and writes its output under DerivedData/.
+test:
+	@scripts/test.sh
+
 check:
 	@swift --version
 	@$(MAKE) --no-print-directory lint
 	@$(MAKE) --no-print-directory test-tools
+	@$(MAKE) --no-print-directory test

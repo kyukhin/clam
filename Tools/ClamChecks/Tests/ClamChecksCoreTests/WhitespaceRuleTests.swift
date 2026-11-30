@@ -92,6 +92,50 @@ import Testing
     #expect(try findings("all:\n\techo \t\n", path: "Makefile") == ["Makefile:2:6 W1"])
   }
 
+  // MARK: The exception for a String Catalog (W5)
+
+  @Test(
+    "W5 does not apply to *.xcstrings, wherever they are",
+    arguments: [
+      "Localizable.xcstrings",
+      "App/InfoPlist.xcstrings",
+      "Packages/ClamKit/Sources/Localization/Resources/Localizable.xcstrings",
+    ])
+  func w5ExemptCatalogs(path: String) throws {
+    #expect(try findings("{\n  \"version\" : \"1.1\"\n}", path: path) == [])
+  }
+
+  @Test(
+    "W5 still applies to names that only look like *.xcstrings",
+    arguments: [
+      "Localizable.xcstringsx", "Localizable.xcstrings.old", "xcstrings", "Localizable.strings",
+      "Localizable_xcstrings", "xcstrings/readme.txt",
+    ])
+  func w5PathsThatAreNotExempt(path: String) throws {
+    #expect(try findings("{}", path: path) == ["\(path) W5"])
+  }
+
+  @Test func exemptionOfW5LeavesW1InACatalog() throws {
+    #expect(
+      try findings("{ \n}", path: "Localizable.xcstrings") == ["Localizable.xcstrings:1:2 W1"])
+  }
+
+  @Test func exemptionOfW5LeavesW1OnTheLastLineOfACatalogWithoutLineFeed() throws {
+    #expect(
+      try findings("{\n}  ", path: "Localizable.xcstrings") == ["Localizable.xcstrings:2:2 W1"])
+  }
+
+  @Test func exemptionOfW5LeavesTheOtherRulesInACatalog() throws {
+    #expect(
+      try findings("{\n\t}\r\n", path: "Localizable.xcstrings") == [
+        "Localizable.xcstrings:2:1 W2", "Localizable.xcstrings:2:3 W3",
+      ])
+  }
+
+  @Test func aCatalogWithALineFeedAtTheEndPasses() throws {
+    #expect(try findings("{}\n", path: "Localizable.xcstrings") == [])
+  }
+
   // MARK: W3
 
   @Test func w3CarriageReturnAtTheEndOfEveryLine() throws {
