@@ -136,6 +136,72 @@ import Testing
     #expect(try findings("{}\n", path: "Localizable.xcstrings") == [])
   }
 
+  // MARK: The exception for an Xcode project file (W2)
+
+  @Test(
+    "W2 does not apply to *.pbxproj, wherever they are",
+    arguments: [
+      "project.pbxproj", "Clam.xcodeproj/project.pbxproj", "Packages/X/Y.xcodeproj/project.pbxproj",
+    ])
+  func w2ExemptProjectFiles(path: String) throws {
+    #expect(try findings("{\n\tisa = PBXProject;\n}\n", path: path) == [])
+  }
+
+  @Test(
+    "W2 still applies to names that only look like *.pbxproj",
+    arguments: [
+      "project.pbxprojx", "project.pbxproj.old", "pbxproj", "project_pbxproj",
+      "project.pbxproj/readme.txt", "project.pbxproj.txt",
+    ])
+  func w2PathsThatLookLikeAProjectFile(path: String) throws {
+    #expect(try findings("a\tb\n", path: path) == ["\(path):1:2 W2"])
+  }
+
+  @Test func exemptionOfW2LeavesW1InAProjectFile() throws {
+    #expect(
+      try findings("{\n\tisa = A; \n}\n", path: "Clam.xcodeproj/project.pbxproj") == [
+        "Clam.xcodeproj/project.pbxproj:2:10 W1"
+      ])
+  }
+
+  @Test func exemptionOfW2LeavesTheOtherRulesInAProjectFile() throws {
+    #expect(
+      try findings("{\n\t}\r\n", path: "project.pbxproj") == ["project.pbxproj:2:3 W3"])
+    #expect(try findings("{\n\t}", path: "project.pbxproj") == ["project.pbxproj W5"])
+  }
+
+  // MARK: The exception for an Info.plist (W2)
+
+  @Test(
+    "W2 does not apply to Info.plist, wherever it is",
+    arguments: ["Info.plist", "App/Info.plist", "Packages/X/Resources/Info.plist"])
+  func w2ExemptInfoPlists(path: String) throws {
+    #expect(try findings("<plist>\n<dict>\n\t<key>a</key>\n</dict>\n</plist>\n", path: path) == [])
+  }
+
+  @Test(
+    "W2 still applies to names that only look like Info.plist",
+    arguments: [
+      "Info.plist.old", "Info.plistx", "info.plist", "MyInfo.plist", "App/Info.plist/readme.txt",
+      "Info_plist", "Other.plist", "App.plist",
+    ])
+  func w2PathsThatLookLikeAnInfoPlist(path: String) throws {
+    #expect(try findings("a\tb\n", path: path) == ["\(path):1:2 W2"])
+  }
+
+  @Test func exemptionOfW2LeavesW1InAnInfoPlist() throws {
+    #expect(
+      try findings("<dict>\n\t<key>a</key> \n</dict>\n", path: "App/Info.plist") == [
+        "App/Info.plist:2:14 W1"
+      ])
+  }
+
+  @Test func exemptionOfW2LeavesTheOtherRulesInAnInfoPlist() throws {
+    #expect(
+      try findings("<dict>\n\t</dict>\r\n", path: "Info.plist") == ["Info.plist:2:9 W3"])
+    #expect(try findings("<dict>\n\t</dict>", path: "Info.plist") == ["Info.plist W5"])
+  }
+
   // MARK: W3
 
   @Test func w3CarriageReturnAtTheEndOfEveryLine() throws {

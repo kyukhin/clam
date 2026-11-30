@@ -50,6 +50,11 @@ struct WhitespaceCheck: Check {
     Exception(rule: .w2, pattern: .fileNameSuffix(".mk")),
     // Xcode's own tool writes a String Catalog without a line feed at the end.
     Exception(rule: .w5, pattern: .fileNameSuffix(".xcstrings")),
+    // Xcode writes the project file, `project.pbxproj`, with a tab for each level of indentation.
+    Exception(rule: .w2, pattern: .fileNameSuffix(".pbxproj")),
+    // Xcode's plist editor and `plutil` write an Info.plist with a tab for each level of
+    // indentation.
+    Exception(rule: .w2, pattern: .fileName("Info.plist")),
   ]
 
   static func applies(_ rule: Rule, to path: String) -> Bool {

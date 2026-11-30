@@ -1,0 +1,10 @@
+// The Debug configuration. A Debug build for the simulator needs no signing and no local file.
+// Spec: docs/specs/E-01-project-skeleton.md, "Project settings".
+
+#include "Base.xcconfig"
+
+ONLY_ACTIVE_ARCH = YES
+SWIFT_OPTIMIZATION_LEVEL = -Onone
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG
+DEBUG_INFORMATION_FORMAT = dwarf
+ENABLE_TESTABILITY = YES

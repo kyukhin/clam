@@ -535,7 +535,13 @@ Info.plist, the String Catalog, the asset catalog) runs `whitespace` on it as
 Xcode 27 writes it and adds what else it needs. Each exception has a tool
 test and a line in "History". Added: `*.xcstrings` is exempt from W5 (T2,
 2026-11-30; the catalog of `Localization` as `xcstringstool` writes it breaks
-no other rule).
+no other rule); `*.pbxproj` is exempt from W2 (T3, 2026-11-30; the project
+file breaks no other rule); `Info.plist`, a file of exactly that name at any
+depth, is exempt from W2 (T3, 2026-11-30; Xcode's plist editor and `plutil`
+indent it with tabs, and it breaks no other rule). The scheme,
+`contents.xcworkspacedata`, the `Contents.json` files of the asset catalog and
+the xcconfig files of T3 break no rule as Xcode writes them, so none of them
+gets an exception.
 
 ### Checks on GitHub: the second line
 
@@ -706,9 +712,9 @@ the exceptions for the files they create.
 
 | No. | Acceptance criterion | Ticket | Proved by |
 |---|---|---|---|
-| C1 | `make clean-check` passes on the repository: in a clean copy, without `Config/Local.xcconfig` and with Xcode 27 as the only tool outside macOS, every step of `make check` passes | T3, T7 | by hand by QA: the command and its output. Second line: the `check` job on a fresh GitHub runner |
+| C1 | `make clean-check` passes on the repository: in a clean copy, without `Config/Local.xcconfig` and with Xcode 27 as the only tool outside macOS, every step of `make check` passes | T3, T7 | by hand by QA: the command and its output. T3: `make check` holds `lint`, `test-tools`, `build`, `test`, `ui-test` and `archive` and passes in the working tree without `Config/Local.xcconfig`. Second line: the `check` job on a fresh GitHub runner |
 | C2 | `make test` runs the unit tests of every module of `Packages/ClamKit` on a simulator and exits with an error when a test fails | T2 | unit: `AboutModelTests` (the version model: `aBuiltAppGivesTheThreeLinesOfTheScreen`, `withoutTheVersionTheLineSaysUnknownAndTheBuildStays`, `withoutTheBuildTheLineSaysUnknownAndTheVersionStays`, `withoutBothKeysBothLinesSayUnknown`, `aValueThatIsNoStringCountsAsMissing`, `oneValueThatIsNoStringDoesNotSpoilTheOther`, `anEmptyStringCountsAsMissing`, `otherKeysOfTheDictionaryDoNotMatter`, `theLinesFollowTheValuesOfTheDictionary`) and `AboutStringsTests` (the English text of every string of `Localization`: `titleIsTheNameOfTheApp`, `versionPutsTheValueAfterTheWordVersion`, `versionKeepsTheValueAsItIs`, `buildPutsTheValueAfterTheWordBuild`, `unknownIsAWord`, `theCatalogOffersEnglishOnly`); by hand by QA: break one assertion and see the error exit |
-| C3 | `make ui-test` starts the app in a simulator and finds the three lines of the screen | T3 | UI test |
+| C3 | `make ui-test` starts the app in a simulator and finds the three lines of the screen | T3 | UI test: `AboutScreenUITests` (`testScreenShowsTheNameTheVersionAndTheBuild`: `Clam`, `Version 0.1.0`, `Build 1`, found by their accessibility identifiers; `testScreenHasNoControl`); by hand by QA: change one expected text and see the error exit |
 | C4 | `make lint` runs `swift format lint --strict` before the commands of the check tool, exits with an error on a formatting violation and passes on the repository. As in E-03, every step runs even when another failed. `make check` includes it | T1 | by hand by QA: add a formatting violation and a violation of one check of E-03, see both reported by one run of `make lint`, and the error exit of `make lint` and of `make check`; then `make format` and see the file pass; an unformatted Swift file in a folder that git ignores is neither reported nor rewritten (T1: `scripts/swift-format.sh`) |
 | C5 | The boundary check fails on each of: a library target with a `Source…` or `Skin…` module in its dependency closure; `ClamKit` depending on the Telegram package; an import the layer table forbids; SwiftUI, UIKit or CarPlay imported by a core module; `@_exported import`. It passes on the repository | T6 | tool tests: one fixture per case and a clean fixture |
 | C6 | Moved to E-03 whole: the `language` check is C1 there. Nothing is checked under this number in E-01 | — | E-03, C1 |
@@ -718,8 +724,8 @@ the exceptions for the files they create.
 | C10 | `make testflight` without `CONFIRM` prints the plan and the snapshot id and builds and uploads nothing. With `CONFIRM` it refuses, before anything is built, and names the reason in each case of "TestFlight delivery", step 1. Otherwise it makes a clean copy, stops if a check fails in it, archives Release with the UTC time as the build number, signs manually, uploads and removes the copy. The scripts do not read, copy or print the key file, and `Config/Local.xcconfig` does not enter the copy | T8, T9 | tool tests on temporary git repositories: one per refusal, one clean case, the same id for the same files and another id after a change; by hand by QA: `make testflight` prints the plan and leaves no archive; QA reads the scripts. QA does not run the command with `CONFIRM` |
 | C11 | A delivery puts a build into TestFlight; Clam installs from there and shows its screen | T9 | by hand, kyukhin and the dispatcher, see below |
 | C12 | The clean copy holds every tracked file and every new file git does not ignore, with their current content, and no ignored file. `make clean-check` leaves the working tree and its index as they were. When a check fails in the copy, it exits with an error, keeps the copy and prints its path | T7 | by hand by QA: with an ignored file and a new unformatted Swift file in the tree, run the command, look into the kept copy and compare `git status` before and after |
-| C13 | The project has the settings of "Project settings". The app target and both modules compile in Swift language mode 6, and a compiler warning fails the build. The deployment target is iOS 26.0; the app is for the iPhone only and portrait only; its bundle id is `com.kyukhin.Clam` unless `Config/Local.xcconfig` sets `CLAM_BUNDLE_ID`; its version is `0.1.0`. The Info.plist of the built app has a launch screen key and `ITSAppUsesNonExemptEncryption` = `NO`, no background mode and no usage description; the app has no entitlements file. Release is signed manually, with the identity "Apple Distribution" and the profile named by `CLAM_RELEASE_PROFILE`; a Debug build for the simulator needs no signing and no `Config/Local.xcconfig`. `Config/Local.xcconfig.example` explains the five keys. A source file added under `App/` or `UITests/` needs no project edit. Unit tests use Swift Testing, UI tests XCUITest | T2, T3 | by hand by QA: `Package.swift`, the xcconfig files and the project file read against "Project settings"; `xcodebuild -showBuildSettings` for Debug and for Release; `plutil -p` on the Info.plist of the built app; an unused variable in a module fails `make test` (T2), and one in the app target fails `make build`; a Swift file added under `App/` is compiled without a project edit. T2's part: `swift package --package-path Packages/ClamKit dump-package` shows the two modules, no dependency and the platform iOS 26; the tests of both modules use Swift Testing |
-| C14 | `whitespace` has an exception only for a file that Xcode writes in its own format: one path pattern and one rule each. `*.pbxproj` is exempt from W2 and `*.xcstrings` from W5; any other exception is listed in "Checks". Every other rule still holds for an exempt file, and a file written by hand has no exception. `make lint` passes on the repository | T2, T3 | tool tests: for each exception, the exempt path passes its rule and still fails another rule, and a path that only resembles the pattern fails; `make lint` on the repository. T2, `*.xcstrings` and W5 (`WhitespaceRuleTests`): `w5ExemptCatalogs`, `aCatalogWithALineFeedAtTheEndPasses`, `exemptionOfW5LeavesW1InACatalog`, `exemptionOfW5LeavesW1OnTheLastLineOfACatalogWithoutLineFeed`, `exemptionOfW5LeavesTheOtherRulesInACatalog`, `w5PathsThatAreNotExempt` |
+| C13 | The project has the settings of "Project settings". The app target and both modules compile in Swift language mode 6, and a compiler warning fails the build. The deployment target is iOS 26.0; the app is for the iPhone only and portrait only; its bundle id is `com.kyukhin.Clam` unless `Config/Local.xcconfig` sets `CLAM_BUNDLE_ID`; its version is `0.1.0`. The Info.plist of the built app has a launch screen key and `ITSAppUsesNonExemptEncryption` = `NO`, no background mode and no usage description; the app has no entitlements file. Release is signed manually, with the identity "Apple Distribution" and the profile named by `CLAM_RELEASE_PROFILE`; a Debug build for the simulator needs no signing and no `Config/Local.xcconfig`. `Config/Local.xcconfig.example` explains the five keys. A source file added under `App/` or `UITests/` needs no project edit. Unit tests use Swift Testing, UI tests XCUITest | T2, T3 | by hand by QA: `Package.swift`, the xcconfig files and the project file read against "Project settings"; `xcodebuild -showBuildSettings` for Debug and for Release; `plutil -p` on the Info.plist of the built app; `sips` on the PNG of the icon (1024 by 1024, no alpha channel); an unused variable in a module fails `make test` (T2), and one in the app target fails `make build`; a Swift file added under `App/` is compiled without a project edit. T3's part is `Clam.xcodeproj`, `App/`, `UITests/` and `Config/`; the UI tests use XCUITest. T2's part: `swift package --package-path Packages/ClamKit dump-package` shows the two modules, no dependency and the platform iOS 26; the tests of both modules use Swift Testing |
+| C14 | `whitespace` has an exception only for a file that Xcode writes in its own format: one path pattern and one rule each. `*.pbxproj` and `Info.plist` are exempt from W2 and `*.xcstrings` from W5; any other exception is listed in "Checks". Every other rule still holds for an exempt file, and a file written by hand has no exception. `make lint` passes on the repository | T2, T3 | tool tests: for each exception, the exempt path passes its rule and still fails another rule, and a path that only resembles the pattern fails; `make lint` on the repository. T2, `*.xcstrings` and W5 (`WhitespaceRuleTests`): `w5ExemptCatalogs`, `aCatalogWithALineFeedAtTheEndPasses`, `exemptionOfW5LeavesW1InACatalog`, `exemptionOfW5LeavesW1OnTheLastLineOfACatalogWithoutLineFeed`, `exemptionOfW5LeavesTheOtherRulesInACatalog`, `w5PathsThatAreNotExempt`. T3, `*.pbxproj` and W2 (`WhitespaceRuleTests`): `w2ExemptProjectFiles`, `w2PathsThatLookLikeAProjectFile`, `exemptionOfW2LeavesW1InAProjectFile`, `exemptionOfW2LeavesTheOtherRulesInAProjectFile`; T3, `Info.plist` and W2 (`WhitespaceRuleTests`): `w2ExemptInfoPlists`, `w2PathsThatLookLikeAnInfoPlist`, `exemptionOfW2LeavesW1InAnInfoPlist`, `exemptionOfW2LeavesTheOtherRulesInAnInfoPlist`; by hand by QA: remove an exception and see its tests and `make lint` fail |
 
 C11, by hand, after K2 to K5, K7 and K8 (K6 and the first part of K1 are
 done; the second part of K1 is not needed), on the tree of the task that adds
@@ -918,3 +924,45 @@ Question 5 is closed with option (a), by kyukhin's "yes" of 2026-11-27:
   look of the screen (see "Layout"); the simulator script and `make test` (see
   "Commands"); the exception in "Checks". The cells "Proved by" of C2, C13 and
   C14 name the tests of T2.
+- 2026-11-30: T3 (#54) implemented: `Clam.xcodeproj`, `App/`, `UITests/`,
+  `Config/`, `make build`, `make ui-test` and `make archive`, the longer time
+  limit of the job `check`, and the exception of `whitespace` for `*.pbxproj`
+  and W2. Small details of the implementation, none visible on the phone beyond
+  the spec:
+  - the project file is written by hand in the format `objectVersion = 77` with
+    synchronized folders; `LastUpgradeCheck` is `2700`;
+  - the three commands are the scripts `scripts/build.sh`, `scripts/ui-test.sh`
+    and `scripts/archive.sh`, each printing `xcodebuild -version` first; `build`
+    and `ui-test` share the derived data `DerivedData/Clam`, `archive` has
+    `DerivedData/Clam-archive` and the archive `DerivedData/Clam.xcarchive`;
+  - `ui-test.sh` boots the simulator itself, waits for it (`simctl bootstatus`)
+    and shuts it down at the end if it was shut down before the run, so the run
+    leaves no simulator booted (the boot and the wait are best effort, see the
+    entry about pull request #70 below);
+  - the UI test writes the three accessibility identifiers as literals: it is a
+    black box, and a changed identifier fails it;
+  - `LM_SKIP_METADATA_EXTRACTION = YES` in `Config/Base.xcconfig`: the app has no
+    App Intents, and the extraction tool printed a warning about it;
+  - the cells "Proved by" of C1, C3, C13 and C14 name the proof of T3.
+- 2026-11-30: T3 (#54) returned from QA (finding B1 of `docs/qa/0054.md`): the
+  Info.plist as Xcode's plist editor and `plutil` write it is indented with
+  tabs, so it fails W2, and the entry above that said it needs no exception was
+  wrong. Added: `Info.plist` (the file name, at any depth) is exempt from W2,
+  one pattern and one rule, with four tool tests; "Checks" and the row C14 say
+  so. `App/Info.plist` is stored in the tab-indented form that `plutil -convert
+  xml1` writes, with the same keys and values, so that the first save by Xcode
+  or `plutil` changes only what was edited. The `CHANGELOG.md` line stands under
+  `### Added`, as Keep a Changelog groups its lines. A small detail; nothing
+  visible on the phone, on the Mac or on GitHub changed.
+- 2026-11-30: T3 (#54), after its pull request (#70): the job `check` on GitHub
+  failed in `scripts/ui-test.sh`, where `simctl bootstatus` crashed inside
+  CoreSimulator on the runner's image (Xcode 27.1) and the script exited before
+  `xcodebuild` started. The boot and the wait of `ui-test.sh` are now best
+  effort: a failure of `simctl boot`, `simctl bootstatus` (three tries) or of
+  the list of booted simulators is a warning on standard error and the run
+  goes on, because `xcodebuild` boots a simulator by itself. The script shuts
+  down the simulator on every way out (end, failure, interrupt, termination) if
+  it was shut down before the run, never one that was booted before, and exits
+  with the status of `xcodebuild`. The comment of the `Makefile` above `build`
+  says that `archive` picks no simulator. A small detail; nothing visible on
+  the phone, on the Mac or on GitHub changed.
