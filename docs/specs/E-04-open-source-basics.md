@@ -91,7 +91,7 @@ show before E-05 and nothing to link to before E-15.
 3. **When it is needed.** For a build in the simulator: never. For a build
    under the builder's own Apple Developer account, shipped to the builder's
    own TestFlight: yes, with the builder's own bundle id, because
-   `com.kyukhin.Clam` is the project's. `make testflight` prints what a
+   `com.kyukhin.clam` is the project's. `make testflight` prints what a
    delivery would ship and whether the Mac is ready for one. The steps on
    Apple's side and the delivery itself are in the spec of E-01, "What kyukhin
    does by hand, once" (K2 to K5 and K7) and "Getting a build into
@@ -484,3 +484,7 @@ a pull request that changes the app follows an issue that kyukhin agreed to.
 - 2026-11-30: T1 (#66) added `SECURITY.md` and filled the "Proved by" cells
   of C2, C6, C8 and C9 with what it ran and read; no other change. Private
   vulnerability reporting was on when T1 started (H1, #65, on 2026-11-30).
+- 2026-11-30: the bundle id that "Your own keys", item 3, names as the
+  project's is `com.kyukhin.clam`, in lower case, on kyukhin's words of
+  2026-11-30: "I like the lowercase one better." (spec E-01, "Decisions").
+  Only the value changed, by T10 of E-01 (#73). The status stays `approved`.
