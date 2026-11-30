@@ -48,6 +48,8 @@ struct WhitespaceCheck: Check {
   static let exceptions: [Exception] = [
     Exception(rule: .w2, pattern: .fileName("Makefile")),
     Exception(rule: .w2, pattern: .fileNameSuffix(".mk")),
+    // Xcode's own tool writes a String Catalog without a line feed at the end.
+    Exception(rule: .w5, pattern: .fileNameSuffix(".xcstrings")),
   ]
 
   static func applies(_ rule: Rule, to path: String) -> Bool {
@@ -114,7 +116,7 @@ struct WhitespaceCheck: Check {
       lineNumber += 1
     }
 
-    if let last = content.last {
+    if let last = content.last, applies(.w5, to: path) {
       if last != lineFeed {
         report(.w5)
       } else if content.count > 1, content[content.count - 2] == lineFeed {

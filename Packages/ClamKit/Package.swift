@@ -1,0 +1,43 @@
+// swift-tools-version: 6.2
+
+import PackageDescription
+
+// The modules of the app, except the Telegram source. The layers and the rules for imports are
+// in docs/architecture/adr/0002-modules-and-boundaries.md; this package declares no dependency.
+// Spec: docs/specs/E-01-project-skeleton.md, "Layout" and "Project settings".
+
+// A compiler warning in any module, tests included, fails the build.
+let strictSettings: [SwiftSetting] = [.treatAllWarnings(as: .error)]
+
+let package = Package(
+  name: "ClamKit",
+  defaultLocalization: "en",
+  platforms: [.iOS(.v26)],
+  products: [
+    .library(name: "Localization", targets: ["Localization"]),
+    .library(name: "FeatureAbout", targets: ["FeatureAbout"]),
+  ],
+  targets: [
+    .target(
+      name: "Localization",
+      resources: [.process("Resources")],
+      swiftSettings: strictSettings
+    ),
+    .testTarget(
+      name: "LocalizationTests",
+      dependencies: ["Localization"],
+      swiftSettings: strictSettings
+    ),
+    .target(
+      name: "FeatureAbout",
+      dependencies: ["Localization"],
+      swiftSettings: strictSettings
+    ),
+    .testTarget(
+      name: "FeatureAboutTests",
+      dependencies: ["FeatureAbout"],
+      swiftSettings: strictSettings
+    ),
+  ],
+  swiftLanguageModes: [.v6]
+)
