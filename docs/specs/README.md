@@ -120,4 +120,4 @@ have to follow every move of an epic).
 | `E-01-project-skeleton.md` | approved 2026-11-27 | E-01 Stack and project skeleton (#6) |
 | `E-02-source-contract.md` | planned | E-02 Source contract and fake source (#7) |
 | `E-03-automated-code-review.md` | implemented | E-03 Automated code review and the first checks (#8) |
-| `E-04-open-source-basics.md` | planned | E-04 Open-source basics (#9) |
+| `E-04-open-source-basics.md` | approved 2026-11-30 | E-04 Open-source basics (#9) |
