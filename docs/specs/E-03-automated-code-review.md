@@ -519,7 +519,7 @@ it back (C8).
 | Actions: default workflow token; Actions may approve pull requests | Read-only; no |
 | Actions: runs for pull requests from forks | First-time contributors wait for approval |
 | Actions secrets, variables, environments | 0, 0, 0; none is created (E-01) |
-| Private vulnerability reporting | Off |
+| Private vulnerability reporting | On, since 2026-11-30, by kyukhin's step (#65) and E-04 |
 | Code scanning (CodeQL) | Not configured |
 | Secret scanning: non-provider patterns, validity checks | Disabled |
 
@@ -547,12 +547,12 @@ What follows from these values:
   pull request is no task: the dispatcher shows it to kyukhin and does not
   merge it.
 
-Is anything else worth turning on now? Nothing is required. Two switches are
-free and are off in LibreDict as well: private vulnerability reporting, which
-belongs with the security policy of E-04, and CodeQL, which the ADR before
-E-10 weighs when TDLib and the session arrive. Non-provider patterns are not
-offered to this repository: the docs name organization-owned repositories with
-the paid GitHub Secret Protection.
+Is anything else worth turning on now? Nothing is required. One switch is
+free and is still off, as it is in LibreDict: CodeQL, which the ADR before
+E-10 weighs when TDLib and the session arrive. Private vulnerability reporting
+was the second one; E-04 turned it on on 2026-11-30, with its security policy.
+Non-provider patterns are not offered to this repository: the docs name
+organization-owned repositories with the paid GitHub Secret Protection.
 
 ### What GitHub's scanner does not see
 
@@ -982,4 +982,9 @@ list.
 - 2026-11-30: "Not in E-03" said that the example file for the keys is
   E-04's. E-01 makes it, and the README of E-04 names it: the spec of E-04,
   approved that day, draws the line so ("The line to E-01"). No other change;
+  the status stays `implemented`.
+- 2026-11-30: T1 of E-04 (#66) wrote down that private vulnerability
+  reporting is on since 2026-11-30, the day of kyukhin's step (#65): the row
+  of "GitHub settings" and the paragraph under the table. `SECURITY.md` is the
+  policy that goes with it. The setting itself changed on GitHub and not here;
   the status stays `implemented`.
