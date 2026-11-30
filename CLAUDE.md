@@ -355,6 +355,15 @@ quote.
   `master` (rebase) and to force-push them, if the move runs without
   conflicts?"). A conflict is not resolved by the dispatcher. Apart from this
   and the fold, a rewrite of a pushed branch needs kyukhin's explicit request.
+  Widened on 2026-11-30 (kyukhin: "29, 30 yes"; 29 asked whether moving a
+  branch onto the fresh `master` and force-pushing it may also be done when
+  the conflicts are only in documents, were resolved by the role that owns
+  the document and were read by QA; 30 was the one-off push of one branch):
+  a conflict only in documents goes to the owner of the document (the
+  architect for specs, ADRs and OVERVIEW), QA reads the resolved files, and
+  the push needs no new question. A conflict in code is not resolved by the
+  dispatcher, and a rewrite of a pushed branch for any other reason still
+  needs kyukhin's explicit request.
 - Creating and editing epics and tickets on GitHub without asking: **yes**;
   milestones: **no** (2026-11-29, kyukhin: "2. everything except milestones"
   to "Do you give a standing permission to create and edit milestones, epics
