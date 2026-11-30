@@ -74,6 +74,7 @@ What we deliberately do not do in this ticket.
 
 ## Spec
 `docs/specs/E-NN-<slug>.md` § … (ticket Tn, approved YYYY-MM-DD). Basis: ADR-NNNN, CONTRACTS.md § …
+Mockup, if the ticket builds or changes a screen: `docs/design/screens/<screen>.html` (approved YYYY-MM-DD).
 ```
 
 The developer's notes are not part of a ticket: the developer returns them in

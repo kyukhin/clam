@@ -11,9 +11,9 @@ session, its instructions are in `CLAUDE.md`). It runs the pipeline itself:
 
 - **CPO** and **Project Manager** work right in the conversation with you
   (skills in `.claude/skills/cpo` and `.claude/skills/project-manager`);
-- **Architect, Developer, QA, Committer** are subagents (`.claude/agents/`),
-  each in a clean context; their detailed instructions are in the skills
-  `.claude/skills/<role>/`.
+- **Architect, Designer, Developer, QA, Committer** are subagents
+  (`.claude/agents/`), each in a clean context; their detailed instructions
+  are in the skills `.claude/skills/<role>/`.
 
 Development is spec-first: every epic has `docs/specs/E-NN-*.md` with the
 behavior, the design and the test plan. Until you approve the spec there are no
@@ -21,8 +21,8 @@ tasks and no code. The rules are in `docs/specs/README.md`.
 
 The dispatcher stops and waits for you:
 - after every committed task (a short report and "merge and continue?");
-- at the gates: the PRD, the milestone plan, the spec of every epic, ADRs about
-  the stack, modules and contracts;
+- at the gates: the PRD, the milestone plan, the spec of every epic, the
+  mockup of every screen, ADRs about the stack, modules and contracts;
 - when QA asks to check something on the phone;
 - before pushing a branch and opening a PR (until you allow doing it without
   asking), and before merging a PR into `master`, always;

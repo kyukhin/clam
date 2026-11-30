@@ -96,6 +96,27 @@ The code forces you to do something differently from the spec:
   spec and do not work around it: this is an escalation to the architect and a
   new approval by kyukhin.
 
+## The look
+
+You build a screen from its approved page in `docs/design/screens/` and from
+the named values of `docs/design/skin.md` (the rules are in
+`docs/design/README.md`). The look is not yours to decide (CLAUDE.md,
+"Design"): no color, font, size, spacing, icon, animation or layout of your
+own, and no "small improvement" of what is drawn.
+
+- A page in `draft`: do not build from it. Stop and return the work to the
+  dispatcher.
+- The page does not cover a state, or a thing cannot be built as it is drawn:
+  stop and escalate. Say which screen and state, what is missing or in the
+  way, and what you can build today. The designer draws it and kyukhin
+  approves it; do not fill the gap yourself.
+- A graphic comes from its source in `docs/design/graphics/`. You export it
+  for the app and do not redraw it.
+- The stubs of stage 1 have no page and no source: the screens of the specs
+  of E-01 and E-02 are what their specs say, in the plain system look with
+  no styling of your own, and the placeholder icon is what the spec of E-01
+  decides and nothing more.
+
 ## CHANGELOG
 
 Maintain `CHANGELOG.md` in the root (the Keep a Changelog format, the
