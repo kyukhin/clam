@@ -24,6 +24,7 @@ own the first, the index in `docs/specs/README.md` the second.
 | Specs | `docs/specs/`: E-01, E-03, E-04 | What the four tickets of E-03 made exists: the rows below. Its follow-up T5, a stricter part 1 of `tracked-files`, is designed, waits for kyukhin's approval and does not exist (spec E-03, "Follow-up T5" and open question 5). Of E-01 only what its tickets T1 (the formatter), T2 (`Packages/ClamKit`, `make test`) and T3 (the project, the app, `make build`, `make ui-test`, `make archive`) made exists: the rows here. E-04 rewrites `README.md` and adds `SECURITY.md`: their rows say what of it exists. The index in `docs/specs/README.md` holds the statuses |
 | `LICENSE` | the root | MIT |
 | `README.md` | the root | Describes the kit, not the app. E-04 rewrites it: spec E-04, "The README" |
+| `SECURITY.md` | the root | The security policy: how to report a vulnerability privately, what counts, which versions get a fix. Spec E-04, "SECURITY.md" |
 | `.gitignore` | the root | Rewritten by #38 for the Swift stack: it holds the patterns of the table of `tracked-files`, by group, and the check holds it in place. Spec E-03, "The four checks" |
 | `Makefile` | the root | `lint`, `format`, `test-tools`, `build`, `test`, `ui-test`, `archive`, `check`. `lint` and `format` run `swift format` through `scripts/swift-format.sh` with the rules of `.swift-format`; `build`, `test`, `ui-test` and `archive` run `scripts/build.sh`, `scripts/test.sh`, `scripts/ui-test.sh` and `scripts/archive.sh`, and the first three pick the simulator with `scripts/pick-simulator.sh`. Spec E-03, "Commands"; spec E-01, "Commands" |
 | `Clam.xcodeproj` | the root | The Xcode project, written and kept by hand: the app target `Clam`, the UI test target `ClamUITests`, the shared scheme `Clam`, and `Packages/ClamKit` as a local package. `App/` and `UITests/` are synchronized folders: a new source file needs no project edit. Spec E-01, "Layout" and "Project settings" |
@@ -169,7 +170,7 @@ that brings them (stage 3 of `v0.1.0`).
 
 | Part | State | Owner |
 |---|---|---|
-| The repository settings: a ruleset `master` (a pull request required, merges by rebase only, no required check), secret scanning with push protection, Dependabot, a read-only Actions token, no Actions secrets | **Exists,** in force since 2026-11-27 | spec E-03, "GitHub settings" |
+| The repository settings: a ruleset `master` (a pull request required, merges by rebase only, no required check), secret scanning with push protection, Dependabot, a read-only Actions token, no Actions secrets, and since 2026-11-30 private vulnerability reporting | **Exists,** in force since 2026-11-27 (private vulnerability reporting: 2026-11-30) | spec E-03, "GitHub settings" |
 | The workflow `.github/workflows/ci.yml` with the job `check`, later also `compat` | `check`: **Exists** (#37). It runs for every pull request into `master` and every push to `master` since 2026-11-29, when the workflow reached `master`; the pull request that added it got no run. `compat`: **Decided,** E-01 adds it | specs E-03 and E-01, "Checks on GitHub: the second line" |
 | The review of every pull request by CodeRabbit | **Exists** since 2026-11-29 (#43), with the settings of `.coderabbit.yaml`. The bot starts by itself, 11 to 13 seconds after a pull request is opened, and a review takes 6 to 8 minutes. One review an hour is included: the push to #50, 4 minutes after its review, got "Review rate limited" | ADR-0005; spec E-03, "On a pull request" and C10; the steps are in CLAUDE.md, "Review of a pull request" |
 
@@ -198,7 +199,6 @@ When E-01 is implemented:
 - "Secrets": `Config/Local.xcconfig` and its example file.
 - "GitHub": the job `compat`.
 
-The tickets of E-04 change this file as they land (spec E-04, C9): the first
-adds a row for `SECURITY.md` and names private vulnerability reporting under
-"GitHub", the second and the third change the row of `README.md`. E-02 brings
+The tickets of E-04 change this file as they land (spec E-04, C9): the second
+and the third change the row of `README.md`. E-02 brings
 `CONTRACTS.md`, the first source modules and the first sound.
