@@ -19,9 +19,9 @@ own the first, the index in `docs/specs/README.md` the second.
 | The kit | `CLAUDE.md`, `.claude/agents/`, `.claude/skills/` | The pipeline of roles, its gates and the git rules |
 | Product and plan | `docs/product/PRD.md`; the plan is on GitHub, in `kyukhin/clam`: milestones, an issue for every epic and an issue, a ticket, for every task (CLAUDE.md, "The plan lives on GitHub") | The milestone is `v0.1.0`, the first release to the App Store. The work is in its stage 1, "Skeleton", whose order is E-03, E-01, E-04, E-02. A milestone is a release to the App Store, named by its version; `wishlist` holds what is not sorted into a release yet. No file of the repository holds the plan or the state of a ticket. These are kyukhin's decisions of 2026-11-28 and 2026-11-29 |
 | Decisions | `docs/architecture/adr/`: ADR-0001 (stack), ADR-0002 (modules), ADR-0005 (review), ADR-0006 (the test target of a skin) | The first three were accepted on 2026-11-27. ADR-0006 is `proposed` and waits for kyukhin: it adds an exception for tests to rule 2 of ADR-0002, which holds without it until then. The numbers 0003 (the source contract) and 0004 (track identity and the position store) are kept for E-02 |
-| Specs | `docs/specs/`: E-01, E-03 | What the four tickets of E-03 made exists: the rows below. Its follow-up T5, a stricter part 1 of `tracked-files`, is designed, waits for kyukhin's approval and does not exist (spec E-03, "Follow-up T5" and open question 5). Of E-01 only what its tickets T1 (the formatter) and T2 (`Packages/ClamKit`, `make test`) made exists: the rows here. The index in `docs/specs/README.md` holds the statuses |
+| Specs | `docs/specs/`: E-01, E-03, E-04 | What the four tickets of E-03 made exists: the rows below. Its follow-up T5, a stricter part 1 of `tracked-files`, is designed, waits for kyukhin's approval and does not exist (spec E-03, "Follow-up T5" and open question 5). Of E-01 only what its tickets T1 (the formatter) and T2 (`Packages/ClamKit`, `make test`) made exists: the rows here. E-04 rewrites `README.md` and adds `SECURITY.md`: their rows say what of it exists. The index in `docs/specs/README.md` holds the statuses |
 | `LICENSE` | the root | MIT |
-| `README.md` | the root | Describes the kit, not the app. E-04 rewrites it |
+| `README.md` | the root | Describes the kit, not the app. E-04 rewrites it: spec E-04, "The README" |
 | `.gitignore` | the root | Rewritten by #38 for the Swift stack: it holds the patterns of the table of `tracked-files`, by group, and the check holds it in place. Spec E-03, "The four checks" |
 | `Makefile` | the root | `lint`, `format`, `test-tools`, `test`, `check`. `lint` and `format` run `swift format` through `scripts/swift-format.sh` with the rules of `.swift-format`; `test` runs `scripts/test.sh`, which picks the simulator with `scripts/pick-simulator.sh`. Spec E-03, "Commands"; spec E-01, "Commands" |
 | `Packages/ClamKit` | | The Swift package of the app's modules, no package dependency: `Localization` and `FeatureAbout`, each with a test target. See "Modules" |
@@ -174,6 +174,7 @@ When E-01 is implemented:
 - "Secrets": `Config/Local.xcconfig` and its example file.
 - "GitHub": the job `compat`.
 
-After E-01 the file changes next with E-04 (the README and building with
-one's own keys) and with E-02 (`CONTRACTS.md`, the first source modules, the
-first sound).
+The tickets of E-04 change this file as they land (spec E-04, C9): the first
+adds a row for `SECURITY.md` and names private vulnerability reporting under
+"GitHub", the second and the third change the row of `README.md`. E-02 brings
+`CONTRACTS.md`, the first source modules and the first sound.

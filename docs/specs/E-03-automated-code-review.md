@@ -1,6 +1,6 @@
 # E-03: Automated code review and the first checks
 
-> Status: implemented (approved by kyukhin 2026-11-27) · Milestone: v0.1.0 · Epic: #8 · Tickets: #35 (T1), #36 (T2), #37 (T3), #38 (T4) · Updated: 2026-11-29
+> Status: implemented (approved by kyukhin 2026-11-27) · Milestone: v0.1.0 · Epic: #8 · Tickets: #35 (T1), #36 (T2), #37 (T3), #38 (T4) · Updated: 2026-11-30
 
 Read first: `docs/architecture/OVERVIEW.md`, ADR-0005 (the review and its
 place in the pipeline; accepted 2026-11-27), ADR-0001 (the toolchain and the
@@ -683,11 +683,12 @@ for the dependencies of packages and of the Xcode project.
 ### Not in E-03
 
 The build, the tests, `swift format`, the boundary and dependency checks, the
-clean copy and the delivery (E-01); the README, the security policy and the
-example file for the keys (E-04); a check of commit messages and PR texts
-(language, no attribution lines), which stays with the committer's skill; a
-mode that fixes whitespace; a review before the commit with CodeRabbit's
-command-line tool (ADR-0005, option B); any change of the GitHub settings.
+clean copy and the delivery (E-01); the README and the security policy
+(E-04); the example file for the keys, which E-01 makes and the README of
+E-04 names; a check of commit messages and PR texts (language, no
+attribution lines), which stays with the committer's skill; a mode that
+fixes whitespace; a review before the commit with CodeRabbit's command-line
+tool (ADR-0005, option B); any change of the GitHub settings.
 
 ## Test plan
 
@@ -978,3 +979,7 @@ list.
     during a run" and "Exit status" say which checks give status 2 for a
     file that cannot be read: `tracked-files` opens no file. N6: open
     question 5 is new, so that the pending approval of T5 shows.
+- 2026-11-30: "Not in E-03" said that the example file for the keys is
+  E-04's. E-01 makes it, and the README of E-04 names it: the spec of E-04,
+  approved that day, draws the line so ("The line to E-01"). No other change;
+  the status stays `implemented`.
