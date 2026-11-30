@@ -119,7 +119,8 @@ What each module is for:
    use `SourceTelegram`.
 2. **Concrete skins.** No module except the app target depends on or imports a
    `Skin…` module. Phone screens take every color, font and image from
-   `DesignSystem`.
+   `DesignSystem`. Exception for tests: the test target of a `Skin…` module
+   may use that module; no other test target may.
 3. **Two interfaces, one core.** `Feature…` and `CarPlayUI` do not import each
    other. Only `CarPlayUI` and the app target import CarPlay. Core modules do
    not import SwiftUI, UIKit or CarPlay. The app target builds the object graph
@@ -209,3 +210,8 @@ What appears:
   6. Rule 7 says that `Packages/SourceTelegram` is created in stage 3 of
   `v0.1.0`, "Telegram reads"; it said M2. The rule itself and the decision
   are unchanged; the status stays `accepted`.
+- 2026-11-30: rule 2 has an exception for tests, by ADR-0006, which kyukhin
+  accepted on that day ("Option A fits"): the test target of a `Skin…` module
+  may use that module, and no other test target may. The sentence is the one
+  ADR-0006 gives. Nothing else changes: the graph, the layers and the other
+  rules stand, and the status stays `accepted`.

@@ -1,6 +1,6 @@
 # E-01: Stack and project skeleton
 
-> Status: approved by kyukhin 2026-11-27 · Milestone: v0.1.0 · Epic: #6 · Tickets: #52 (T1), #53 (T2), #54 (T3), #55 (T4), #56 (T5), #57 (T7), #58 (T8), #59 (T9); T6 is not cut yet · Updated: 2026-11-30
+> Status: approved by kyukhin 2026-11-27 · Milestone: v0.1.0 · Epic: #6 · Tickets: #52 (T1), #53 (T2), #54 (T3), #73 (T10), #55 (T4), #56 (T5), #75 (T6), #57 (T7), #58 (T8), #59 (T9) · Updated: 2026-11-30
 
 Read first: `docs/architecture/OVERVIEW.md`; ADR-0001 (stack), ADR-0002
 (modules) and ADR-0005 (the review of every pull request), all accepted on
@@ -180,6 +180,13 @@ them.
   builds.
 - 2026-11-27 (ADR-0002, accepted): the layout of modules and the boundary
   check.
+- 2026-11-30 (ADR-0006, accepted; kyukhin: "Option A fits"): only the test
+  target of a skin may use that skin. `boundaries` holds this exception of
+  rule 2 and the one of rule 1 as data of one kind. The details of the cut of
+  T6 on that day are the architect's and stand in "Checks", "What
+  `boundaries` holds": where the layer table lies, what a test target and the
+  UI tests may import, which entries of the column "Frameworks" are held, and
+  the mark for a module made for tests.
 - 2026-11-27 (architect): the one screen and its three lines; version `0.1.0`
   until a later spec changes it; the build number is the UTC time of the build,
   `yyyyMMddHHmm`.
@@ -493,16 +500,63 @@ which git ignores, and looks at the key file without opening it; a refusal
 that is about no file of the repository is a line `release-guard: message`.
 `make lint` runs all but `release-guard`.
 
-1. **`boundaries`:** the rules of ADR-0002, "How violations are caught".
+1. **`boundaries`:** the rules of ADR-0002, "How violations are caught", with
+   the exceptions for tests of its rules 1 and 2; see "What `boundaries`
+   holds" below.
 2. **`dependencies`:** every dependency declared by a `Package.swift` or by the
    Xcode project is listed in `Config/allowed-dependencies.txt`. The file is
    empty in E-01. GitHub's own actions in the workflow run only on GitHub's
    runner and get no line (E-03).
 3. **`release-guard`:** the conditions of a delivery; see "TestFlight delivery".
 
-On the repository `boundaries` and `dependencies` read the Xcode project,
-`App/`, `UITests/`, the packages under `Packages/` and the manifest of the
-tool. They do not read the fixtures under the tests of the tool.
+On the repository `dependencies` reads the Xcode project, the packages under
+`Packages/` and the manifest of the tool; `boundaries` reads the packages
+under `Packages/`, `App/` and `UITests/`. Neither reads the fixtures under
+the tests of the tool.
+
+**What `boundaries` holds.** The layer table of ADR-0002 is data: one file of
+the tool, `Tools/ClamChecks/Sources/ClamChecksCore/LayerTable.swift`, which
+holds the nine rows of that table and nothing else, as the tool already holds
+the table of `tracked-files`. A row names its modules by name or by the start
+of a name (`Feature…`, `Source…`, `Skin…`), the modules and layers of the
+project it may import, and the frameworks it may never import. A target of a
+package under `Packages/` whose name fits no row fails: a new module gets its
+row first.
+
+- **Frameworks.** The column "Frameworks" of ADR-0002 is held where it says
+  "never", and for CarPlay, which only `CarPlayUI` and the app target import
+  (rule 3). Its other entries name what a layer uses; they are no closed
+  list, and the check does not hold them. So the check does not hold
+  "Contract: Foundation" and "Sources: Foundation and the source's own
+  libraries": `SourceAPI` or a `Source…` module that imports SwiftUI or UIKit
+  passes it, and only QA's reading and the review catch that.
+- **Test targets.** The test target of a module, `<Module>Tests`, is held to
+  the row of that module: it may import the module and what the module may
+  import. On top of that any test target may use `SourceFake`; only
+  `SourceTelegramTests` may use `SourceTelegram`; only the test target of a
+  `Skin…` module may use that module (rules 1 and 2, the second with the
+  exception of ADR-0006).
+- **A module made for tests.** The table can mark a module so. The mark says
+  two things. No target that is not a test target may depend on the module
+  or import it. And every test target may, whatever the row of its own
+  module says, as every test target may use `SourceFake`. The marked module
+  itself is held to its own row. No row of ADR-0002 has the mark. It is
+  there for modules of test support. The first would be `ContractSuite`,
+  which ADR-0003 asks for; that ADR is a proposal that pull request #74
+  brings, and it is not accepted.
+- **The app and the UI tests.** `App/` is the app target and may import
+  everything. `UITests/` has no row: it is held to rules 1, 2 and 6 as a test
+  target, and to nothing else. So an `import CarPlay` in `UITests/` is not
+  reported, although rule 3 lets only `CarPlayUI` and the app target import
+  CarPlay.
+- **The Xcode project.** The check does not read what the targets of the
+  project link. A target of the project that links a `Source…` or a `Skin…`
+  product without importing it is not reported: only QA's reading of the
+  project file catches that. An import in `App/` or in `UITests/` is read.
+- **Rule 7.** The manifest of `ClamKit` names no other package of
+  `Packages/`.
+- **Rule 4** has no check yet (ADR-0002, "How violations are caught",
+  item 3).
 
 **What `dependencies` counts.** A dependency is a package that a manifest or
 the Xcode project names by a URL or by a registry identity, and a binary
@@ -696,12 +750,15 @@ The tickets, in the order of work: T1, the formatter; T2, `Packages/ClamKit`
 with its two modules and `make test`; T3, the Xcode project, the app and the
 commands that build it; T4, the job `compat`; T5, `dependencies`; T6,
 `boundaries`; T7, the clean copy; T8, `release-guard` and the snapshot id;
-T9, `make testflight`. T6 is cut after kyukhin's answer to ADR-0006, which
-decides what the test target of a skin may import; no other ticket waits for
-that answer.
+T9, `make testflight`. T6 was cut on 2026-11-30, after kyukhin accepted
+ADR-0006, which decides what the test target of a skin may import; it uses
+what T5 builds to read a manifest, so it is worked after T5.
 
 Rows with more than one ticket. C1: T3 proves that `make check` holds every
-step and passes in the working tree without `Config/Local.xcconfig`; T7
+step that exists when T3 is worked (`lint`, `test-tools`, `build`, `test`,
+`ui-test` and `archive`) and passes in the working tree without
+`Config/Local.xcconfig`; T5 and T6 each add a command to `lint` after T3 and
+prove that step under their own rows, the rows C7 and C5 of this table; T7
 proves the clean copy. C9: T3 grows `make check` and raises the time limit of
 `check`; T4 adds `compat` and the artifacts and corrects the limits after the
 first runs. C10: T8 proves the refusals and the snapshot id by the tests of
@@ -716,7 +773,7 @@ the exceptions for the files they create.
 | C2 | `make test` runs the unit tests of every module of `Packages/ClamKit` on a simulator and exits with an error when a test fails | T2 | unit: `AboutModelTests` (the version model: `aBuiltAppGivesTheThreeLinesOfTheScreen`, `withoutTheVersionTheLineSaysUnknownAndTheBuildStays`, `withoutTheBuildTheLineSaysUnknownAndTheVersionStays`, `withoutBothKeysBothLinesSayUnknown`, `aValueThatIsNoStringCountsAsMissing`, `oneValueThatIsNoStringDoesNotSpoilTheOther`, `anEmptyStringCountsAsMissing`, `otherKeysOfTheDictionaryDoNotMatter`, `theLinesFollowTheValuesOfTheDictionary`) and `AboutStringsTests` (the English text of every string of `Localization`: `titleIsTheNameOfTheApp`, `versionPutsTheValueAfterTheWordVersion`, `versionKeepsTheValueAsItIs`, `buildPutsTheValueAfterTheWordBuild`, `unknownIsAWord`, `theCatalogOffersEnglishOnly`); by hand by QA: break one assertion and see the error exit |
 | C3 | `make ui-test` starts the app in a simulator and finds the three lines of the screen | T3 | UI test: `AboutScreenUITests` (`testScreenShowsTheNameTheVersionAndTheBuild`: `Clam`, `Version 0.1.0`, `Build 1`, found by their accessibility identifiers; `testScreenHasNoControl`); by hand by QA: change one expected text and see the error exit |
 | C4 | `make lint` runs `swift format lint --strict` before the commands of the check tool, exits with an error on a formatting violation and passes on the repository. As in E-03, every step runs even when another failed. `make check` includes it | T1 | by hand by QA: add a formatting violation and a violation of one check of E-03, see both reported by one run of `make lint`, and the error exit of `make lint` and of `make check`; then `make format` and see the file pass; an unformatted Swift file in a folder that git ignores is neither reported nor rewritten (T1: `scripts/swift-format.sh`) |
-| C5 | The boundary check fails on each of: a library target with a `Source…` or `Skin…` module in its dependency closure; `ClamKit` depending on the Telegram package; an import the layer table forbids; SwiftUI, UIKit or CarPlay imported by a core module; `@_exported import`. It passes on the repository | T6 | tool tests: one fixture per case and a clean fixture |
+| C5 | The boundary check fails on each of: a library target with a `Source…` or `Skin…` module in its dependency closure; a test target that uses `SourceTelegram` or a skin and is not the test target of that module; `ClamKit` depending on the Telegram package; an import the layer table forbids; SwiftUI, UIKit or CarPlay imported by a core module; `@_exported import`; a target that fits no row of the layer table; a target that is no test target and uses a module marked as made for tests. It passes for a test target that uses `SourceFake`, for `SourceTelegramTests` with `SourceTelegram`, for the test target of a skin with its skin, and for any test target that uses a module marked as made for tests, whatever the row of its own module says. It passes on the repository, and `make lint` runs it | T6 | tool tests: a test for every case of this row, and a clean fixture. The cases about targets run on stored fixture packages, one of which may hold several cases; the cases about imports run on source text that the test gives. `make lint` on the repository |
 | C6 | Moved to E-03 whole: the `language` check is C1 there. Nothing is checked under this number in E-01 | — | E-03, C1 |
 | C7 | The dependency check fails on a dependency that is not in `Config/allowed-dependencies.txt`. The file is empty and the app links no third-party code | T5 | tool tests on fixtures; the check on the repository |
 | C8 | Moved to E-03 whole: the `tracked-files` check and `.gitignore` are C3 there, with a wider list of patterns and a size limit. Nothing is checked under this number in E-01 | — | E-03, C3 |
@@ -966,3 +1023,63 @@ Question 5 is closed with option (a), by kyukhin's "yes" of 2026-11-27:
   with the status of `xcodebuild`. The comment of the `Makefile` above `build`
   says that `archive` picks no simulator. A small detail; nothing visible on
   the phone, on the Mac or on GitHub changed.
+- 2026-11-30 (kyukhin): "8 yes" to "Do you accept the edits of the spec of
+  E-01 as corrections, without a new approval? Merging pull request #61 means
+  'yes'." The edits are the two entries of 2026-11-29 above: the facts about
+  the Mac with K1, and the cut into the tickets T1 to T9 with its details.
+  The status stays `approved`. The words are in a comment on #6; the line is
+  written here at the cut of T6, as #60 asks.
+- 2026-11-30: kyukhin accepted ADR-0006 ("Option A fits": only the test
+  target of a skin may use that skin), and the architect cut T6, the boundary
+  check. The status stays `approved`: the exception is kyukhin's decision,
+  and the rest are details of a check, none of which changes what the app
+  shows, what a command does for kyukhin or the architecture.
+  - The header names T6 with the other tickets and no longer says that it is
+    not cut; the paragraph of the tickets in "Test plan" says when it was cut
+    and that it is worked after T5. A note that something waits for kyukhin
+    is the state of the plan, which GitHub holds, and has no place in this
+    file. By the same rule the row "Specs" of OVERVIEW no longer says that
+    the follow-up T5 of E-03 waits for kyukhin; the spec of E-03 keeps that
+    fact. The header also names T10 (#73), the ticket for the bundle id that
+    the dispatcher cut on 2026-11-30; its text comes with that ticket.
+  - "Checks": the new paragraph "What `boundaries` holds". Six details in it
+    are the architect's:
+    - the layer table is one Swift file of the tool;
+    - of the column "Frameworks" of ADR-0002 the check holds the entries
+      that say "never" and CarPlay, and not "Contract: Foundation" or
+      "Sources: Foundation and the source's own libraries";
+    - the UI tests are held to rules 1, 2 and 6 only, so an `import CarPlay`
+      there is not reported;
+    - the check does not read what the targets of the Xcode project link;
+    - a target whose name fits no row fails;
+    - a module can be marked as made for tests: no other target may use it,
+      and every test target may. No row has the mark yet; #60 asks for it,
+      for the `ContractSuite` of ADR-0003, a proposal in pull request #74.
+
+    The second, the third and the fourth make the check hold less than a
+    literal reading of ADR-0002; the paragraph says so in each place.
+  - The sentence about what the two checks read is split. `dependencies` no
+    longer names `App/` and `UITests/`, which it does not read (#56);
+    `boundaries` no longer names the Xcode project and the manifest of the
+    tool.
+  - The row C5 names the cases that follow: the two for test targets, the
+    target without a row, the module made for tests, and what passes. Its
+    cell "Proved by" says which cases run on stored fixture packages and
+    which on text that the test gives.
+  - "Rows with more than one ticket", C1: T3 proves the steps that exist
+    when it is worked; T5 and T6 add their commands to `lint` later and prove
+    them under C7 and C5 (review of pull request #61, #60).
+  - One more entry in "Decisions", next to the one of ADR-0002.
+  - QA read the cut the same day (`docs/qa/0006.md`); what the mark means for
+    a test target, the three places where the check holds less, and the
+    cell of C5 were made plain after its notes.
+- 2026-11-30 (kyukhin): "24 ok, 25 ok, 26 ok", to three questions about the
+  pull requests #76 and #70; the words are in a comment on #6. 24: the three
+  details of the entry above that make `boundaries` hold less than a literal
+  reading of ADR-0002 are accepted as corrections, without a new approval:
+  of the column "Frameworks" only the entries that say "never" and CarPlay
+  are held; the UI tests are held to rules 1, 2 and 6; the check does not
+  read what the targets of the Xcode project link. The status stays
+  `approved`. 25: the mark for a module made for tests is built now, in T6
+  (#75), before ADR-0003 is accepted. 26 is about a push and not about this
+  spec.

@@ -1,6 +1,6 @@
 # ADR-0006: The test target of a skin may import its skin, and no other test target may
 
-Status: proposed
+Status: accepted (2026-11-30)
 Needs the kyukhin gate: yes (changes rule 2 of ADR-0002, which fixes the module structure)
 
 ## Context
@@ -67,3 +67,9 @@ What appears:
 
 ## History
 - 2026-11-29: proposed.
+- 2026-11-30: accepted by kyukhin ("Option A fits"). What "What appears"
+  names for the acceptance is done or on its way: rule 2 of ADR-0002 has the
+  sentence, with a line in its "History"; the ticket of the boundary check,
+  T6 of the spec of E-01, is cut with the exception, and the spec says so in
+  "Checks" and in its row C5; the note about the fourth instruction of
+  `.coderabbit.yaml` goes to the epic issue of E-05, #10.
