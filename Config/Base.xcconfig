@@ -5,7 +5,7 @@
 
 // The bundle id of the app. Somebody who builds with an own account sets CLAM_BUNDLE_ID in
 // Config/Local.xcconfig, which comes last and wins.
-CLAM_BUNDLE_ID = com.kyukhin.Clam
+CLAM_BUNDLE_ID = com.kyukhin.clam
 
 // The version of the app and the build number of a build that is no delivery. A delivery sets
 // CURRENT_PROJECT_VERSION on the command line.

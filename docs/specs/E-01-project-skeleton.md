@@ -114,7 +114,7 @@ K7) and #42 (K8).
   Do not move to macOS 27 before E-09 is done: Xcode 26, the only Xcode with
   the CarPlay window in its Simulator, is not supported there (ADR-0001).
 - **K2. The App ID.** developer.apple.com → Certificates, Identifiers &
-  Profiles → Identifiers → new App ID, explicit, bundle id `com.kyukhin.Clam`,
+  Profiles → Identifiers → new App ID, explicit, bundle id `com.kyukhin.clam`,
   no capabilities.
 - **K3. The app record.** App Store Connect → Apps → New App: iOS, name
   `Clam`, primary language English (U.S.), the bundle id of K2, SKU `clam-ios`.
@@ -200,7 +200,8 @@ them.
   for the skeleton, which contains no encryption. The answer is decided again
   when TDLib arrives (the ADR before E-10).
 - 2026-11-27 (kyukhin), open question 1: "do it as in my LibreDict". LibreDict
-  uses `com.kyukhin.DictApp`, so the bundle id is `com.kyukhin.Clam`.
+  uses `com.kyukhin.DictApp`, so the bundle id is `com.kyukhin.Clam`. Replaced
+  on 2026-11-30 as to the capital letter: see the last entry of this list.
 - 2026-11-27 (kyukhin), open question 2: "locally; we do not spend money on
   Actions, and for free they would become a common place". The dispatcher
   read this as: builds and checks run on kyukhin's Mac, and nothing runs on
@@ -319,6 +320,18 @@ them.
   - each task adds the exceptions of `whitespace` for the files it creates;
   - the test plan gets the rows C13 and C14 for what "Project settings" and
     "Checks" say and no row proved.
+- 2026-11-30 (kyukhin): "I like the lowercase one better." Said about the
+  bundle id, while registering the App ID (K2): kyukhin had typed
+  `com.kyukhin.clam`, and the dispatcher had answered that the spec and the
+  project said `com.kyukhin.Clam` and that the two have to be equal letter
+  for letter. The bundle id is `com.kyukhin.clam`. Only the id changes: the
+  name of the app, `Clam`, the target, the scheme, the modules and the name
+  of the setting `CLAM_BUNDLE_ID` stay. No App ID, profile or build existed
+  with the capital letter. Apple's documentation of `CFBundleIdentifier`,
+  read on 2026-11-30: bundle ids are case-insensitive, the id in the
+  Info.plist must match the one in App Store Connect, and after the first
+  upload of a build the id cannot be changed. So the two forms are one id
+  for Apple, and the project has the form of the App ID before T9 delivers.
 
 ## Design
 
@@ -465,7 +478,7 @@ id of the git tree of the copy's one commit. The same files give the same id.
 
 ### Project settings
 
-- Bundle id `$(CLAM_BUNDLE_ID)`, default `com.kyukhin.Clam` in
+- Bundle id `$(CLAM_BUNDLE_ID)`, default `com.kyukhin.clam` in
   `Config/Base.xcconfig`. Display name `Clam`. Deployment target iOS 26.0.
   iPhone only. The version, `0.1.0`, and the build number of a build that is
   no delivery, `1`, are the build settings `MARKETING_VERSION` and
@@ -715,7 +728,7 @@ key. That change is a line in "History".
 | Provisioning profile `Clam App Store` | `~/Library/Developer/Xcode/UserData/Provisioning Profiles/`, where Xcode installs profiles | By the name in `CLAM_RELEASE_PROFILE` | Never |
 | App Store Connect API key `.p8` | `~/.appstoreconnect/private_keys/`, mode 600 | By the path built from `CLAM_ASC_KEY_ID`. Only `xcodebuild` opens the file: our scripts never read, copy or print it, and it does not enter the clean copy | Never |
 | Team id, profile name, key id, issuer id | `Config/Local.xcconfig` in the working tree, ignored by git. None of them is a secret by itself | The delivery reads the file and passes the values on | Never |
-| Bundle id `com.kyukhin.Clam` | `Config/Base.xcconfig` | | Yes: it is public in the store anyway |
+| Bundle id `com.kyukhin.clam` | `Config/Base.xcconfig` | | Yes: it is public in the store anyway |
 | The example file | `Config/Local.xcconfig.example` | | Yes |
 
 GitHub holds nothing of this: the repository has no Actions secrets, variables
@@ -752,7 +765,9 @@ commands that build it; T4, the job `compat`; T5, `dependencies`; T6,
 `boundaries`; T7, the clean copy; T8, `release-guard` and the snapshot id;
 T9, `make testflight`. T6 was cut on 2026-11-30, after kyukhin accepted
 ADR-0006, which decides what the test target of a skin may import; it uses
-what T5 builds to read a manifest, so it is worked after T5.
+what T5 builds to read a manifest, so it is worked after T5. T10, the bundle
+id in lower case, was cut on 2026-11-30, after kyukhin's decision of that
+day, and is worked between T3 and T4.
 
 Rows with more than one ticket. C1: T3 proves that `make check` holds every
 step that exists when T3 is worked (`lint`, `test-tools`, `build`, `test`,
@@ -764,8 +779,9 @@ proves the clean copy. C9: T3 grows `make check` and raises the time limit of
 first runs. C10: T8 proves the refusals and the snapshot id by the tests of
 the tool; T9 proves the plan by hand and the order of the delivery by QA's
 reading of the scripts. C13: T2 proves the settings of the package and of its
-modules, T3 those of the project and of the app. C14: T2 and T3 each prove
-the exceptions for the files they create.
+modules, T3 those of the project and of the app, and T10 the bundle id that
+kyukhin chose on 2026-11-30. C14: T2 and T3 each prove the exceptions for
+the files they create.
 
 | No. | Acceptance criterion | Ticket | Proved by |
 |---|---|---|---|
@@ -781,7 +797,7 @@ the exceptions for the files they create.
 | C10 | `make testflight` without `CONFIRM` prints the plan and the snapshot id and builds and uploads nothing. With `CONFIRM` it refuses, before anything is built, and names the reason in each case of "TestFlight delivery", step 1. Otherwise it makes a clean copy, stops if a check fails in it, archives Release with the UTC time as the build number, signs manually, uploads and removes the copy. The scripts do not read, copy or print the key file, and `Config/Local.xcconfig` does not enter the copy | T8, T9 | tool tests on temporary git repositories: one per refusal, one clean case, the same id for the same files and another id after a change; by hand by QA: `make testflight` prints the plan and leaves no archive; QA reads the scripts. QA does not run the command with `CONFIRM` |
 | C11 | A delivery puts a build into TestFlight; Clam installs from there and shows its screen | T9 | by hand, kyukhin and the dispatcher, see below |
 | C12 | The clean copy holds every tracked file and every new file git does not ignore, with their current content, and no ignored file. `make clean-check` leaves the working tree and its index as they were. When a check fails in the copy, it exits with an error, keeps the copy and prints its path | T7 | by hand by QA: with an ignored file and a new unformatted Swift file in the tree, run the command, look into the kept copy and compare `git status` before and after |
-| C13 | The project has the settings of "Project settings". The app target and both modules compile in Swift language mode 6, and a compiler warning fails the build. The deployment target is iOS 26.0; the app is for the iPhone only and portrait only; its bundle id is `com.kyukhin.Clam` unless `Config/Local.xcconfig` sets `CLAM_BUNDLE_ID`; its version is `0.1.0`. The Info.plist of the built app has a launch screen key and `ITSAppUsesNonExemptEncryption` = `NO`, no background mode and no usage description; the app has no entitlements file. Release is signed manually, with the identity "Apple Distribution" and the profile named by `CLAM_RELEASE_PROFILE`; a Debug build for the simulator needs no signing and no `Config/Local.xcconfig`. `Config/Local.xcconfig.example` explains the five keys. A source file added under `App/` or `UITests/` needs no project edit. Unit tests use Swift Testing, UI tests XCUITest | T2, T3 | by hand by QA: `Package.swift`, the xcconfig files and the project file read against "Project settings"; `xcodebuild -showBuildSettings` for Debug and for Release; `plutil -p` on the Info.plist of the built app; `sips` on the PNG of the icon (1024 by 1024, no alpha channel); an unused variable in a module fails `make test` (T2), and one in the app target fails `make build`; a Swift file added under `App/` is compiled without a project edit. T3's part is `Clam.xcodeproj`, `App/`, `UITests/` and `Config/`; the UI tests use XCUITest. T2's part: `swift package --package-path Packages/ClamKit dump-package` shows the two modules, no dependency and the platform iOS 26; the tests of both modules use Swift Testing |
+| C13 | The project has the settings of "Project settings". The app target and both modules compile in Swift language mode 6, and a compiler warning fails the build. The deployment target is iOS 26.0; the app is for the iPhone only and portrait only; its bundle id is `com.kyukhin.clam` unless `Config/Local.xcconfig` sets `CLAM_BUNDLE_ID`; its version is `0.1.0`. The Info.plist of the built app has a launch screen key and `ITSAppUsesNonExemptEncryption` = `NO`, no background mode and no usage description; the app has no entitlements file. Release is signed manually, with the identity "Apple Distribution" and the profile named by `CLAM_RELEASE_PROFILE`; a Debug build for the simulator needs no signing and no `Config/Local.xcconfig`. `Config/Local.xcconfig.example` explains the five keys. A source file added under `App/` or `UITests/` needs no project edit. Unit tests use Swift Testing, UI tests XCUITest | T2, T3, T10 | by hand by QA: `Package.swift`, the xcconfig files and the project file read against "Project settings"; `xcodebuild -showBuildSettings` for Debug and for Release; `plutil -p` on the Info.plist of the built app; `sips` on the PNG of the icon (1024 by 1024, no alpha channel); an unused variable in a module fails `make test` (T2), and one in the app target fails `make build`; a Swift file added under `App/` is compiled without a project edit. T3's part is `Clam.xcodeproj`, `App/`, `UITests/` and `Config/`; the UI tests use XCUITest. T2's part: `swift package --package-path Packages/ClamKit dump-package` shows the two modules, no dependency and the platform iOS 26; the tests of both modules use Swift Testing. T10's part: `PRODUCT_BUNDLE_IDENTIFIER` of the target `Clam` is `com.kyukhin.clam` in the build settings of Debug and of Release and follows `CLAM_BUNDLE_ID` given on the command line; `CFBundleIdentifier` is `com.kyukhin.clam` in the Info.plist of the built app and of the archived app |
 | C14 | `whitespace` has an exception only for a file that Xcode writes in its own format: one path pattern and one rule each. `*.pbxproj` and `Info.plist` are exempt from W2 and `*.xcstrings` from W5; any other exception is listed in "Checks". Every other rule still holds for an exempt file, and a file written by hand has no exception. `make lint` passes on the repository | T2, T3 | tool tests: for each exception, the exempt path passes its rule and still fails another rule, and a path that only resembles the pattern fails; `make lint` on the repository. T2, `*.xcstrings` and W5 (`WhitespaceRuleTests`): `w5ExemptCatalogs`, `aCatalogWithALineFeedAtTheEndPasses`, `exemptionOfW5LeavesW1InACatalog`, `exemptionOfW5LeavesW1OnTheLastLineOfACatalogWithoutLineFeed`, `exemptionOfW5LeavesTheOtherRulesInACatalog`, `w5PathsThatAreNotExempt`. T3, `*.pbxproj` and W2 (`WhitespaceRuleTests`): `w2ExemptProjectFiles`, `w2PathsThatLookLikeAProjectFile`, `exemptionOfW2LeavesW1InAProjectFile`, `exemptionOfW2LeavesTheOtherRulesInAProjectFile`; T3, `Info.plist` and W2 (`WhitespaceRuleTests`): `w2ExemptInfoPlists`, `w2PathsThatLookLikeAnInfoPlist`, `exemptionOfW2LeavesW1InAnInfoPlist`, `exemptionOfW2LeavesTheOtherRulesInAnInfoPlist`; by hand by QA: remove an exception and see its tests and `make lint` fail |
 
 C11, by hand, after K2 to K5, K7 and K8 (K6 and the first part of K1 are
@@ -805,7 +821,8 @@ mode the screen is the same.
 
 Questions 1 to 4 of the first draft are closed:
 
-1. **The bundle id:** `com.kyukhin.Clam`, by kyukhin's answer of 2026-11-27.
+1. **The bundle id:** `com.kyukhin.clam`: the name by kyukhin's answer of
+   2026-11-27, the lower case by kyukhin's decision of 2026-11-30.
 2. **Where builds and checks are made:** on kyukhin's Mac; GitHub runs the
    checks that need no secrets as a second line that does not block a merge;
    by kyukhin's two answers of 2026-11-27.
@@ -1083,3 +1100,15 @@ Question 5 is closed with option (a), by kyukhin's "yes" of 2026-11-27:
   `approved`. 25: the mark for a module made for tests is built now, in T6
   (#75), before ADR-0003 is accepted. 26 is about a push and not about this
   spec.
+- 2026-11-30: T10 (#73) implemented: the bundle id is `com.kyukhin.clam`, in
+  lower case, on kyukhin's words of 2026-11-30 about it: "I like the
+  lowercase one better." It was `com.kyukhin.Clam`. The value changed in
+  `Config/Base.xcconfig`, in K2, in "Project settings", in the table of
+  "Secrets and signing material", in the row C13 and in the closed open
+  question 1. "Decisions" has a new entry, and its entry of 2026-11-27 points
+  to it. The line of 2026-11-27 in this list keeps the id of its day. The
+  test plan names T10, and the cell "Proved by" of C13 its proof. Nothing
+  else changed: the name `Clam`, the target, the scheme, the modules and the
+  setting `CLAM_BUNDLE_ID` are as they were. No App ID, profile or build
+  existed with the capital letter. The status stays `approved`: the edit is
+  kyukhin's own decision, applied as given.
