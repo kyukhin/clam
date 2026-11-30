@@ -1,0 +1,18 @@
+// The Release configuration. It is signed manually: the identity "Apple Distribution" and the
+// profile that CLAM_RELEASE_PROFILE names, of the team CLAM_TEAM_ID. The three come from
+// Config/Local.xcconfig (see Local.xcconfig.example); the archive of `make archive` is not
+// signed at all.
+// Spec: docs/specs/E-01-project-skeleton.md, "Project settings".
+
+#include "Base.xcconfig"
+
+SWIFT_OPTIMIZATION_LEVEL = -O
+SWIFT_COMPILATION_MODE = wholemodule
+DEBUG_INFORMATION_FORMAT = dwarf-with-dsym
+ENABLE_TESTABILITY = NO
+VALIDATE_PRODUCT = YES
+
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = Apple Distribution
+DEVELOPMENT_TEAM = $(CLAM_TEAM_ID)
+PROVISIONING_PROFILE_SPECIFIER = $(CLAM_RELEASE_PROFILE)

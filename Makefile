@@ -11,7 +11,7 @@ SWIFT_FLAGS := -Xswiftc -warnings-as-errors
 # The commands of the check tool that `make lint` runs after the formatter, one after the other.
 CHECKS := language whitespace tracked-files secrets
 
-.PHONY: lint format test-tools test check
+.PHONY: lint format test-tools build test ui-test archive check
 
 # Runs the formatting check first, then every command of the check tool. Every step runs even
 # when another fails, every violation is printed, and the exit is an error if any step failed.
@@ -32,13 +32,35 @@ format:
 test-tools:
 	@swift test --package-path $(TOOL_PACKAGE) $(SWIFT_FLAGS)
 
-# The unit tests of every module of Packages/ClamKit, on a simulator that the script picks. The
-# script prints the version of Xcode first and writes its output under DerivedData/.
+# The next four commands print the version of Xcode first and write their output under
+# DerivedData/ in the root of the tree. `build`, `test` and `ui-test` run on the simulator that
+# scripts/pick-simulator.sh picks from the installed ones; `archive` builds for a device
+# (generic/platform=iOS) and picks none.
+
+# The app, Debug, for the iOS Simulator. A compiler warning fails the build.
+build:
+	@scripts/build.sh
+
+# The unit tests of every module of Packages/ClamKit, on a simulator.
 test:
 	@scripts/test.sh
 
+# The UI tests of the app, on a simulator.
+ui-test:
+	@scripts/ui-test.sh
+
+# A Release archive of the app for a device, without signing. The delivery of E-01 (T9) makes
+# the signed one.
+archive:
+	@scripts/archive.sh
+
+# Every check, in the tree it is run in. `make lint` reports every violation of its own steps;
+# the steps after it stop at the first one that fails.
 check:
 	@swift --version
 	@$(MAKE) --no-print-directory lint
 	@$(MAKE) --no-print-directory test-tools
+	@$(MAKE) --no-print-directory build
 	@$(MAKE) --no-print-directory test
+	@$(MAKE) --no-print-directory ui-test
+	@$(MAKE) --no-print-directory archive

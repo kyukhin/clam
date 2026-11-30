@@ -1,0 +1,37 @@
+// The settings that every configuration of the app shares. The project file names the xcconfig
+// of each configuration and holds only what cannot be here: the settings that differ between
+// its targets.
+// Spec: docs/specs/E-01-project-skeleton.md, "Project settings".
+
+// The bundle id of the app. Somebody who builds with an own account sets CLAM_BUNDLE_ID in
+// Config/Local.xcconfig, which comes last and wins.
+CLAM_BUNDLE_ID = com.kyukhin.Clam
+
+// The version of the app and the build number of a build that is no delivery. A delivery sets
+// CURRENT_PROJECT_VERSION on the command line.
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+// iPhone only, iOS 26.0 and later.
+SDKROOT = iphoneos
+SUPPORTED_PLATFORMS = iphoneos iphonesimulator
+IPHONEOS_DEPLOYMENT_TARGET = 26.0
+TARGETED_DEVICE_FAMILY = 1
+
+// Swift language mode 6, and a compiler warning fails the build.
+SWIFT_VERSION = 6.0
+SWIFT_TREAT_WARNINGS_AS_ERRORS = YES
+GCC_TREAT_WARNINGS_AS_ERRORS = YES
+
+ALWAYS_SEARCH_USER_PATHS = NO
+ENABLE_USER_SCRIPT_SANDBOXING = YES
+SWIFT_EMIT_LOC_STRINGS = NO
+
+// The app has no App Intents: skip the extraction of their metadata, which otherwise prints a
+// warning that no AppIntents.framework is linked.
+LM_SKIP_METADATA_EXTRACTION = YES
+
+// The local settings of one Mac: the team, the profile, the keys of the delivery. The file is
+// not in git (Config/Local.xcconfig.example explains it). The include is optional, so a tree
+// without the file builds.
+#include? "Local.xcconfig"
