@@ -694,7 +694,7 @@ the exceptions for the files they create.
 | C1 | `make clean-check` passes on the repository: in a clean copy, without `Config/Local.xcconfig` and with Xcode 27 as the only tool outside macOS, every step of `make check` passes | T3, T7 | by hand by QA: the command and its output. Second line: the `check` job on a fresh GitHub runner |
 | C2 | `make test` runs the unit tests of every module of `Packages/ClamKit` on a simulator and exits with an error when a test fails | T2 | unit: the tests of the version model; by hand by QA: break one assertion and see the error exit |
 | C3 | `make ui-test` starts the app in a simulator and finds the three lines of the screen | T3 | UI test |
-| C4 | `make lint` runs `swift format lint --strict` before the commands of the check tool, exits with an error on a formatting violation and passes on the repository. As in E-03, every step runs even when another failed. `make check` includes it | T1 | by hand by QA: add a formatting violation and a violation of one check of E-03, see both reported by one run of `make lint`, and the error exit of `make lint` and of `make check` |
+| C4 | `make lint` runs `swift format lint --strict` before the commands of the check tool, exits with an error on a formatting violation and passes on the repository. As in E-03, every step runs even when another failed. `make check` includes it | T1 | by hand by QA: add a formatting violation and a violation of one check of E-03, see both reported by one run of `make lint`, and the error exit of `make lint` and of `make check`; then `make format` and see the file pass; an unformatted Swift file in a folder that git ignores is neither reported nor rewritten (T1: `scripts/swift-format.sh`) |
 | C5 | The boundary check fails on each of: a library target with a `Source…` or `Skin…` module in its dependency closure; `ClamKit` depending on the Telegram package; an import the layer table forbids; SwiftUI, UIKit or CarPlay imported by a core module; `@_exported import`. It passes on the repository | T6 | tool tests: one fixture per case and a clean fixture |
 | C6 | Moved to E-03 whole: the `language` check is C1 there. Nothing is checked under this number in E-01 | — | E-03, C1 |
 | C7 | The dependency check fails on a dependency that is not in `Config/allowed-dependencies.txt`. The file is empty and the app links no third-party code | T5 | tool tests on fixtures; the check on the repository |
@@ -885,3 +885,14 @@ Question 5 is closed with option (a), by kyukhin's "yes" of 2026-11-27:
   - "Project settings": where the version and the build number of a build
     that is no delivery are set.
   - One more entry in "Decisions", for the above.
+- 2026-11-30: T1 (#52) implemented. A small detail of the implementation, none
+  of it visible on the phone, on the Mac or on GitHub beyond the spec: `make lint`
+  and `make format` run `swift format` through `scripts/swift-format.sh`, which
+  takes the Swift files from git's list (`git ls-files -z`), skips a path that
+  is deleted on disk or lies on or below a symbolic link, and passes the names
+  to `swift format` with NUL separators. In `make lint` the formatter runs
+  before the build of the tool, so it reports even when the tool does not
+  build. `.swift-format` is the output of `swift format dump-configuration` of
+  Xcode 27.2 (6.4.4), with no rule changed. `make format` on the tool's
+  sources rewrites no file. The cell "Proved by" of C4 names the two cases
+  that the ticket proves by hand besides the first one.

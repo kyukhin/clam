@@ -22,7 +22,7 @@ own the first, the index in `docs/specs/README.md` the second.
 | `LICENSE` | the root | MIT |
 | `README.md` | the root | Describes the kit, not the app. E-04 rewrites it |
 | `.gitignore` | the root | Rewritten by #38 for the Swift stack: it holds the patterns of the table of `tracked-files`, by group, and the check holds it in place. Spec E-03, "The four checks" |
-| `Makefile` | the root | `lint`, `test-tools`, `check`. Spec E-03, "Commands" |
+| `Makefile` | the root | `lint`, `format`, `test-tools`, `check`. `lint` and `format` run `swift format` through `scripts/swift-format.sh` with the rules of `.swift-format`. Spec E-03, "Commands"; spec E-01, "Commands" |
 | `Tools/ClamChecks` | | The check tool `clam-checks`: a Swift package for macOS with tests, no dependency. It has the four commands of E-03: `language`, `whitespace`, `tracked-files` and `secrets`. Spec E-03, "The check tool" |
 | `.github/workflows/ci.yml` | | The workflow with the job `check`, which runs `make check` on the `xcode-27` runner for a pull request into `master` and a push to `master`. The job `compat` is decided for E-01. Spec E-03, "Checks on GitHub: the second line" |
 | `.coderabbit.yaml` | the root | The settings of the review bot. Spec E-03, "`.coderabbit.yaml`". The bot reads it since 2026-11-29, when kyukhin added `clam` to its installation (#43) |
@@ -33,17 +33,20 @@ first task that changes something for the user creates it).
 
 ## Commands
 
-**Exists:** `make lint`, `make test-tools` and `make check` (spec E-03,
-"Commands"). `make lint` runs the four checks (`language`, `whitespace`, `tracked-files`,
-`secrets`), all of them even when one fails; `make test-tools` runs the tests
-of the tool; `make check` prints the Swift version, then runs both. The
-developer runs `make check`.
+**Exists:** `make lint`, `make format`, `make test-tools` and `make check`
+(spec E-03, "Commands"; spec E-01, "Commands"). `make lint` starts with
+`swift format lint --strict` over the Swift files of the checked set, then runs
+the four checks of the tool (`language`, `whitespace`, `tracked-files`,
+`secrets`), every step even when another fails; `make format` rewrites those
+Swift files in place; `make test-tools` runs the tests of the tool;
+`make check` prints the Swift version, then runs `make lint` and `make test-tools`.
+The developer runs `make check`.
 
 **Decided:**
 
 | Commands | Owner | Made real by |
 |---|---|---|
-| `make build`, `make test`, `make ui-test`, `make format`, `make archive`, `make clean-check`, `make testflight`. `make lint` and `make check` grow: the formatter, the boundary and dependency checks, the build, the tests, the archive | spec E-01, "Commands" | E-01 |
+| `make build`, `make test`, `make ui-test`, `make archive`, `make clean-check`, `make testflight`. `make lint` and `make check` grow: the boundary and dependency checks, the build, the tests, the archive | spec E-01, "Commands" | E-01 |
 
 Who runs what, once it exists. The developer: `make check`. QA and the
 committer's final check: `make check` after E-03, `make clean-check` after
