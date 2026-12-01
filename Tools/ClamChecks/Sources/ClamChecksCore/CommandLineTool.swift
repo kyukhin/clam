@@ -20,6 +20,7 @@ public enum CommandLineTool {
   /// Every command the tool has. `make lint` runs the same list (see the `Makefile`).
   public static let checks: [any Check] = [
     LanguageCheck(), WhitespaceCheck(), TrackedFilesCheck(), SecretsCheck(), DependenciesCheck(),
+    BoundariesCheck(),
   ]
 
   /// Runs one command over the repository that holds `currentDirectory`.

@@ -3,10 +3,11 @@ import Testing
 
 @testable import ClamChecksCore
 
-/// C6 of the spec of E-03 and C7 of the spec of E-01: `make lint` runs every command of the tool.
+/// C6 of the spec of E-03, C7 and C5 of the spec of E-01: `make lint` runs every command of the
+/// tool.
 @Suite struct LintCommandTests {
   private static let commands = [
-    "language", "whitespace", "tracked-files", "secrets", "dependencies",
+    "language", "whitespace", "tracked-files", "secrets", "dependencies", "boundaries",
   ]
 
   @Test func theToolHasTheCommandsOfTheSpec() {
@@ -41,9 +42,11 @@ import Testing
       "// swift-tools-version: 6.0\n\nimport PackageDescription\n\nlet package = Package(\n"
         + "  name: \"Z\",\n  dependencies: [.package(url: \"https://example.com/z.git\", from: \"1.0.0\")]\n)\n"
     )
+    try repository.write("App/ClamApp.swift", "@_exported import Foundation\n")
     for (command, path) in [
       ("whitespace", "ws.txt"), ("language", "lang.txt"), ("tracked-files", "big.bin"),
       ("secrets", "secret.txt"), ("dependencies", "Packages/Z/Package.swift"),
+      ("boundaries", "App/ClamApp.swift"),
     ] {
       let outcome = repository.run([command])
       #expect(outcome.status == 1, "\(command)")
