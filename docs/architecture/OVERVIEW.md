@@ -32,7 +32,7 @@ own the first, the index in `docs/specs/README.md` the second.
 | `UITests/` | the root | XCUITest: `AboutScreenUITests` starts the app and finds the three lines of its screen |
 | `Config/` | the root | `Base.xcconfig`, `Debug.xcconfig`, `Release.xcconfig`, `Local.xcconfig.example` and `allowed-dependencies.txt`. The settings of the build live there; the project file names the files. See "Secrets". `allowed-dependencies.txt` lists the third-party code that the check `dependencies` allows: it has no entry, because the app links none (ADR-0001, "The dependency rule"; spec E-01, "Checks") |
 | `Packages/ClamKit` | | The Swift package of the app's modules, no package dependency: `Localization` and `FeatureAbout`, each with a test target. See "Modules" |
-| `Tools/ClamChecks` | | The check tool `clam-checks`: a Swift package for macOS with tests, no dependency. It has the four commands of E-03: `language`, `whitespace`, `tracked-files` and `secrets`, and the command `dependencies` of E-01. Spec E-03, "The check tool"; the exceptions of `whitespace` and what `dependencies` counts are in spec E-01, "Checks" |
+| `Tools/ClamChecks` | | The check tool `clam-checks`: a Swift package for macOS with tests, no dependency. It has the four commands of E-03: `language`, `whitespace`, `tracked-files` and `secrets`, and the commands `dependencies` and `boundaries` of E-01. `boundaries` holds ADR-0002: its layer table is the one file `Sources/ClamChecksCore/LayerTable.swift`. Spec E-03, "The check tool"; the exceptions of `whitespace`, what `dependencies` counts and what `boundaries` holds are in spec E-01, "Checks"; the rules are ADR-0002 and ADR-0006 |
 | `.github/workflows/ci.yml` | | The workflow with two jobs for a pull request into `master` and a push to `master`: `check` runs `make check` on the `xcode-27` runner, and `compat` runs `make build test` on the `macos-26` runner with Xcode 26.6. Both keep the result bundles of a failed run. Specs E-03 and E-01, "Checks on GitHub: the second line" |
 | `.coderabbit.yaml` | the root | The settings of the review bot. Spec E-03, "`.coderabbit.yaml`". The bot reads it since 2026-11-29, when kyukhin added `clam` to its installation (#43) |
 | The repository `kyukhin/clam` on GitHub | | Public. Its settings are in force, see "GitHub" |
@@ -46,9 +46,9 @@ created by #54, the first task that changed something for the user.
 `make test`, `make ui-test`, `make archive`, `make check` and
 `make clean-check` (spec E-03, "Commands"; spec E-01, "Commands"). `make lint` starts with
 `swift format lint --strict` over the Swift files of the checked set, then runs
-the checks of the tool (`language`, `whitespace`, `tracked-files`, `secrets`
-and `dependencies`), every step even when another fails; `make format` rewrites those
-Swift files in place; `make test-tools` runs the tests of the tool;
+the checks of the tool (`language`, `whitespace`, `tracked-files`, `secrets`,
+`dependencies` and `boundaries`), every step even when another fails;
+`make format` rewrites those Swift files in place; `make test-tools` runs the tests of the tool;
 `make build`, `make test` and `make ui-test` print the Xcode version and run on
 an iPhone simulator that `scripts/pick-simulator.sh` picks from the installed
 ones (it creates none and downloads no runtime): `make build` builds the app,
@@ -68,7 +68,7 @@ checks in it (spec E-01, "The clean copy").
 
 | Commands | Owner | Made real by |
 |---|---|---|
-| `make testflight`. `make lint` grows: the boundary check (the dependency check exists) | spec E-01, "Commands" | E-01 |
+| `make testflight` | spec E-01, "Commands" | E-01 |
 
 Who runs what. The developer: `make check`. QA and the committer's final
 check: `make clean-check`. `make testflight CONFIRM=…` uploads a build to TestFlight: only the

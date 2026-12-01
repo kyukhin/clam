@@ -22,11 +22,12 @@ enum PackageManifest {
   /// A scratch folder under the temporary folder that the caller removes: the command must write
   /// nothing into the tree. The temporary folder is the one the environment of the caller names
   /// (`TMPDIR`), as for the command itself. It holds a folder `tmp`, which `swift package` gets as
-  /// its own temporary folder, so that nothing it makes outlives the run. Returns the path.
-  static func makeScratchFolder(environment: [String: String]) throws -> String {
+  /// its own temporary folder, so that nothing it makes outlives the run. `command` names the
+  /// command that asks for it, in the name of the folder. Returns the path.
+  static func makeScratchFolder(command: String, environment: [String: String]) throws -> String {
     let named = environment["TMPDIR"].flatMap { $0.isEmpty ? nil : $0 }
     let base = URL(fileURLWithPath: named ?? NSTemporaryDirectory(), isDirectory: true)
-    let folder = base.appendingPathComponent("clam-checks-dependencies-\(UUID().uuidString)")
+    let folder = base.appendingPathComponent("clam-checks-\(command)-\(UUID().uuidString)")
     do {
       try FileManager.default.createDirectory(
         at: folder.appendingPathComponent("tmp"), withIntermediateDirectories: true)

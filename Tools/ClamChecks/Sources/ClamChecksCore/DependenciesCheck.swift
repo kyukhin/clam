@@ -41,7 +41,8 @@ struct DependenciesCheck: RepositoryCheck {
       }
     }
     if !manifests.isEmpty {
-      scratch = try PackageManifest.makeScratchFolder(environment: repository.environment)
+      scratch = try PackageManifest.makeScratchFolder(
+        command: name, environment: repository.environment)
     }
 
     for path in manifests {
