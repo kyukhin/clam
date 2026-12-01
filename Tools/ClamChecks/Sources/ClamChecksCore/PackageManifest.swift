@@ -19,6 +19,28 @@ enum DeclaredDependency: Equatable {
 /// A `Package.swift`, read the way ADR-0002 reads manifests for the boundary check: with
 /// `swift package dump-package`, which compiles the manifest and resolves nothing.
 enum PackageManifest {
+  /// True for the name of a manifest: `Package.swift`, compared without case for the letters A to
+  /// Z only, as the volume of the Mac does (SwiftPM reads `package.swift` there). The name is
+  /// compared by its bytes, so no other letter changes its case.
+  static func isManifestName(_ name: String) -> Bool {
+    asciiLowercased(name) == Array("package.swift".utf8)
+  }
+
+  /// True for the name of a version-specific manifest, `Package@swift-….swift`, compared like
+  /// `isManifestName`. Whatever the version part holds, it counts: SwiftPM takes such a file in
+  /// place of `Package.swift` depending on the toolchain.
+  static func isVersionSpecificName(_ name: String) -> Bool {
+    let prefix = Array("package@swift-".utf8)
+    let suffix = Array(".swift".utf8)
+    let folded = asciiLowercased(name)
+    return folded.count >= prefix.count + suffix.count && folded.starts(with: prefix)
+      && folded.suffix(suffix.count).elementsEqual(suffix)
+  }
+
+  private static func asciiLowercased(_ name: String) -> [UInt8] {
+    name.utf8.map { (UInt8(ascii: "A")...UInt8(ascii: "Z")).contains($0) ? $0 + 32 : $0 }
+  }
+
   /// A scratch folder under the temporary folder that the caller removes: the command must write
   /// nothing into the tree. The temporary folder is the one the environment of the caller names
   /// (`TMPDIR`), as for the command itself. It holds a folder `tmp`, which `swift package` gets as

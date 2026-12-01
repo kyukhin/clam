@@ -54,6 +54,17 @@ final class TemporaryRepository {
     try write(path, Array(text.utf8))
   }
 
+  /// Writes a file in the folder that holds the repository, so outside the repository, and makes
+  /// its folders. Returns the path of the file.
+  @discardableResult
+  func writeOutside(_ path: String, _ text: String) throws -> String {
+    let url = URL(fileURLWithPath: container).appendingPathComponent(path)
+    try FileManager.default.createDirectory(
+      at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try Data(text.utf8).write(to: url)
+    return url.path
+  }
+
   func makeSymbolicLink(_ path: String, to target: String) throws {
     let url = URL(fileURLWithPath: root).appendingPathComponent(path)
     try FileManager.default.createDirectory(

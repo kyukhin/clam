@@ -479,6 +479,628 @@ import Testing
   }
 }
 
+// MARK: Which manifests are read (T11)
+
+/// A manifest, a project file and the other texts that the tests of the walk build. They hold
+/// reserved `example.com` names and nothing that is built.
+extension DependenciesCheckTests {
+  private static let smuggledURL = "https://example.com/smuggled.git"
+  private static let otherURL = "https://example.com/other.git"
+
+  private static func byPath(_ path: String) -> String {
+    ".package(path: \"\(path)\")"
+  }
+
+  private static func byURL(_ url: String) -> String {
+    ".package(url: \"\(url)\", from: \"1.0.0\")"
+  }
+
+  private static func manifest(dependencies: [String] = [], targets: [String] = []) -> String {
+    var text =
+      "// swift-tools-version: 6.0\n\nimport PackageDescription\n\nlet package = Package(\n"
+      + "  name: \"Probe\""
+    if !dependencies.isEmpty {
+      text += ",\n  dependencies: [\n" + dependencies.map { "    \($0)," }.joined(separator: "\n")
+      text += "\n  ]"
+    }
+    if !targets.isEmpty {
+      text += ",\n  targets: [\n" + targets.map { "    \($0)," }.joined(separator: "\n")
+      text += "\n  ]"
+    }
+    return text + "\n)\n"
+  }
+
+  /// A project file in the old text form that names the packages by paths and by URLs.
+  private static func projectFile(local: [String] = [], remote: [String] = []) -> String {
+    var objects = ""
+    for (index, path) in local.enumerated() {
+      objects +=
+        "    L\(index) = {\n      isa = XCLocalSwiftPackageReference;\n"
+        + "      relativePath = \"\(path)\";\n    };\n"
+    }
+    for (index, url) in remote.enumerated() {
+      objects +=
+        "    R\(index) = {\n      isa = XCRemoteSwiftPackageReference;\n"
+        + "      repositoryURL = \"\(url)\";\n    };\n"
+    }
+    return "// !$*UTF8*$!\n{\n  objects = {\n" + objects + "  };\n}\n"
+  }
+
+  /// What the check evaluated, run without the output format. A walk that does not end stops
+  /// after `maximumEvaluations` manifests with a problem, which fails the test: it does not hang.
+  private func evaluated(in repository: TemporaryRepository, maximumEvaluations: Int = 50) throws
+    -> [String]
+  {
+    let git = try GitRepository.locate(from: repository.root, environment: repository.environment)
+    let inspection = try DependenciesCheck().inspect(git, maximumEvaluations: maximumEvaluations)
+    try #require(inspection.problems.isEmpty, "\(inspection.problems)")
+    return inspection.evaluated
+  }
+
+  // MARK: AC1: the walk
+
+  @Test func aPackageOfTheRepositoryThatAManifestNamesByAPathIsReadToo() throws {
+    // The probe of QA (docs/qa/0056.md, N2): both packages lie inside the repository.
+    let repository = try TemporaryRepository()
+    try repository.write(
+      "Packages/Kit/Package.swift",
+      Self.manifest(dependencies: [Self.byPath("../../Vendor/X"), Self.byPath("Nested/Sub")]))
+    try repository.write(
+      "Vendor/X/Package.swift", Self.manifest(dependencies: [Self.byURL(Self.smuggledURL)]))
+    try repository.write(
+      "Packages/Kit/Nested/Sub/Package.swift",
+      Self.manifest(dependencies: [Self.byURL(Self.smuggledURL)]))
+    let outcome = repository.run(["dependencies"])
+    #expect(outcome.status == 1)
+    #expect(outcome.standardError == "")
+    #expect(outcome.lines.count == 2)
+    for path in ["Vendor/X/Package.swift", "Packages/Kit/Nested/Sub/Package.swift"] {
+      let found = lines(outcome, of: path)
+      #expect(found.count == 1, "\(path)")
+      #expect(found.first?.contains("package \(Self.smuggledURL) is not listed") == true)
+    }
+
+    try repository.write(Self.listPath, Self.smuggledURL + "\n")
+    let listed = repository.run(["dependencies"])
+    #expect(listed.status == 0)
+    #expect(listed.standardOutput == "")
+    #expect(listed.standardError == "")
+  }
+
+  @Test func aChainOfThreePackagesIsFollowedToItsEnd() throws {
+    let repository = try TemporaryRepository()
+    try repository.write(
+      "Packages/First/Package.swift",
+      Self.manifest(dependencies: [Self.byPath("../../Libs/Second")])
+    )
+    try repository.write(
+      "Libs/Second/Package.swift", Self.manifest(dependencies: [Self.byPath("../Third")]))
+    try repository.write(
+      "Libs/Third/Package.swift",
+      Self.manifest(
+        dependencies: [Self.byURL(Self.smuggledURL)],
+        targets: [".binaryTarget(name: \"Blob\", path: \"Blob.xcframework\")"]))
+    let outcome = repository.run(["dependencies"])
+    #expect(outcome.status == 1)
+    #expect(outcome.lines.count == 2)
+    let found = lines(outcome, of: "Libs/Third/Package.swift")
+    #expect(found.count == 2)
+    #expect(found.contains { $0.contains("package \(Self.smuggledURL) is not listed") })
+    #expect(found.contains { $0.contains("binary target Blob at the path Blob.xcframework") })
+  }
+
+  @Test func aPackageThatOnlyTheProjectFileNamesByAPathIsRead() throws {
+    let repository = try TemporaryRepository()
+    try repository.write(Self.projectPath, Self.projectFile(local: ["Libs/Only"]))
+    try repository.write(
+      "Libs/Only/Package.swift", Self.manifest(dependencies: [Self.byURL(Self.smuggledURL)]))
+    let outcome = repository.run(["dependencies"])
+    #expect(outcome.status == 1)
+    #expect(outcome.lines.count == 1)
+    #expect(lines(outcome, of: "Libs/Only/Package.swift").first?.contains(Self.smuggledURL) == true)
+  }
+
+  @Test func aPackageThatTheProjectAndAFolderOfPackagesBothNameIsReadOnce() throws {
+    let repository = try TemporaryRepository()
+    try repository.write(Self.projectPath, Self.projectFile(local: ["Packages/Zed"]))
+    try repository.write(
+      "Packages/Zed/Package.swift", Self.manifest(dependencies: [Self.byURL(Self.smuggledURL)]))
+    let outcome = repository.run(["dependencies"])
+    #expect(outcome.status == 1)
+    #expect(lines(outcome, of: "Packages/Zed/Package.swift").count == 1)
+    #expect(outcome.lines.count == 1)
+    #expect(try evaluated(in: repository) == ["Packages/Zed"])
+  }
+
+  @Test func aPackageAtTheRootOfTheRepositoryThatTheProjectNamesIsRead() throws {
+    let repository = try TemporaryRepository()
+    try repository.write(Self.projectPath, Self.projectFile(local: ["."]))
+    try repository.write("Package.swift", Self.manifest(dependencies: [Self.byURL(Self.otherURL)]))
+    let outcome = repository.run(["dependencies"])
+    #expect(outcome.status == 1)
+    #expect(outcome.lines.count == 1)
+    #expect(lines(outcome, of: "Package.swift").first?.contains(Self.otherURL) == true)
+  }
+
+  @Test func aNamedPackageThatCannotBeEvaluatedGivesStatus2AndTheOthersAreStillRead() throws {
+    let repository = try TemporaryRepository()
+    try repository.write(
+      "Packages/Kit/Package.swift",
+      Self.manifest(dependencies: [
+        Self.byPath("../../Libs/Broken"), Self.byURL(Self.smuggledURL),
+      ]))
+    try repository.write("Libs/Broken/Package.swift", "this is not a manifest\n")
+    let outcome = repository.run(["dependencies"])
+    #expect(outcome.status == 2)
+    #expect(
+      outcome.standardError.contains(
+        "clam-checks: Libs/Broken/Package.swift: the manifest cannot be evaluated"))
+    #expect(lines(outcome, of: "Packages/Kit/Package.swift").count == 1)
+  }
+
+  // MARK: AC2: the end of the walk
+
+  @Test func packagesThatNameEachOtherAndAPackageThatNamesItselfAreEachReadOnce() throws {
+    let repository = try TemporaryRepository()
+    try repository.write(
+      "Packages/First/Package.swift",
+      Self.manifest(dependencies: [
+        Self.byPath("../../Libs/Second"), Self.byPath("."), Self.byURL(Self.smuggledURL),
+      ]))
+    try repository.write(
+      "Libs/Second/Package.swift",
+      Self.manifest(dependencies: [
+        Self.byPath("../../Packages/First"), Self.byPath("."), Self.byURL(Self.otherURL),
+      ]))
+    // First, bounded: a walk that forgets what it read stops with a problem here, and the test
+    // ends before the unbounded run below.
+    #expect(try evaluated(in: repository).sorted() == ["Libs/Second", "Packages/First"])
+    let outcome = repository.run(["dependencies"])
+    #expect(outcome.status == 1)
+    #expect(outcome.standardError == "")
+    #expect(outcome.lines.count == 2)
+    let first = lines(outcome, of: "Packages/First/Package.swift")
+    let second = lines(outcome, of: "Libs/Second/Package.swift")
+    #expect(first.count == 1 && first[0].contains(Self.smuggledURL))
+    #expect(second.count == 1 && second[0].contains(Self.otherURL))
+  }
+
+  @Test func aWalkThatPassesTheCapOnEvaluationsStopsWithAProblem() throws {
+    let repository = try TemporaryRepository()
+    try repository.write(
+      "Packages/First/Package.swift",
+      Self.manifest(dependencies: [Self.byPath("../../Libs/Second")])
+    )
+    try repository.write("Libs/Second/Package.swift", Self.manifest())
+    let located = try GitRepository.locate(
+      from: repository.root, environment: repository.environment)
+    let inspection = try DependenciesCheck().inspect(located, maximumEvaluations: 1)
+    #expect(inspection.evaluated == ["Packages/First"])
+    #expect(inspection.problems.count == 1)
+    #expect("\(inspection.problems[0])".contains("did not end"))
+  }
+
+  @Test func aPathThatLeavesTheRepositoryFailsAsBeforeAndIsNotFollowed() throws {
+    let repository = try makeRepository(with: "leaving")
+    // The two packages that `Packages/Leaving` names lie in the folder that holds the repository.
+    for folder in ["Outside", "Sneaky"] {
+      try repository.writeOutside(
+        folder + "/Package.swift", Self.manifest(dependencies: [Self.byURL(Self.smuggledURL)]))
+    }
+    let outcome = repository.run(["dependencies"])
+    #expect(outcome.status == 1)
+    #expect(outcome.lines.count == 2)
+    #expect(outcome.lines.allSatisfy { $0.contains("leads outside the repository") })
+    #expect(outcome.lines.allSatisfy { !$0.contains(Self.smuggledURL) })
+  }
+
+  @Test func aManifestThatNothingNamesIsNotRead() throws {
+    let repository = try TemporaryRepository()
+    try repository.write(
+      "Packages/Kit/Package.swift", Self.manifest(dependencies: [Self.byPath("../../Libs/Named")]))
+    try repository.write("Libs/Named/Package.swift", Self.manifest())
+    for path in ["Libs/Orphan/Package.swift", "Packages/Kit/Nested/Package.swift"] {
+      try repository.write(path, Self.manifest(dependencies: [Self.byURL(Self.smuggledURL)]))
+    }
+    let outcome = repository.run(["dependencies"])
+    #expect(outcome.status == 0)
+    #expect(outcome.standardOutput == "")
+    #expect(try evaluated(in: repository).sorted() == ["Libs/Named", "Packages/Kit"])
+  }
+
+  // MARK: AC3: a package without a manifest in the checked set
+
+  enum Gone: String, CaseIterable, Sendable, CustomTestStringConvertible {
+    case folderMissing = "the folder is missing"
+    case noManifest = "the folder holds no Package.swift"
+    case ignoredByGitignore = "a .gitignore ignores the manifest"
+    case ignoredByInfoExclude = "info/exclude ignores the manifest"
+    case folderIsALink = "the folder is a symbolic link"
+
+    var testDescription: String { rawValue }
+
+    static let folder = "Libs/Gone"
+
+    func prepare(_ repository: TemporaryRepository) throws {
+      let manifest = "Libs/Gone/Package.swift"
+      let declaring = DependenciesCheckTests.manifest(
+        dependencies: [DependenciesCheckTests.byURL(DependenciesCheckTests.smuggledURL)])
+      switch self {
+      case .folderMissing:
+        break
+      case .noManifest:
+        try repository.write("Libs/Gone/README.md", "text\n")
+      case .ignoredByGitignore:
+        try repository.write(manifest, declaring)
+        try repository.write(".gitignore", manifest + "\n")
+      case .ignoredByInfoExclude:
+        try repository.write(manifest, declaring)
+        try repository.write(".git/info/exclude", manifest + "\n")
+      case .folderIsALink:
+        let target = try repository.writeOutside("linked/Package.swift", declaring)
+        try repository.makeSymbolicLink(
+          Self.folder, to: URL(fileURLWithPath: target).deletingLastPathComponent().path)
+      }
+    }
+  }
+
+  @Test(arguments: Gone.allCases)
+  func aPackageNamedByAManifestThatHasNoManifestInTheCheckedSetFailsOnTheManifest(_ reason: Gone)
+    throws
+  {
+    let repository = try TemporaryRepository()
+    try repository.write(
+      "Packages/Kit/Package.swift", Self.manifest(dependencies: [Self.byPath("../../Libs/Gone")]))
+    try reason.prepare(repository)
+    let outcome = repository.run(["dependencies"])
+    #expect(outcome.status == 1, "\(reason.rawValue)")
+    #expect(outcome.standardError == "")
+    #expect(outcome.lines.count == 1, "\(reason.rawValue): \(outcome.lines)")
+    let found = lines(outcome, of: "Packages/Kit/Package.swift")
+    #expect(found.count == 1)
+    #expect(
+      found.first?.contains("package at the path ../../Libs/Gone has no Package.swift") == true)
+    #expect(outcome.lines.allSatisfy { !$0.contains(Self.smuggledURL) }, "never evaluated")
+  }
+
+  @Test(arguments: Gone.allCases)
+  func aPackageNamedByTheProjectFileThatHasNoManifestInTheCheckedSetFailsOnTheProjectFile(
+    _ reason: Gone
+  ) throws {
+    let repository = try TemporaryRepository()
+    try repository.write(Self.projectPath, Self.projectFile(local: ["Libs/Gone"]))
+    try reason.prepare(repository)
+    let outcome = repository.run(["dependencies"])
+    #expect(outcome.status == 1, "\(reason.rawValue)")
+    #expect(outcome.lines.count == 1, "\(reason.rawValue): \(outcome.lines)")
+    let found = lines(outcome, of: Self.projectPath)
+    #expect(found.first?.contains("package at the path Libs/Gone has no Package.swift") == true)
+    #expect(outcome.lines.allSatisfy { !$0.contains(Self.smuggledURL) }, "never evaluated")
+  }
+
+  @Test func aPackageNamedTwiceThatHasNoManifestIsOneViolationOnEachFileThatNamesIt() throws {
+    let repository = try TemporaryRepository()
+    try repository.write(
+      "Packages/Kit/Package.swift",
+      Self.manifest(dependencies: [Self.byPath("../../Libs/Gone"), Self.byPath("../../Libs/Gone/")])
+    )
+    try repository.write(Self.projectPath, Self.projectFile(local: ["Libs/Gone"]))
+    let outcome = repository.run(["dependencies"])
+    #expect(outcome.lines.count == 2)
+    #expect(lines(outcome, of: "Packages/Kit/Package.swift").count == 1)
+    #expect(lines(outcome, of: Self.projectPath).count == 1)
+  }
+
+  // MARK: AC4: a version-specific manifest
+
+  enum Placement: String, CaseIterable, Sendable, CustomTestStringConvertible {
+    case tracked = "tracked"
+    case untracked = "untracked and not ignored"
+    case ignored = "ignored by git"
+    case link = "a symbolic link"
+
+    var testDescription: String { rawValue }
+
+    /// Puts the file `path` into the repository in this way.
+    func place(_ path: String, in repository: TemporaryRepository) throws {
+      switch self {
+      case .tracked:
+        try repository.write(path, DependenciesCheckTests.manifest())
+        try repository.add(path)
+      case .untracked:
+        try repository.write(path, DependenciesCheckTests.manifest())
+      case .ignored:
+        try repository.write(path, DependenciesCheckTests.manifest())
+        try repository.write(".git/info/exclude", path + "\n")
+      case .link:
+        let target = try repository.writeOutside(
+          "linked/Package.swift", DependenciesCheckTests.manifest())
+        try repository.makeSymbolicLink(path, to: target)
+      }
+    }
+  }
+
+  static let versionSpecificNames = [
+    "Package@swift-6.swift", "Package@swift-5.9.swift", "Package@swift-6.4.2.swift",
+    "Package@swift-7.swift", "package@SWIFT-6.swift",
+  ]
+
+  @Test(arguments: versionSpecificNames, Placement.allCases)
+  func aVersionSpecificManifestFailsInEveryPlacement(_ name: String, _ placement: Placement) throws
+  {
+    let repository = try TemporaryRepository()
+    try repository.write(
+      "Packages/Zed/Package.swift", Self.manifest(dependencies: [Self.byURL(Self.smuggledURL)]))
+    try placement.place("Packages/Zed/" + name, in: repository)
+    let outcome = repository.run(["dependencies"])
+    #expect(outcome.status == 1, "\(name), \(placement.rawValue)")
+    #expect(outcome.standardError == "")
+    #expect(outcome.lines.count == 1, "\(name), \(placement.rawValue): \(outcome.lines)")
+    let found = lines(outcome, of: "Packages/Zed/" + name)
+    #expect(found.count == 1)
+    #expect(found.first?.contains("a version-specific manifest") == true)
+    #expect(
+      outcome.lines.allSatisfy { !$0.contains(Self.smuggledURL) }, "the folder is not evaluated")
+  }
+
+  enum Folder: String, CaseIterable, Sendable, CustomTestStringConvertible {
+    case tool = "Tools/ClamChecks"
+    case packages = "Packages/Zed"
+    case namedByTheProjectFile = "Libs/ByProject"
+    case namedByAManifest = "Libs/ByManifest"
+
+    var testDescription: String { rawValue }
+
+    /// Puts a manifest into the folder that declares a URL, and whatever names the folder.
+    func prepare(_ repository: TemporaryRepository) throws {
+      try repository.write(
+        rawValue + "/Package.swift",
+        DependenciesCheckTests.manifest(
+          dependencies: [DependenciesCheckTests.byURL(DependenciesCheckTests.smuggledURL)]))
+      switch self {
+      case .namedByTheProjectFile:
+        try repository.write(
+          DependenciesCheckTests.projectPath,
+          DependenciesCheckTests.projectFile(local: [rawValue]))
+      case .namedByAManifest:
+        try repository.write(
+          "Packages/Kit/Package.swift",
+          DependenciesCheckTests.manifest(dependencies: [
+            DependenciesCheckTests.byPath("../../" + rawValue)
+          ]))
+      case .tool, .packages:
+        break
+      }
+    }
+  }
+
+  @Test(arguments: Folder.allCases, Placement.allCases)
+  func aVersionSpecificManifestFailsInEveryFolderThatIsRead(
+    _ folder: Folder, _ placement: Placement
+  ) throws {
+    let repository = try TemporaryRepository()
+    try folder.prepare(repository)
+    try placement.place(folder.rawValue + "/Package@swift-6.swift", in: repository)
+    let outcome = repository.run(["dependencies"])
+    #expect(outcome.status == 1, "\(folder.rawValue), \(placement.rawValue)")
+    #expect(outcome.lines.count == 1, "\(folder.rawValue), \(placement.rawValue): \(outcome.lines)")
+    #expect(
+      lines(outcome, of: folder.rawValue + "/Package@swift-6.swift").first?.contains(
+        "a version-specific manifest") == true)
+  }
+
+  @Test(arguments: [
+    "Package@swift.swift", "Package@swift-6.txt", "MyPackage@swift-6.swift",
+    "Package@swift-6.swift.bak", "Package@swift_6.swift", "Package-swift-6.swift",
+  ])
+  func aNameThatIsNoVersionSpecificManifestNextToAReadManifestPasses(_ name: String) throws {
+    let repository = try TemporaryRepository()
+    try repository.write(
+      "Packages/Zed/Package.swift", Self.manifest(dependencies: [Self.byURL(Self.smuggledURL)]))
+    try repository.write("Packages/Zed/" + name, "text\n")
+    let outcome = repository.run(["dependencies"])
+    // The folder is evaluated: its URL is the only line.
+    #expect(outcome.status == 1, "\(name)")
+    #expect(outcome.lines.count == 1, "\(name): \(outcome.lines)")
+    #expect(lines(outcome, of: "Packages/Zed/Package.swift").count == 1, "\(name)")
+  }
+
+  @Test func aVersionSpecificManifestInAFolderThatIsNotReadPasses() throws {
+    let repository = try TemporaryRepository()
+    for path in [
+      "Libs/Orphan/Package.swift", "Libs/Orphan/Package@swift-6.swift",
+      "Packages/Package@swift-6.swift", "Packages/Zed/Nested/Package@swift-6.swift",
+      "Package@swift-6.swift",
+    ] {
+      try repository.write(path, Self.manifest(dependencies: [Self.byURL(Self.smuggledURL)]))
+    }
+    let outcome = repository.run(["dependencies"])
+    #expect(outcome.status == 0)
+    #expect(outcome.standardOutput == "")
+    #expect(outcome.standardError == "")
+  }
+
+  @Test func everyVersionSpecificManifestOfAFolderIsReported() throws {
+    let repository = try TemporaryRepository()
+    try repository.write("Packages/Zed/Package.swift", Self.manifest())
+    for name in ["Package@swift-6.swift", "Package@swift-abc.swift", "package@swift-5.swift"] {
+      try repository.write("Packages/Zed/" + name, Self.manifest())
+    }
+    let outcome = repository.run(["dependencies"])
+    #expect(outcome.status == 1)
+    #expect(outcome.lines.count == 3)
+  }
+
+  // MARK: AC5: a link
+
+  enum LinkedFile: String, CaseIterable, Sendable, CustomTestStringConvertible {
+    case manifestUnderPackages = "Packages/Zed/Package.swift"
+    case manifestOfTheTool = "Tools/ClamChecks/Package.swift"
+    case manifestOfANamedPackage = "Libs/Named/Package.swift"
+    case projectFile = "Clam.xcodeproj/project.pbxproj"
+    case projectFolder = "Clam.xcodeproj"
+    case toolFolder = "Tools/ClamChecks"
+
+    var testDescription: String { rawValue }
+
+    /// Makes the link at the path of the case, to a file or folder that declares a URL and lies
+    /// outside the repository.
+    func prepare(_ repository: TemporaryRepository) throws {
+      let manifest = DependenciesCheckTests.manifest(
+        dependencies: [DependenciesCheckTests.byURL(DependenciesCheckTests.smuggledURL)])
+      let project = DependenciesCheckTests.projectFile(
+        remote: [DependenciesCheckTests.smuggledURL])
+      let target: String
+      switch self {
+      case .manifestUnderPackages, .manifestOfTheTool:
+        target = try repository.writeOutside("linked/Package.swift", manifest)
+      case .manifestOfANamedPackage:
+        target = try repository.writeOutside("linked/Package.swift", manifest)
+        try repository.write(
+          DependenciesCheckTests.projectPath,
+          DependenciesCheckTests.projectFile(local: ["Libs/Named"]))
+      case .projectFile:
+        target = try repository.writeOutside("linked/project.pbxproj", project)
+      case .projectFolder:
+        try repository.writeOutside("linked/Clam.xcodeproj/project.pbxproj", project)
+        target =
+          URL(fileURLWithPath: repository.root).deletingLastPathComponent().path
+          + "/linked/Clam.xcodeproj"
+      case .toolFolder:
+        try repository.writeOutside("linked/Package.swift", manifest)
+        target = URL(fileURLWithPath: repository.root).deletingLastPathComponent().path + "/linked"
+      }
+      try repository.makeSymbolicLink(rawValue, to: target)
+    }
+  }
+
+  @Test(arguments: LinkedFile.allCases)
+  func aLinkInsteadOfAManifestOrAProjectFileFailsOnTheLink(_ linked: LinkedFile) throws {
+    let repository = try TemporaryRepository()
+    try linked.prepare(repository)
+    let outcome = repository.run(["dependencies"])
+    #expect(outcome.status == 1, "\(linked.rawValue)")
+    #expect(outcome.standardError == "")
+    #expect(outcome.lines.count == 1, "\(linked.rawValue): \(outcome.lines)")
+    let found = lines(outcome, of: linked.rawValue)
+    #expect(found.first?.contains("a symbolic link") == true)
+    #expect(outcome.lines.allSatisfy { !$0.contains(Self.smuggledURL) }, "the target is not read")
+  }
+
+  @Test func aLinkThatPointsToNothingFailsToo() throws {
+    let repository = try TemporaryRepository()
+    try repository.makeSymbolicLink("Packages/Zed/Package.swift", to: "/nonexistent/Package.swift")
+    let outcome = repository.run(["dependencies"])
+    #expect(outcome.status == 1)
+    #expect(outcome.lines.count == 1)
+    #expect(lines(outcome, of: "Packages/Zed/Package.swift").count == 1)
+  }
+
+  @Test func aVersionSpecificManifestIsAllThatIsSaidAboutAFolderWhoseManifestIsALink() throws {
+    let repository = try TemporaryRepository()
+    try LinkedFile.manifestUnderPackages.prepare(repository)
+    try repository.write("Packages/Zed/Package@swift-6.swift", Self.manifest())
+    let outcome = repository.run(["dependencies"])
+    #expect(outcome.status == 1)
+    #expect(outcome.lines.count == 1)
+    #expect(lines(outcome, of: "Packages/Zed/Package@swift-6.swift").count == 1)
+  }
+
+  // MARK: AC6: names without case, and the repository
+
+  @Test func aManifestWhoseNameDiffersOnlyByCaseIsReadAsTheManifest() throws {
+    let repository = try TemporaryRepository()
+    try repository.write(
+      "Packages/Lower/package.swift", Self.manifest(dependencies: [Self.byURL(Self.smuggledURL)]))
+    try repository.write(Self.projectPath, Self.projectFile(local: ["Libs/Upper"]))
+    try repository.write(
+      "Libs/Upper/PACKAGE.SWIFT", Self.manifest(dependencies: [Self.byURL(Self.otherURL)]))
+    let outcome = repository.run(["dependencies"])
+    #expect(outcome.status == 1)
+    #expect(outcome.lines.count == 2)
+    #expect(
+      lines(outcome, of: "Packages/Lower/package.swift").first?.contains(Self.smuggledURL) == true)
+    #expect(lines(outcome, of: "Libs/Upper/PACKAGE.SWIFT").first?.contains(Self.otherURL) == true)
+  }
+
+  @Test func aNameWithAnotherLetterThatFoldsToTheSameLowerCaseIsNoManifest() throws {
+    // The Kelvin sign is lower case `k` in the full Unicode mapping and no letter A to Z.
+    let kelvin = Letters.scalar(0x212A)
+    let repository = try TemporaryRepository()
+    try repository.write(
+      "Packages/Zed/Pac\(kelvin)age.swift",
+      Self.manifest(dependencies: [Self.byURL(Self.smuggledURL)]))
+    let outcome = repository.run(["dependencies"])
+    #expect(outcome.status == 0)
+    #expect(outcome.standardOutput == "")
+  }
+
+  @Test func theRepositoryReadsClamKitOnceAndTheRunLeavesNothingBehind() throws {
+    var root = URL(fileURLWithPath: #filePath)
+    for _ in 0..<5 {
+      root.deleteLastPathComponent()
+    }
+    let temporary = URL(fileURLWithPath: NSTemporaryDirectory())
+      .appendingPathComponent("clam-checks-tmpdir-\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: temporary, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: temporary) }
+    var environment = ProcessInfo.processInfo.environment
+    environment["TMPDIR"] = temporary.path
+    let git = try GitRepository.locate(from: root.path, environment: environment)
+    let tree = ["Packages", "Clam.xcodeproj", "App", "UITests", "Tools/ClamChecks/Package.swift"]
+    func status() throws -> [UInt8] {
+      try ProcessRunner.run(
+        "git", ["status", "--porcelain", "--ignored", "--"] + tree, in: git.root,
+        environment: environment
+      ).standardOutput
+    }
+    let before = try status()
+    let inspection = try DependenciesCheck().inspect(git)
+    #expect(inspection.violations.isEmpty)
+    #expect(inspection.problems.isEmpty)
+    #expect(inspection.evaluated.filter { $0 == "Packages/ClamKit" }.count == 1)
+    #expect(Set(inspection.evaluated).count == inspection.evaluated.count, "no folder twice")
+    #expect(try status() == before, "nothing is written into the tree")
+    #expect(try FileManager.default.contentsOfDirectory(atPath: temporary.path) == [])
+  }
+}
+
+/// The names that the check takes for a manifest and for a version-specific manifest.
+@Suite struct ManifestNameTests {
+  @Test(arguments: ["Package.swift", "package.swift", "PACKAGE.SWIFT", "PacKage.sWifT"])
+  func aManifestNameIsComparedWithoutCaseForTheLettersAToZ(_ name: String) {
+    #expect(PackageManifest.isManifestName(name))
+  }
+
+  @Test(arguments: [
+    "Package.swift.bak", "Package.swif", "MyPackage.swift", "Package .swift", "Packages.swift",
+    "Package@swift-6.swift", "Pac\(Letters.scalar(0x212A))age.swift",
+    "package.sw\(Letters.scalar(0x0131))ft",
+  ])
+  func aNameThatIsNoManifestNameIsNot(_ name: String) {
+    #expect(!PackageManifest.isManifestName(name))
+  }
+
+  @Test(arguments: [
+    "Package@swift-6.swift", "Package@swift-5.9.swift", "Package@swift-6.4.2.swift",
+    "Package@swift-7.swift", "package@SWIFT-6.swift", "Package@swift-abc.swift",
+    "Package@swift-.swift", "PACKAGE@SWIFT-6.SWIFT",
+  ])
+  func aVersionSpecificNameIsComparedWithoutCaseForTheLettersAToZ(_ name: String) {
+    #expect(PackageManifest.isVersionSpecificName(name))
+  }
+
+  @Test(arguments: [
+    "Package@swift.swift", "Package@swift-6.txt", "MyPackage@swift-6.swift", "Package@swift-6",
+    "Package@swift-6.swift.bak", "Package@swift_6.swift", "Package@swift-.swif", "Package.swift",
+    "Pac\(Letters.scalar(0x212A))age@swift-6.swift",
+    "package@sw\(Letters.scalar(0x0131))ft-6.swift",
+  ])
+  func aNameThatIsNoVersionSpecificNameIsNot(_ name: String) {
+    #expect(!PackageManifest.isVersionSpecificName(name))
+  }
+}
+
 /// The path helpers that decide where a package named by a path lies.
 @Suite struct LexicalPathTests {
   @Test func foldsDotsAndRepeatedSlashes() {
