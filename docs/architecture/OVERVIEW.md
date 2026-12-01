@@ -33,7 +33,7 @@ own the first, the index in `docs/specs/README.md` the second.
 | `Config/` | the root | `Base.xcconfig`, `Debug.xcconfig`, `Release.xcconfig` and `Local.xcconfig.example`. The settings of the build live there; the project file names the files. See "Secrets" |
 | `Packages/ClamKit` | | The Swift package of the app's modules, no package dependency: `Localization` and `FeatureAbout`, each with a test target. See "Modules" |
 | `Tools/ClamChecks` | | The check tool `clam-checks`: a Swift package for macOS with tests, no dependency. It has the four commands of E-03: `language`, `whitespace`, `tracked-files` and `secrets`. Spec E-03, "The check tool"; the exceptions of `whitespace` are in spec E-01, "Checks" |
-| `.github/workflows/ci.yml` | | The workflow with the job `check`, which runs `make check` on the `xcode-27` runner for a pull request into `master` and a push to `master`. The job `compat` is decided for E-01. Spec E-03, "Checks on GitHub: the second line" |
+| `.github/workflows/ci.yml` | | The workflow with two jobs for a pull request into `master` and a push to `master`: `check` runs `make check` on the `xcode-27` runner, and `compat` runs `make build test` on the `macos-26` runner with Xcode 26.6. Both keep the result bundles of a failed run. Specs E-03 and E-01, "Checks on GitHub: the second line" |
 | `.coderabbit.yaml` | the root | The settings of the review bot. Spec E-03, "`.coderabbit.yaml`". The bot reads it since 2026-11-29, when kyukhin added `clam` to its installation (#43) |
 | The repository `kyukhin/clam` on GitHub | | Public. Its settings are in force, see "GitHub" |
 
@@ -171,7 +171,7 @@ that brings them (stage 3 of `v0.1.0`).
 | Part | State | Owner |
 |---|---|---|
 | The repository settings: a ruleset `master` (a pull request required, merges by rebase only, no required check), secret scanning with push protection, Dependabot, a read-only Actions token, no Actions secrets, and since 2026-11-30 private vulnerability reporting | **Exists,** in force since 2026-11-27 (private vulnerability reporting: 2026-11-30) | spec E-03, "GitHub settings" |
-| The workflow `.github/workflows/ci.yml` with the job `check`, later also `compat` | `check`: **Exists** (#37). It runs for every pull request into `master` and every push to `master` since 2026-11-29, when the workflow reached `master`; the pull request that added it got no run. `compat`: **Decided,** E-01 adds it | specs E-03 and E-01, "Checks on GitHub: the second line" |
+| The workflow `.github/workflows/ci.yml` with the jobs `check` and `compat` | `check`: **Exists** (#37). It runs for every pull request into `master` and every push to `master` since 2026-11-29, when the workflow reached `master`; the pull request that added it got no run. `compat`: **Exists** (#55). It runs `make build test` on `macos-26` with Xcode 26.6, the default of the image; both jobs keep the result bundles of a failed run | specs E-03 and E-01, "Checks on GitHub: the second line" |
 | The review of every pull request by CodeRabbit | **Exists** since 2026-11-29 (#43), with the settings of `.coderabbit.yaml`. The bot starts by itself, 11 to 13 seconds after a pull request is opened, and a review takes 6 to 8 minutes. One review an hour is included: the push to #50, 4 minutes after its review, got "Review rate limited" | ADR-0005; spec E-03, "On a pull request" and C10; the steps are in CLAUDE.md, "Review of a pull request" |
 
 The jobs and the review are a second line, and neither is required for a
