@@ -1,6 +1,6 @@
 # E-01: Stack and project skeleton
 
-> Status: approved by kyukhin 2026-11-27 · Milestone: v0.1.0 · Epic: #6 · Tickets: #52 (T1), #53 (T2), #54 (T3), #73 (T10), #55 (T4), #56 (T5), #75 (T6), #57 (T7), #58 (T8), #59 (T9) · Updated: 2026-11-30
+> Status: approved by kyukhin 2026-11-27 · Milestone: v0.1.0 · Epic: #6 · Tickets: #52 (T1), #53 (T2), #54 (T3), #73 (T10), #55 (T4), #56 (T5), #75 (T6), #57 (T7), #58 (T8), #59 (T9) · Updated: 2026-12-01
 
 Read first: `docs/architecture/OVERVIEW.md`; ADR-0001 (stack), ADR-0002
 (modules) and ADR-0005 (the review of every pull request), all accepted on
@@ -332,6 +332,22 @@ them.
   Info.plist must match the one in App Store Connect, and after the first
   upload of a build the id cannot be changed. So the two forms are one id
   for Apple, and the project has the form of the App ID before T9 delivers.
+- 2026-12-01 (kyukhin): "37 yes, 38 ok", to two questions; the words are in a
+  comment on #6. 38: a ticket of its own, T11, closes the two gaps of the
+  `dependencies` check that QA of T5 and the review of its pull request
+  found (`docs/qa/0056.md`, N2 and N3; pull request #82), before T8. 37 is
+  about a merge and not about this spec.
+- 2026-12-01 (architect): how T11 closes them; see "Which manifests
+  `dependencies` reads". The check follows every path to a package of the
+  repository and reads that manifest too. It refuses every version-specific
+  manifest and reads none: which file SwiftPM takes depends on the toolchain
+  and on the tools versions inside the files (read with Swift 6.4.2 on
+  2026-12-01), so a check that read the chosen one would judge another file
+  under another Xcode, and no package of the repository needs such a file.
+  It refuses a manifest or a project file that is a symbolic link, and a
+  package named by a path whose manifest git would not commit. None of this
+  changes what kyukhin sees on the phone, runs on the Mac or reads on
+  GitHub.
 
 ## Design
 
@@ -508,24 +524,29 @@ and four commands, `language`, `whitespace`, `tracked-files` and `secrets`
 (E-03, "The check tool" and "The four checks"). This epic adds three commands,
 each with tests; the tool then has seven. The new commands use the same
 output format and exit statuses. `boundaries` and `dependencies` read only
-files of the checked set. `release-guard` also reads `Config/Local.xcconfig`,
-which git ignores, and looks at the key file without opening it; a refusal
-that is about no file of the repository is a line `release-guard: message`.
-`make lint` runs all but `release-guard`.
+files of the checked set; `dependencies` also looks at the names in the
+folder of a manifest it reads, whatever git says about them (see "Which
+manifests `dependencies` reads"). `release-guard` also reads
+`Config/Local.xcconfig`, which git ignores, and looks at the key file without
+opening it; a refusal that is about no file of the repository is a line
+`release-guard: message`. `make lint` runs all but `release-guard`.
 
 1. **`boundaries`:** the rules of ADR-0002, "How violations are caught", with
    the exceptions for tests of its rules 1 and 2; see "What `boundaries`
    holds" below.
-2. **`dependencies`:** every dependency declared by a `Package.swift` or by the
-   Xcode project is listed in `Config/allowed-dependencies.txt`. The file is
-   empty in E-01. GitHub's own actions in the workflow run only on GitHub's
-   runner and get no line (E-03).
+2. **`dependencies`:** every dependency declared by the Xcode project or by
+   the `Package.swift` of a package that the build reads is listed in
+   `Config/allowed-dependencies.txt`; see "What `dependencies` counts" and
+   "Which manifests `dependencies` reads" below. The file is empty in E-01.
+   GitHub's own actions in the workflow run only on GitHub's runner and get
+   no line (E-03).
 3. **`release-guard`:** the conditions of a delivery; see "TestFlight delivery".
 
 On the repository `dependencies` reads the Xcode project, the packages under
-`Packages/` and the manifest of the tool; `boundaries` reads the packages
-under `Packages/`, `App/` and `UITests/`. Neither reads the fixtures under
-the tests of the tool.
+`Packages/`, the manifest of the tool and every package of the repository
+that one of these names by a path; `boundaries` reads the packages under
+`Packages/`, `App/` and `UITests/`. Neither reads the fixtures under the
+tests of the tool: nothing that is read names one.
 
 **What `boundaries` holds.** The layer table of ADR-0002 is data: one file of
 the tool, `Tools/ClamChecks/Sources/ClamChecksCore/LayerTable.swift`, which
@@ -579,9 +600,42 @@ written exactly as it is declared. An empty line and a line that starts with
 `#` are no entries: "empty" means no entry. A package named by a path that
 leads outside the repository fails and cannot be listed: a clean clone does
 not have it. A package of the repository named by a path inside it is no
-dependency; the project names `Packages/ClamKit` so. The check does not see a
-library that is put into the repository as files: QA's reading of the diff
-and the size limit of `tracked-files` do.
+dependency, and its own manifest is read like any other; the project names
+`Packages/ClamKit` so. The check does not see a library that is put into the
+repository as files: QA's reading of the diff and the size limit of
+`tracked-files` do.
+
+**Which manifests `dependencies` reads.** The `Package.swift` of the tool, of
+every folder `Packages/<name>/` and of every package of the repository that
+the project file or a manifest already read names by a path, and so on along
+every such path. Each manifest is read once, so packages that name each
+other end the walk. A path that leaves the repository is not followed: it
+fails as said above. A `Package.swift` that nothing names is not read. The
+name of a manifest is compared without case for the letters A to Z, as the
+volume of the Mac does: SwiftPM reads `package.swift` there. Three things
+fail, each as a violation with exit status 1, because the check would
+otherwise judge something else than what SwiftPM and Xcode build:
+
+- **A package without a manifest in the checked set.** A package named by a
+  path inside the repository whose folder holds no `Package.swift` that git
+  would commit: the folder or the file is missing, git ignores the file, or
+  the way to it passes a symbolic link. The violation is on the file that
+  names the package. A clean clone could not build it.
+- **A version-specific manifest.** A file named `Package@swift-….swift` in
+  the folder of a manifest that is read, whether git tracks it, would commit
+  it or ignores it, and whatever version it names. The violation is on that
+  file, and the folder is not evaluated. SwiftPM takes such a file in place
+  of `Package.swift` when its version fits the toolchain, so the same commit
+  could have other dependencies under another Xcode. No package of the
+  repository needs one.
+- **A link.** A `Package.swift` that the check has to read, the project
+  file, or one of the folders `Clam.xcodeproj` and `Tools/ClamChecks`, that
+  is a symbolic link. The violation is on the link. The tool opens no link
+  (E-03), and SwiftPM and Xcode follow it.
+
+The second case is the one place where `dependencies` looks outside the
+checked set: at the names in a folder, never at the content of a file that
+git ignores.
 
 **Fixtures.** The rule of E-03 stands: a fixture that breaks one of its four
 checks is built by the test at run time. The fixture packages of `boundaries`
@@ -793,7 +847,9 @@ T9, `make testflight`. T6 was cut on 2026-11-30, after kyukhin accepted
 ADR-0006, which decides what the test target of a skin may import; it uses
 what T5 builds to read a manifest, so it is worked after T5. T10, the bundle
 id in lower case, was cut on 2026-11-30, after kyukhin's decision of that
-day, and is worked between T3 and T4.
+day, and is worked between T3 and T4. T11, the manifests that `dependencies`
+reads, was cut on 2026-12-01, after kyukhin's word of that day, and is
+worked after T6 and before T8.
 
 Rows with more than one ticket. C1: T3 proves that `make check` holds every
 step that exists when T3 is worked (`lint`, `test-tools`, `build`, `test`,
@@ -807,7 +863,8 @@ the tool; T9 proves the plan by hand and the order of the delivery by QA's
 reading of the scripts. C13: T2 proves the settings of the package and of its
 modules, T3 those of the project and of the app, and T10 the bundle id that
 kyukhin chose on 2026-11-30. C14: T2 and T3 each prove the exceptions for
-the files they create.
+the files they create. C7: T5 proves the check and its list; T11 proves
+which manifests the check reads and its three refusals.
 
 | No. | Acceptance criterion | Ticket | Proved by |
 |---|---|---|---|
@@ -817,7 +874,7 @@ the files they create.
 | C4 | `make lint` runs `swift format lint --strict` before the commands of the check tool, exits with an error on a formatting violation and passes on the repository. As in E-03, every step runs even when another failed. `make check` includes it | T1 | by hand by QA: add a formatting violation and a violation of one check of E-03, see both reported by one run of `make lint`, and the error exit of `make lint` and of `make check`; then `make format` and see the file pass; an unformatted Swift file in a folder that git ignores is neither reported nor rewritten (T1: `scripts/swift-format.sh`) |
 | C5 | The boundary check fails on each of: a library target with a `Source…` or `Skin…` module in its dependency closure; a test target that uses `SourceTelegram` or a skin and is not the test target of that module; `ClamKit` depending on the Telegram package; an import the layer table forbids; SwiftUI, UIKit or CarPlay imported by a core module; `@_exported import`; a target that fits no row of the layer table; a target that is no test target and uses a module marked as made for tests. It passes for a test target that uses `SourceFake`, for `SourceTelegramTests` with `SourceTelegram`, for the test target of a skin with its skin, and for any test target that uses a module marked as made for tests, whatever the row of its own module says. It passes on the repository, and `make lint` runs it | T6 | tool tests: a test for every case of this row, and a clean fixture. The cases about targets run on stored fixture packages, one of which may hold several cases; the cases about imports run on source text that the test gives. `make lint` on the repository. `BoundariesCheckTests` (the stored fixtures are under `Tools/ClamChecks/Tests/ClamChecksCoreTests/Fixtures/Boundaries`: `clean`, `targets`, `rule7`, `marked`): `aLibraryTargetThatDependsOnAConcreteSourceFails`, `aLibraryTargetThatDependsOnAConcreteSourceThroughAnotherModuleFails`, `aLibraryTargetWithASkinInItsClosureFails`, `aTestTargetThatUsesSourceTelegramAndIsNotItsTestTargetFails`, `aTestTargetThatUsesASkinAndIsNotItsTestTargetFails`, `aManifestOfClamKitThatNamesAnotherPackageOfPackagesFails`, `aTargetThatFitsNoRowFails`, `aTestTargetOfAModuleThatFitsNoRowFails`, `theMessageOfATargetNamesTheManifestTheRuleTheTargetAndTheModule`, `theCasesThatFailAreTheOnlyOnesReported` (AC1); `aTestTargetThatUsesSourceFakePasses`, `sourceTelegramTestsWithSourceTelegramPasses`, `aTestTargetThatImportsItsModuleAndWhatItsRowAllowsPasses`, `aCleanFixtureWithAModuleInEveryRowPasses`, `theCleanFixtureHasAModuleInEveryRowOfTheTable`, `theTelegramPackageMayNameClamKit`, and the controls `theTestTargetOfASkinFailsWithAnotherName`, `theTestTargetOfSourceTelegramFailsWithAnotherName`, `aLibraryTargetThatDependsOnSourceFakeFails` (AC2); `anImportOfAModuleThatIsInTheClosureButNotInTheRowFails`, `aLibraryFileIsJudgedByTheRowOfItsTarget`, `aTestFileIsJudgedAsAFileOfATestTarget`, `theAppIsHeldToRule6AndNothingElse`, `theUITestsAreHeldToRules1And2And6`, `theLineOfAnImportNamesTheFileTheLineAndTheModule` (AC3, the output); `aLibraryTargetThatDependsOnAModuleMadeForTestsFails`, `aTestTargetThatDependsOnAModuleMadeForTestsPasses`, `theMarkIsNotInTheTableOfTheRepository` (AC5, with a table of the test); `aFileOutsideEveryTargetIsNotRead`, `aFileThatGitIgnoresIsNotJudged`, `aPackageNamedByAPathWhoseManifestGitIgnoresIsNotRead`, `aPackageNamedByAPathWhoseManifestIsInTheCheckedSetIsRead`, `theFixturesUnderTheTestsOfTheToolAreNotRead`, `aRepositoryWithoutPackagesHasNothingToReport`, `theAppAndTheUITestsAreReadAlsoWithoutPackages`, `aManifestThatCannotBeEvaluatedGivesStatus2AndTheOtherFilesAreStillChecked`, `theCheckWritesNothingIntoTheTree`, `theScratchFolderIsMadeUnderTheTemporaryFolderOfTheCallerAndRemoved`, `theRepositoryPasses`, `theRepositoryHoldsThePackagesTheAppAndTheUITestsTheCheckReads` (AC6). `BoundaryRulesTests`, on source text and a subject that the test names: `aModuleThatTheRowDoesNotAllowFailsAlthoughItIsInTheClosure`, `aFeatureThatImportsAnotherFeatureFails`, `aFeatureThatImportsTheCarScreenFails`, `theCarScreenThatImportsAFeatureFails`, `aCoreModuleThatImportsLocalizationFails`, `aSourceModuleThatImportsLocalizationFails`, `aCoreModuleThatImportsAFrameworkTheRowBansFails`, `aSubmoduleOrAKindOfImportCountsByItsFirstComponent`, `carPlayInAPhoneScreenFails`, `carPlayFailsInEveryRowButTheCarScreenAndTheApp`, `anExportedImportFailsInAModule`, `anExportedImportFailsInTheApp`, `anExportedImportFailsInTheUITests`, `anExportedImportFailsInATestTarget`, `anExportedImportOfAModuleThatBreaksAnotherRuleFailsTwice`, `aSkinImportedInTheUITestsFails`, `sourceTelegramImportedInTheUITestsFails`, `aLibraryModuleThatImportsAConcreteSourceOrSkinFails` (AC3); `theModulesAReadyRowAllowsPass`, `aFeatureAndTheCarScreenMayImportWhatTheirRowsAllow`, `aTestTargetThatImportsSourceFakePasses`, `sourceTelegramTestsImportsSourceTelegram`, `noOtherTestTargetImportsSourceTelegram`, `theTestTargetOfASkinImportsItsSkin`, `noOtherTestTargetImportsASkin`, `aTestTargetImportsItsModuleAndWhatTheRowOfTheModuleAllows`, `aTestTargetIsHeldToTheRowOfItsModule`, `aTestTargetIsHeldToTheFrameworkBansOfItsRow`, `theFrameworksTheTableDoesNotBanPass`, `theAppImportsEverything`, `carPlayInTheUITestsIsNotReported` (AC2); `aLibraryTargetThatImportsAModuleMadeForTestsFails`, `aTestTargetImportsAModuleMadeForTestsWhateverItsRowSays`, `theModuleMadeForTestsIsHeldToItsOwnRow`, `theTestTargetOfTheModuleMadeForTestsMayImportItsModule`, `theTableOfTheRepositoryMarksNoModule`, `theTableHoldsTheNineRowsOfAdr0002InItsOrder`, `theTableHoldsTheMayImportColumnOfAdr0002ForEveryRow`, `theTableHoldsTheExceptionsForTestsOfRules1And2`, `theTableHasNoRowForAModuleOfAProposedAdr`, `theFrameworkBansAreTheNeverEntriesAndCarPlay`, `theTableFileHoldsNoLogic` (AC5); `anExactNameWinsOverTheStartOfAName`, `theStartOfANameFitsFeatureSourceAndSkinModules`, `aNameThatFitsNoRowHasNone`, `aLongerStartWinsOverAShorterOne`, `aTestTargetStandsForItsModule` (the lookup of a row). `ImportScannerTests` (AC4): `form1APlainImportIsRead`, `form2APathCountsAsItsFirstComponent`, `form3AKindBeforeThePathIsSkipped` (each of the eight kinds), `form4AnAccessModifierBeforeImportIsSkipped` (each of the five modifiers), `form5AnAttributeWithoutArgumentsIsSkipped` (each of the four attributes, on the line of `import` and on lines above it), `form5AnAttributeWithArgumentsInParenthesesIsSkipped`, `form5AnExportedAttributeNextToAnAttributeWithArgumentsIsStillRead`, `form5SeveralAttributesAndModifiersAreSkipped`, `form6SeveralDeclarationsOnOneLineAreAllRead`, `form6AnAttributeBelongsToTheDeclarationItStandsBefore`, `form7ADeclarationInsideIfIsReadInEveryBranch`, `form7ABranchWhoseConditionIsNeverTrueIsStillRead`, `form7ADeclarationInsideABlockIsRead`, `form8ACommentAfterADeclarationDoesNotMatter`, `indentationDoesNotMatter`, `theColumnCountsBytes`, `aModuleNameInBackticksIsRead`, `onlyTheDeclarationAfterTheAttributeIsExported`, `theAttributeIsNotCarriedOverAnotherStatement`, `anExportedAttributeInACommentOrAStringIsNotRead`; what is no declaration: `textInALineCommentIsNotRead`, `textInABlockCommentIsNotRead`, `textInANestedBlockCommentIsNotRead`, `textInABlockCommentOverSeveralLinesIsNotRead`, `aLineCommentSignInsideABlockCommentDoesNotEndIt`, `textInAStringLiteralIsNotRead`, `textInAStringWithInterpolationIsNotRead`, `textInAMultiLineStringLiteralIsNotRead`, `textInARawStringLiteralIsNotRead`, `aRawStringIsNotEndedByAQuoteWithTooFewHashes`, `aCommentSignInAStringDoesNotStartAComment`, `aStringSignInACommentDoesNotStartAString`, `anUnterminatedStringEndsAtTheEndOfItsLine`, `theWordImportAfterADotIsAName`, `theWordImportBeforeAColonIsAName`, `theWordImportInBackticksIsAName`, `aNameThatContainsTheWordImportIsNoDeclaration`, `aDeclarationAfterANameIsStillRead`, `aDeclarationWithoutAModuleIsNotRead`, `aFileWithoutImportsHasNone`. `LintCommandTests` for the registration (the list of commands and `CHECKS` hold `boundaries` last, and `aCheckOnlyReportsItsOwnViolations` has a case for it). By hand (AC6): `import FeatureAbout` added to `Packages/ClamKit/Sources/Localization/AboutStrings.swift` makes `make lint` print the line of `boundaries` with that file, line 2 and column 8, and exit with an error; `@_exported import Foundation` added to `App/ClamApp.swift` makes it print the line that names rule 6; both files put back |
 | C6 | Moved to E-03 whole: the `language` check is C1 there. Nothing is checked under this number in E-01 | — | E-03, C1 |
-| C7 | The dependency check fails on a dependency that is not in `Config/allowed-dependencies.txt`. The file is empty and the app links no third-party code | T5 | tool tests on fixtures; the check on the repository. `DependenciesCheckTests`: `everyKindOfDependencyOfAManifestFailsWhenNoListExists`, `theMessageNamesTheDependencyAsItIsDeclared`, `aPackageByAURLInTheProjectFileFails`, `aMissingListIsAListWithoutAnEntry` (AC1); `aDependencyPassesWhenTheListHoldsItsLine`, `theWholeListPassesAndTheOrderAndTheCommentsDoNotMatter`, `anEmptyLineAndACommentAreNoEntries`, `aLineThatDiffersFromTheDeclarationDoesNotAllowIt`, `aListedPackageByAURLInTheProjectFilePasses`, `aBinaryTargetWhoseNameStartsWithAHashIsNotAllowedByACommentLine` (AC2); `aPackageNamedByAPathThatLeadsOutsideFailsAndCannotBeListed`, `theLocalPackageOfTheProjectThatLeadsOutsideFailsEvenWhenListed`, `aDependencyNamedByARelativeURLThatLeadsOutsideFails`, `aPackageNamedByAnAbsolutePathIsShownAsDeclared`, `aPackageNamedByAPathInsideTheRepositoryIsNoDependency` (AC3); `theManifestOfTheToolAndEveryPackageUnderPackagesAreRead`, `theFixturesUnderTheTestsOfTheToolAndOtherFilesAreNotRead`, `aRepositoryWithoutAProjectFileAndWithoutPackagesHasNothingToReport`, `theListOfTheRepositoryHasNoEntry`, `theRepositoryPasses` (AC4); `aManifestThatCannotBeEvaluatedGivesStatus2AndTheOtherFilesAreStillChecked`, `aProjectFileThatIsNoPropertyListGivesStatus2`, `theCheckWritesNothingIntoTheTree`, `theScratchFolderIsMadeUnderTheTemporaryFolderOfTheCallerAndRemoved` (AC5); `LexicalPathTests` for the path rules; `LintCommandTests` for the registration. The fixtures are stored under `Tools/ClamChecks/Tests/ClamChecksCoreTests/Fixtures/Dependencies`. By hand (AC4): a package by a URL added to `Packages/ClamKit/Package.swift` makes `make lint` print its line and fail, with no `Package.resolved` and no checkout; with its URL in the list `make lint` passes |
+| C7 | The dependency check fails on a dependency that is not in `Config/allowed-dependencies.txt`, also when a package of the repository that is named by a path declares it. It fails on a package named by a path inside the repository that has no `Package.swift` in the checked set, on a version-specific manifest next to a manifest it reads, and on a manifest or a project file that is a symbolic link. The file is empty and the app links no third-party code | T5, T11 | tool tests on fixtures; the check on the repository. `DependenciesCheckTests`: `everyKindOfDependencyOfAManifestFailsWhenNoListExists`, `theMessageNamesTheDependencyAsItIsDeclared`, `aPackageByAURLInTheProjectFileFails`, `aMissingListIsAListWithoutAnEntry` (AC1); `aDependencyPassesWhenTheListHoldsItsLine`, `theWholeListPassesAndTheOrderAndTheCommentsDoNotMatter`, `anEmptyLineAndACommentAreNoEntries`, `aLineThatDiffersFromTheDeclarationDoesNotAllowIt`, `aListedPackageByAURLInTheProjectFilePasses`, `aBinaryTargetWhoseNameStartsWithAHashIsNotAllowedByACommentLine` (AC2); `aPackageNamedByAPathThatLeadsOutsideFailsAndCannotBeListed`, `theLocalPackageOfTheProjectThatLeadsOutsideFailsEvenWhenListed`, `aDependencyNamedByARelativeURLThatLeadsOutsideFails`, `aPackageNamedByAnAbsolutePathIsShownAsDeclared`, `aPackageNamedByAPathInsideTheRepositoryIsNoDependency` (AC3); `theManifestOfTheToolAndEveryPackageUnderPackagesAreRead`, `theFixturesUnderTheTestsOfTheToolAndOtherFilesAreNotRead`, `aRepositoryWithoutAProjectFileAndWithoutPackagesHasNothingToReport`, `theListOfTheRepositoryHasNoEntry`, `theRepositoryPasses` (AC4); `aManifestThatCannotBeEvaluatedGivesStatus2AndTheOtherFilesAreStillChecked`, `aProjectFileThatIsNoPropertyListGivesStatus2`, `theCheckWritesNothingIntoTheTree`, `theScratchFolderIsMadeUnderTheTemporaryFolderOfTheCallerAndRemoved` (AC5); `LexicalPathTests` for the path rules; `LintCommandTests` for the registration. The fixtures are stored under `Tools/ClamChecks/Tests/ClamChecksCoreTests/Fixtures/Dependencies`. By hand (AC4): a package by a URL added to `Packages/ClamKit/Package.swift` makes `make lint` print its line and fail, with no `Package.resolved` and no checkout; with its URL in the list `make lint` passes. T11's part, `DependenciesCheckTests`: `aPackageOfTheRepositoryThatAManifestNamesByAPathIsReadToo`, `aChainOfThreePackagesIsFollowedToItsEnd`, `aPackageThatOnlyTheProjectFileNamesByAPathIsRead`, `aPackageThatTheProjectAndAFolderOfPackagesBothNameIsReadOnce`, `aPackageAtTheRootOfTheRepositoryThatTheProjectNamesIsRead`, `aNamedPackageThatCannotBeEvaluatedGivesStatus2AndTheOthersAreStillRead` (AC1); `packagesThatNameEachOtherAndAPackageThatNamesItselfAreEachReadOnce`, `aWalkThatPassesTheCapOnEvaluationsStopsWithAProblem`, `aPathThatLeavesTheRepositoryFailsAsBeforeAndIsNotFollowed`, `aManifestThatNothingNamesIsNotRead`, and `theFixturesUnderTheTestsOfTheToolAndOtherFilesAreNotRead` of T5 (AC2); `aPackageNamedByAManifestThatHasNoManifestInTheCheckedSetFailsOnTheManifest`, `aPackageNamedByTheProjectFileThatHasNoManifestInTheCheckedSetFailsOnTheProjectFile`, `aPackageNamedTwiceThatHasNoManifestIsOneViolationOnEachFileThatNamesIt` (AC3); `aVersionSpecificManifestFailsInEveryPlacement`, `aVersionSpecificManifestFailsInEveryFolderThatIsRead`, `aNameThatIsNoVersionSpecificManifestNextToAReadManifestPasses`, `aVersionSpecificManifestInAFolderThatIsNotReadPasses`, `everyVersionSpecificManifestOfAFolderIsReported`, `aVersionSpecificManifestIsAllThatIsSaidAboutAFolderWhoseManifestIsALink` (AC4); `aLinkInsteadOfAManifestOrAProjectFileFailsOnTheLink`, `aLinkThatPointsToNothingFailsToo` (AC5); `aManifestWhoseNameDiffersOnlyByCaseIsReadAsTheManifest`, `aNameWithAnotherLetterThatFoldsToTheSameLowerCaseIsNoManifest`, `theRepositoryReadsClamKitOnceAndTheRunLeavesNothingBehind` (AC6); `ManifestNameTests` for the names (AC4, AC6). By hand: the probes of `docs/qa/0056.md`, N2 and N3, fail; a `Package@swift-6.swift` put next to `Packages/ClamKit/Package.swift` makes `make lint` print its line and fail |
 | C8 | Moved to E-03 whole: the `tracked-files` check and `.gitignore` are C3 there, with a wider list of patterns and a size limit. Nothing is checked under this number in E-01 | — | E-03, C3 |
 | C9 | When this epic is implemented, `.github/workflows/ci.yml` runs two jobs on a pull request into `master` and on a push to `master`: `check`, with the single command `make check`, which now holds every check, on `xcode-27`; and `compat`, with `make build test`, on `macos-26` with Xcode 26.6. `actions/upload-artifact` is GitHub's own action, pinned to a full commit hash. Every constraint of E-03, "Checks on GitHub", still holds for the file. The permissions, the secrets, the pinned checkout and the repository settings moved to E-03: C7 and C8 there | T3, T4 | QA reads the workflow against this spec and against E-03, "Checks on GitHub". After the pull request of the task is opened: both jobs green on it prove the row. The dispatcher reads their state when it writes the report and does not wait for a run; a job that is red or not finished is named in the line "GitHub check" of the report, and kyukhin decides whether the task goes back to the developer. T4: the file is valid against GitHub's workflow schema (`check-jsonschema --builtin-schema vendor.github-workflows`, 0.39.0) and loads as YAML with `ruby -ryaml -rjson`; the new pin is `actions/upload-artifact` v7.0.2, the latest release on 2026-11-30, whose tag points straight at commit `cf430e030ddbb5b0abf93d22962f4752f3646cd9` (`gh api repos/actions/upload-artifact/commits/<hash> --jq .sha` prints it); the readme of the `macos-26` image (20261123.0526.1) lists Xcode 26.6 as its default, so the job selects nothing; `make check` is green on the Mac with the file in the tree. Each job uploads `DerivedData/*.xcresult` after `failure()` only, with `if-no-files-found: ignore`, so a failed run with no bundle gets no second failure. The two jobs green on the pull request of T4, with Xcode 26.6 in the log of `compat` and an Xcode 27 in the log of `check`, are read by the dispatcher after the pull request is opened |
 | C10 | `make testflight` without `CONFIRM` prints the plan and the snapshot id and builds and uploads nothing. With `CONFIRM` it refuses, before anything is built, and names the reason in each case of "TestFlight delivery", step 1. Otherwise it makes a clean copy, stops if a check fails in it, archives Release with the UTC time as the build number, signs manually, uploads and removes the copy. The scripts do not read, copy or print the key file, and `Config/Local.xcconfig` does not enter the copy | T8, T9 | tool tests on temporary git repositories: one per refusal, one clean case, the same id for the same files and another id after a change; by hand by QA: `make testflight` prints the plan and leaves no archive; QA reads the scripts. QA does not run the command with `CONFIRM`. T8, the snapshot id (`SnapshotIDTests`): `theSameFilesGiveTheSameIdInRepositoriesWithDifferentHistories`, `theIdChangesWithTheContentOfATrackedFile`, `theIdChangesWithANewFileThatGitDoesNotIgnore`, `theIdChangesWithADeletedTrackedFile`, `theIdChangesWithTheExecutableBit`, `anIgnoredFileDoesNotChangeTheId`, `whatIsStagedDoesNotChangeTheId`, `theCommandLeavesTheWorkingTreeTheIndexAndGitAsTheyWere`, `theIdIsTheIdOfTheCleanCopy` and `theIdIsTheIdOfTheCleanCopyInARepositoryWithoutACommit` (both run `scripts/clean-copy.sh` on the same tree), `aNestedRepositoryGivesStatus2InBothForms`, `outsideARepositoryTheGuardGivesStatus2`, `theScratchFolderIsMadeUnderTheTemporaryFolderOfTheCallerAndRemoved`. T8, the two forms and the refusals (`ReleaseGuardTests`): `theReportPrintsTheIdAndThreeLinesThatHold`, `theReportSaysWhyAConditionDoesNotHoldAndStillExitsWithZero`, `withAllFourConditionsTheGuardPrintsNothingAndExitsWithZero`, `onlyTheReleaseGuardTakesAnArgument`; the id: `anIdThatIsNotTheIdOfTheTreeIsRefused`, `aPrefixOfTheIdIsRefused`, `theIdWithAnythingMoreOrInCapitalLettersOrEmptyIsRefused`, `theRightIdAfterAFileChangedIsRefused`; the Xcode: `anXcodeThatIsNot27IsRefused`, `everyXcode27IsAccepted`, `anXcodebuildThatFailsOrPrintsNothingIsRefused`, `anXcodebuildThatCannotBeRunGivesStatus2`; the settings: `noSettingsFileIsRefusedAndTheKeyFileWithIt`, `aSettingsFileThatIsAFolderIsRefused`, `aSettingsFileThatIsASymbolicLinkIsRefusedAndNotOpened`, `aKeyThatIsMissingIsRefused`, `aKeyWithoutAValueIsRefused`, `aKeyWrittenTwiceIsRefused`, `aKeyWithAConditionIsRefused`, `aKeyWithAReferenceIsRefused`, `aKeyThatIsNoPlainLineIsRefused` (each for the four keys), `commentsEmptyLinesAndOtherKeysDoNotMatter`, `theValuesAreReadAsTheScriptReadsThem`, `theExampleFileIsRefusedForEachOfTheFourKeys`; the key file: `noKeyFileIsRefused`, `aKeyFileThatTheGroupCanUseIsRefused`, `aKeyFileThatOthersCanUseIsRefused`, `aKeyFileThatIsASymbolicLinkIsRefused`, `aKeyFileThatItsOwnerCannotReadIsRefused`, `aKeyFileThatIsAFolderIsRefused`, `aKeyFileThatOnlyItsOwnerCanReadPasses`, `theKeyFileIsLookedForInTheHomeOfTheCaller`, `aKeyIDWithASlashIsRefused`; `severalReasonsAreAllPrinted`; `noOutputHoldsAValueOfTheSettingsFileOrOfTheKeyFile`. `LintCommandTests`: `theToolHasTheCommandsOfTheSpec`, `theMakefileRunsEveryCommandOfTheToolButTheReleaseGuard`. A key file that belongs to another user has no test: a test cannot make one. By hand by QA: on the repository the id of the report form is the id that `make clean-check` prints, the command leaves `git status` and `git count-objects -v` as they were, and the id follows a new file and goes back when it is removed; QA reads the code: the path of the key file goes only into `lstat`, and no message is made from a value of the settings file |
@@ -1253,3 +1310,18 @@ Question 5 is closed with option (a), by kyukhin's "yes" of 2026-11-27:
   the key file must not reach it, since the spec forbids opening or reading that
   file. The cell "Proved by" of C10 names the new test. The status stays
   `approved`.
+- 2026-12-01: T11 (#84) implemented: `dependencies` reads the manifest of
+  every package of the repository that the project file or a read manifest
+  names by a path, and fails on a package named so that has no
+  `Package.swift` in the checked set, on a version-specific manifest and on
+  a manifest or a project file that is a symbolic link. kyukhin, 2026-12-01,
+  in a comment on #6: "37 yes, 38 ok", to two questions; 38: a ticket of its
+  own closes the two gaps of the check that QA of T5 and the review of pull
+  request #82 found (`docs/qa/0056.md`, N2 and N3). Changed in "Checks": the
+  first paragraph, item 2, the paragraph about what is read on the
+  repository, one sentence of "What `dependencies` counts", and the new
+  paragraph "Which manifests `dependencies` reads". "Decisions" has two new
+  entries; the row C7 and the two paragraphs above the table name T11. The
+  status stays `approved`: the check became stricter, and nothing changes in
+  what the app shows, in what a command does for kyukhin or in the
+  architecture.
