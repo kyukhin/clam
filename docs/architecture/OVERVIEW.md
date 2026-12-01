@@ -23,7 +23,7 @@ own the first, the index in `docs/specs/README.md` the second.
 | Decisions | `docs/architecture/adr/`: ADR-0001 (stack), ADR-0002 (modules), ADR-0005 (review), ADR-0006 (the test target of a skin) | The first three were accepted on 2026-11-27. ADR-0006 was accepted on 2026-11-30: rule 2 of ADR-0002 has its exception for the test target of a skin. The numbers 0003 (the source contract) and 0004 (track identity and the position store) are kept for E-02 |
 | Specs | `docs/specs/`: E-01, E-03, E-04 | What the four tickets of E-03 made exists: the rows below. Of E-01 only what its tickets T1 (the formatter), T2 (`Packages/ClamKit`, `make test`) and T3 (the project, the app, `make build`, `make ui-test`, `make archive`) made exists: the rows here. E-04 rewrites `README.md` and adds `SECURITY.md`: their rows say what of it exists. The index in `docs/specs/README.md` holds the statuses |
 | `LICENSE` | the root | MIT |
-| `README.md` | the root | Describes the kit, not the app. E-04 rewrites it: spec E-04, "The README" |
+| `README.md` | the root | Describes Clam: what it is, the four promises, how to contribute, where the security policy is and the license. "Building Clam" and "Your own keys" come with the last ticket of E-04. Spec E-04, "The README" |
 | `SECURITY.md` | the root | The security policy: how to report a vulnerability privately, what counts, which versions get a fix. Spec E-04, "SECURITY.md" |
 | `.gitignore` | the root | Rewritten by #38 for the Swift stack: it holds the patterns of the table of `tracked-files`, by group, and the check holds it in place. Spec E-03, "The four checks" |
 | `Makefile` | the root | `lint`, `format`, `test-tools`, `build`, `test`, `ui-test`, `archive`, `check`. `lint` and `format` run `swift format` through `scripts/swift-format.sh` with the rules of `.swift-format`; `build`, `test`, `ui-test` and `archive` run `scripts/build.sh`, `scripts/test.sh`, `scripts/ui-test.sh` and `scripts/archive.sh`, and the first three pick the simulator with `scripts/pick-simulator.sh`. Spec E-03, "Commands"; spec E-01, "Commands" |
@@ -199,6 +199,6 @@ When E-01 is implemented:
 - "Secrets": `Config/Local.xcconfig` and its example file.
 - "GitHub": the job `compat`.
 
-The tickets of E-04 change this file as they land (spec E-04, C9): the second
-and the third change the row of `README.md`. E-02 brings
+The last ticket of E-04 changes this file as it lands (spec E-04, C9): it
+changes the row of `README.md`. E-02 brings
 `CONTRACTS.md`, the first source modules and the first sound.
