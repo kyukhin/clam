@@ -85,6 +85,50 @@ final class TemporaryRepository {
     }
   }
 
+  /// Runs git in the root and returns what it printed on standard output, without the last line
+  /// feed; a failure fails the test.
+  func gitOutput(_ arguments: String...) throws -> String {
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
+    process.arguments = ["git"] + arguments
+    process.currentDirectoryURL = URL(fileURLWithPath: root)
+    process.environment = environment
+    let pipe = Pipe()
+    process.standardOutput = pipe
+    process.standardError = FileHandle.nullDevice
+    try process.run()
+    let data = pipe.fileHandleForReading.readDataToEndOfFile()
+    process.waitUntilExit()
+    if process.terminationStatus != 0 {
+      throw FixtureError(description: "git \(arguments.joined(separator: " ")) failed")
+    }
+    var text = String(decoding: data, as: UTF8.self)
+    if text.hasSuffix("\n") {
+      text.removeLast()
+    }
+    return text
+  }
+
+  /// Commits what is in the index, with a fixed identity.
+  func commit(_ message: String = "Example commit") throws {
+    try git(
+      "-c", "user.name=Example", "-c", "user.email=example@invalid", "-c", "commit.gpgsign=false",
+      "commit", "--quiet", "--allow-empty", "-m", message)
+  }
+
+  /// Makes a folder next to the root, outside the repository, and returns its path. It is removed
+  /// with the rest.
+  func outsideDirectory(_ name: String) throws -> String {
+    let url = URL(fileURLWithPath: container).appendingPathComponent(name)
+    try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+    return url.path
+  }
+
+  /// The home folder of the environment: inside the directory, outside the repository.
+  var home: String {
+    URL(fileURLWithPath: container).appendingPathComponent("home").path
+  }
+
   /// Puts the paths into the index, the way `git add` does; nothing is committed.
   func add(_ paths: String...) throws {
     for path in paths {
