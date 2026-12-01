@@ -3,11 +3,13 @@ import Testing
 
 @testable import ClamChecksCore
 
-/// C6 of the spec of E-03: `make lint` runs all four checks.
+/// C6 of the spec of E-03 and C7 of the spec of E-01: `make lint` runs every command of the tool.
 @Suite struct LintCommandTests {
-  private static let commands = ["language", "whitespace", "tracked-files", "secrets"]
+  private static let commands = [
+    "language", "whitespace", "tracked-files", "secrets", "dependencies",
+  ]
 
-  @Test func theToolHasTheFourCommandsOfTheSpec() {
+  @Test func theToolHasTheCommandsOfTheSpec() {
     #expect(CommandLineTool.checks.map(\.name) == Self.commands)
   }
 
@@ -18,7 +20,7 @@ import Testing
     #expect(listed == CommandLineTool.checks.map(\.name))
   }
 
-  @Test func theUsageMessageListsTheFourCommands() throws {
+  @Test func theUsageMessageListsTheCommands() throws {
     let repository = try TemporaryRepository()
     let outcome = repository.run(["unknown"])
     #expect(outcome.status == 2)
@@ -34,9 +36,14 @@ import Testing
     try repository.write("big.bin", [UInt8](repeating: 0x61, count: 1_048_576) + [0x0A])
     let hashName = "api" + "_" + "hash"
     try repository.write("secret.txt", hashName + " = " + String(repeating: "ab", count: 16) + "\n")
+    try repository.write(
+      "Packages/Z/Package.swift",
+      "// swift-tools-version: 6.0\n\nimport PackageDescription\n\nlet package = Package(\n"
+        + "  name: \"Z\",\n  dependencies: [.package(url: \"https://example.com/z.git\", from: \"1.0.0\")]\n)\n"
+    )
     for (command, path) in [
       ("whitespace", "ws.txt"), ("language", "lang.txt"), ("tracked-files", "big.bin"),
-      ("secrets", "secret.txt"),
+      ("secrets", "secret.txt"), ("dependencies", "Packages/Z/Package.swift"),
     ] {
       let outcome = repository.run([command])
       #expect(outcome.status == 1, "\(command)")

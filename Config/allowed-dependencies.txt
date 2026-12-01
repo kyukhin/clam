@@ -1,0 +1,9 @@
+# The third-party code that the app and its tools may use. `make lint` fails on a package or a
+# binary target that a Package.swift or the Xcode project brings in and that no line names.
+# The rule is in docs/architecture/adr/0001-native-swift-stack.md, "The dependency rule".
+# What counts as a dependency, and how a line names one, is in
+# docs/specs/E-01-project-skeleton.md, "Checks", "What `dependencies` counts".
+#
+# A line is the URL or the registry identity of a package, exactly as it is declared, or the name
+# of a binary target that a manifest names by a path. An empty line and a line that starts with
+# a hash sign are no entries. The file has no entry: the app links no third-party code.

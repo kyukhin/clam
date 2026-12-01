@@ -9,7 +9,7 @@ FORMAT_SCRIPT := scripts/swift-format.sh
 # A compiler warning in the tool fails the build, so it fails lint, test-tools and check.
 SWIFT_FLAGS := -Xswiftc -warnings-as-errors
 # The commands of the check tool that `make lint` runs after the formatter, one after the other.
-CHECKS := language whitespace tracked-files secrets
+CHECKS := language whitespace tracked-files secrets dependencies
 
 .PHONY: lint format test-tools build test ui-test archive check
 

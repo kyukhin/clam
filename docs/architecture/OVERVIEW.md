@@ -30,9 +30,9 @@ own the first, the index in `docs/specs/README.md` the second.
 | `Clam.xcodeproj` | the root | The Xcode project, written and kept by hand: the app target `Clam`, the UI test target `ClamUITests`, the shared scheme `Clam`, and `Packages/ClamKit` as a local package. `App/` and `UITests/` are synchronized folders: a new source file needs no project edit. Spec E-01, "Layout" and "Project settings" |
 | `App/` | the root | The source of the app target: `ClamApp.swift`, `Info.plist` and `Assets.xcassets` with the placeholder icon, a plain shape of our own that E-05 replaces. See "Modules" |
 | `UITests/` | the root | XCUITest: `AboutScreenUITests` starts the app and finds the three lines of its screen |
-| `Config/` | the root | `Base.xcconfig`, `Debug.xcconfig`, `Release.xcconfig` and `Local.xcconfig.example`. The settings of the build live there; the project file names the files. See "Secrets" |
+| `Config/` | the root | `Base.xcconfig`, `Debug.xcconfig`, `Release.xcconfig`, `Local.xcconfig.example` and `allowed-dependencies.txt`. The settings of the build live there; the project file names the files. See "Secrets". `allowed-dependencies.txt` lists the third-party code that the check `dependencies` allows: it has no entry, because the app links none (ADR-0001, "The dependency rule"; spec E-01, "Checks") |
 | `Packages/ClamKit` | | The Swift package of the app's modules, no package dependency: `Localization` and `FeatureAbout`, each with a test target. See "Modules" |
-| `Tools/ClamChecks` | | The check tool `clam-checks`: a Swift package for macOS with tests, no dependency. It has the four commands of E-03: `language`, `whitespace`, `tracked-files` and `secrets`. Spec E-03, "The check tool"; the exceptions of `whitespace` are in spec E-01, "Checks" |
+| `Tools/ClamChecks` | | The check tool `clam-checks`: a Swift package for macOS with tests, no dependency. It has the four commands of E-03: `language`, `whitespace`, `tracked-files` and `secrets`, and the command `dependencies` of E-01. Spec E-03, "The check tool"; the exceptions of `whitespace` and what `dependencies` counts are in spec E-01, "Checks" |
 | `.github/workflows/ci.yml` | | The workflow with two jobs for a pull request into `master` and a push to `master`: `check` runs `make check` on the `xcode-27` runner, and `compat` runs `make build test` on the `macos-26` runner with Xcode 26.6. Both keep the result bundles of a failed run. Specs E-03 and E-01, "Checks on GitHub: the second line" |
 | `.coderabbit.yaml` | the root | The settings of the review bot. Spec E-03, "`.coderabbit.yaml`". The bot reads it since 2026-11-29, when kyukhin added `clam` to its installation (#43) |
 | The repository `kyukhin/clam` on GitHub | | Public. Its settings are in force, see "GitHub" |
@@ -46,8 +46,8 @@ created by #54, the first task that changed something for the user.
 `make test`, `make ui-test`, `make archive` and `make check` (spec E-03,
 "Commands"; spec E-01, "Commands"). `make lint` starts with
 `swift format lint --strict` over the Swift files of the checked set, then runs
-the four checks of the tool (`language`, `whitespace`, `tracked-files`,
-`secrets`), every step even when another fails; `make format` rewrites those
+the checks of the tool (`language`, `whitespace`, `tracked-files`, `secrets`
+and `dependencies`), every step even when another fails; `make format` rewrites those
 Swift files in place; `make test-tools` runs the tests of the tool;
 `make build`, `make test` and `make ui-test` print the Xcode version and run on
 an iPhone simulator that `scripts/pick-simulator.sh` picks from the installed
@@ -66,7 +66,7 @@ output under `DerivedData/` and nothing into `~/Library/Developer/Xcode/Archives
 
 | Commands | Owner | Made real by |
 |---|---|---|
-| `make clean-check`, `make testflight`. `make lint` grows: the boundary and dependency checks | spec E-01, "Commands" | E-01 |
+| `make clean-check`, `make testflight`. `make lint` grows: the boundary check (the dependency check exists) | spec E-01, "Commands" | E-01 |
 
 Who runs what, once it exists. The developer: `make check`. QA and the
 committer's final check: `make check` after E-03, `make clean-check` after
