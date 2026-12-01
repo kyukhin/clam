@@ -512,3 +512,8 @@ developer's skill.
     of 2026-11-27 and that its last cost of M2, one more push for every
     fold, ended on 2026-11-28. "The kit text" says that the commit on
     `master` already holds the wording of 2026-11-28.
+- 2026-11-30: the README of the repository was rewritten by ticket #67 (epic
+  E-04). Its section "How it works", which item 8 of "Where the applied text
+  differs from the proposal" names as unchanged, left the README; the sentence
+  about one branch and one commit is in CLAUDE.md, "Git and GitHub". No
+  decision changes; the status stays `accepted`.
