@@ -1,0 +1,17 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin XCLocalSwiftPackageReference section */
+		5C0000000000000000000016 /* XCLocalSwiftPackageReference "Packages/Outer" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/Outer;
+		};
+/* End XCLocalSwiftPackageReference section */
+	};
+	rootObject = 5C0000000000000000000001 /* Project object */;
+}

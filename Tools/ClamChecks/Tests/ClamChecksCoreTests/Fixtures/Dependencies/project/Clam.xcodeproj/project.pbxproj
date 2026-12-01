@@ -1,0 +1,32 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin XCLocalSwiftPackageReference section */
+		5C0000000000000000000016 /* XCLocalSwiftPackageReference "Packages/Inside" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/Inside;
+		};
+		5C0000000000000000000017 /* XCLocalSwiftPackageReference "../Outside" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../Outside;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		5C0000000000000000000018 /* XCRemoteSwiftPackageReference "remote-package" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://example.com/remote-package.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+	};
+	rootObject = 5C0000000000000000000001 /* Project object */;
+}

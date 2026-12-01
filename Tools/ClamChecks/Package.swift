@@ -16,7 +16,10 @@ let package = Package(
     ),
     .testTarget(
       name: "ClamChecksCoreTests",
-      dependencies: ["ClamChecksCore"]
+      dependencies: ["ClamChecksCore"],
+      // Stored fixtures of the checks (small packages and a project file): data for the tests,
+      // no sources of this target.
+      exclude: ["Fixtures"]
     ),
   ],
   swiftLanguageModes: [.v6]

@@ -91,30 +91,68 @@ struct GitRepository {
     return decisions
   }
 
-  private struct GitResult {
-    let status: Int32
-    let standardOutput: [UInt8]
-  }
-
   private static func runGit(
     _ arguments: [String], in directory: String, environment: [String: String]
-  ) throws -> GitResult {
+  ) throws -> ProcessOutcome {
+    try ProcessRunner.run("git", arguments, in: directory, environment: environment)
+  }
+}
+
+/// What a finished process left: its exit status and what it wrote.
+struct ProcessOutcome {
+  let status: Int32
+  let standardOutput: [UInt8]
+  /// Empty unless the caller asked for it.
+  let standardError: [UInt8]
+}
+
+/// Runs a program through `/usr/bin/env` with the environment of the caller, the way the tool
+/// runs git and `swift package`. Standard input is empty.
+enum ProcessRunner {
+  /// Standard error is dropped, unless `standardErrorFile` names a file that the caller may
+  /// create and remove: the program writes there, and the content is returned. A file, and not a
+  /// second pipe, so that no thread has to wait for a reader of it.
+  static func run(
+    _ tool: String, _ arguments: [String], in directory: String, environment: [String: String],
+    standardErrorFile: String? = nil
+  ) throws -> ProcessOutcome {
     let process = Process()
     process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-    process.arguments = ["git"] + arguments
+    process.arguments = [tool] + arguments
     process.currentDirectoryURL = URL(fileURLWithPath: directory)
     process.environment = environment
     let pipe = Pipe()
     process.standardOutput = pipe
-    process.standardError = FileHandle.nullDevice
     process.standardInput = FileHandle.nullDevice
+    var errorHandle: FileHandle?
+    if let standardErrorFile {
+      guard FileManager.default.createFile(atPath: standardErrorFile, contents: nil),
+        let handle = FileHandle(forWritingAtPath: standardErrorFile)
+      else {
+        throw ToolError(description: "cannot make the file \(standardErrorFile)")
+      }
+      errorHandle = handle
+      process.standardError = handle
+    } else {
+      process.standardError = FileHandle.nullDevice
+    }
+    defer {
+      try? errorHandle?.close()
+    }
     do {
       try process.run()
     } catch {
-      throw ToolError(description: "cannot run git: \(error.localizedDescription)")
+      throw ToolError(description: "cannot run \(tool): \(error.localizedDescription)")
     }
     let data = pipe.fileHandleForReading.readDataToEndOfFile()
     process.waitUntilExit()
-    return GitResult(status: process.terminationStatus, standardOutput: Array(data))
+    var errorData = Data()
+    if let standardErrorFile {
+      errorData = (try? Data(contentsOf: URL(fileURLWithPath: standardErrorFile))) ?? Data()
+      try? FileManager.default.removeItem(atPath: standardErrorFile)
+    }
+    return ProcessOutcome(
+      status: process.terminationStatus, standardOutput: Array(data),
+      standardError: Array(errorData))
   }
 }

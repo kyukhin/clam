@@ -19,7 +19,7 @@ public enum CommandLineTool {
 
   /// Every command the tool has. `make lint` runs the same list (see the `Makefile`).
   public static let checks: [any Check] = [
-    LanguageCheck(), WhitespaceCheck(), TrackedFilesCheck(), SecretsCheck(),
+    LanguageCheck(), WhitespaceCheck(), TrackedFilesCheck(), SecretsCheck(), DependenciesCheck(),
   ]
 
   /// Runs one command over the repository that holds `currentDirectory`.
@@ -70,6 +70,12 @@ public enum CommandLineTool {
     if let repositoryCheck = check as? RepositoryCheck {
       do {
         violations += try repositoryCheck.violations(in: repository)
+      } catch let partial as PartialResult {
+        violations += partial.violations
+        for problem in partial.problems {
+          output.standardError("clam-checks: \(problem)\n")
+        }
+        failed = true
       } catch {
         output.standardError("clam-checks: \(error)\n")
         failed = true
