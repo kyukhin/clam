@@ -4,21 +4,23 @@ import Testing
 @testable import ClamChecksCore
 
 /// C6 of the spec of E-03, C7 and C5 of the spec of E-01: `make lint` runs every command of the
-/// tool.
+/// tool but the release guard (C10 of the spec of E-01).
 @Suite struct LintCommandTests {
   private static let commands = [
     "language", "whitespace", "tracked-files", "secrets", "dependencies", "boundaries",
+    "release-guard",
   ]
 
   @Test func theToolHasTheCommandsOfTheSpec() {
-    #expect(CommandLineTool.checks.map(\.name) == Self.commands)
+    #expect(CommandLineTool.commandNames == Self.commands)
   }
 
-  @Test func theMakefileRunsEveryCommandOfTheTool() throws {
+  @Test func theMakefileRunsEveryCommandOfTheToolButTheReleaseGuard() throws {
     let makefile = try RepositoryFile.read("Makefile")
     let line = try #require(makefile.split(separator: "\n").first { $0.hasPrefix("CHECKS :=") })
     let listed = line.dropFirst("CHECKS :=".count).split(separator: " ").map(String.init)
     #expect(listed == CommandLineTool.checks.map(\.name))
+    #expect(listed == Self.commands.filter { $0 != "release-guard" })
   }
 
   @Test func theUsageMessageListsTheCommands() throws {

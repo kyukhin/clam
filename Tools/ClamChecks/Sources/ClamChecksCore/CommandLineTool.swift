@@ -17,11 +17,16 @@ public enum CommandLineTool {
   public static let exitViolations: Int32 = 1
   public static let exitError: Int32 = 2
 
-  /// Every command the tool has. `make lint` runs the same list (see the `Makefile`).
+  /// Every check of the tool. `make lint` runs the same list (see the `Makefile`).
   public static let checks: [any Check] = [
     LanguageCheck(), WhitespaceCheck(), TrackedFilesCheck(), SecretsCheck(), DependenciesCheck(),
     BoundariesCheck(),
   ]
+
+  /// Every command of the tool: the checks, and the release guard, which `make lint` does not run.
+  public static var commandNames: [String] {
+    checks.map(\.name) + [ReleaseGuard.name]
+  }
 
   /// Runs one command over the repository that holds `currentDirectory`.
   public static func run(
@@ -31,8 +36,14 @@ public enum CommandLineTool {
     output: OutputStreams
   ) -> Int32 {
     let usage =
-      "usage: clam-checks <command>\ncommands: "
-      + checks.map(\.name).joined(separator: ", ") + "\n"
+      "usage: clam-checks <command>\n       clam-checks \(ReleaseGuard.name) [<snapshot id>]\n"
+      + "commands: " + commandNames.joined(separator: ", ") + "\n"
+    // The release guard is the one command that takes an argument: the confirmed snapshot id.
+    if arguments.first == ReleaseGuard.name, arguments.count <= 2 {
+      return ReleaseGuard.run(
+        confirmed: arguments.count == 2 ? arguments[1] : nil, currentDirectory: currentDirectory,
+        environment: environment, output: output)
+    }
     guard arguments.count == 1 else {
       let problem = arguments.isEmpty ? "no command" : "too many arguments"
       output.standardError("clam-checks: \(problem)\n\(usage)")
