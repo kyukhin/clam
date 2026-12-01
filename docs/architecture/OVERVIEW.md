@@ -26,7 +26,7 @@ own the first, the index in `docs/specs/README.md` the second.
 | `README.md` | the root | Describes Clam: what it is, the four promises, how to contribute, where the security policy is and the license. "Building Clam" and "Your own keys" come with the last ticket of E-04. Spec E-04, "The README" |
 | `SECURITY.md` | the root | The security policy: how to report a vulnerability privately, what counts, which versions get a fix. Spec E-04, "SECURITY.md" |
 | `.gitignore` | the root | Rewritten by #38 for the Swift stack: it holds the patterns of the table of `tracked-files`, by group, and the check holds it in place. Spec E-03, "The four checks" |
-| `Makefile` | the root | `lint`, `format`, `test-tools`, `build`, `test`, `ui-test`, `archive`, `check`. `lint` and `format` run `swift format` through `scripts/swift-format.sh` with the rules of `.swift-format`; `build`, `test`, `ui-test` and `archive` run `scripts/build.sh`, `scripts/test.sh`, `scripts/ui-test.sh` and `scripts/archive.sh`, and the first three pick the simulator with `scripts/pick-simulator.sh`. Spec E-03, "Commands"; spec E-01, "Commands" |
+| `Makefile` | the root | `lint`, `format`, `test-tools`, `build`, `test`, `ui-test`, `archive`, `check`, `clean-check`. `lint` and `format` run `swift format` through `scripts/swift-format.sh` with the rules of `.swift-format`; `build`, `test`, `ui-test` and `archive` run `scripts/build.sh`, `scripts/test.sh`, `scripts/ui-test.sh` and `scripts/archive.sh`, and the first three pick the simulator with `scripts/pick-simulator.sh`. `clean-check` runs `scripts/clean-check.sh`, which takes the clean copy from `scripts/clean-copy.sh`. Spec E-03, "Commands"; spec E-01, "Commands" and "The clean copy" |
 | `Clam.xcodeproj` | the root | The Xcode project, written and kept by hand: the app target `Clam`, the UI test target `ClamUITests`, the shared scheme `Clam`, and `Packages/ClamKit` as a local package. `App/` and `UITests/` are synchronized folders: a new source file needs no project edit. Spec E-01, "Layout" and "Project settings" |
 | `App/` | the root | The source of the app target: `ClamApp.swift`, `Info.plist` and `Assets.xcassets` with the placeholder icon, a plain shape of our own that E-05 replaces. See "Modules" |
 | `UITests/` | the root | XCUITest: `AboutScreenUITests` starts the app and finds the three lines of its screen |
@@ -43,8 +43,8 @@ created by #54, the first task that changed something for the user.
 ## Commands
 
 **Exists:** `make lint`, `make format`, `make test-tools`, `make build`,
-`make test`, `make ui-test`, `make archive` and `make check` (spec E-03,
-"Commands"; spec E-01, "Commands"). `make lint` starts with
+`make test`, `make ui-test`, `make archive`, `make check` and
+`make clean-check` (spec E-03, "Commands"; spec E-01, "Commands"). `make lint` starts with
 `swift format lint --strict` over the Swift files of the checked set, then runs
 the checks of the tool (`language`, `whitespace`, `tracked-files`, `secrets`
 and `dependencies`), every step even when another fails; `make format` rewrites those
@@ -60,17 +60,18 @@ Release archive of the app for a device without signing. All four write their
 output under `DerivedData/` and nothing into `~/Library/Developer/Xcode/Archives/`.
 `make check` prints the Swift version, then runs `make lint`, `make test-tools`,
 `make build`, `make test`, `make ui-test` and `make archive`. The developer runs
-`make check`.
+`make check`. `make clean-check` runs `make check` on a clean copy of the tree:
+`scripts/clean-copy.sh` makes the copy and `scripts/clean-check.sh` runs the
+checks in it (spec E-01, "The clean copy").
 
 **Decided:**
 
 | Commands | Owner | Made real by |
 |---|---|---|
-| `make clean-check`, `make testflight`. `make lint` grows: the boundary check (the dependency check exists) | spec E-01, "Commands" | E-01 |
+| `make testflight`. `make lint` grows: the boundary check (the dependency check exists) | spec E-01, "Commands" | E-01 |
 
-Who runs what, once it exists. The developer: `make check`. QA and the
-committer's final check: `make check` after E-03, `make clean-check` after
-E-01. `make testflight CONFIRM=…` uploads a build to TestFlight: only the
+Who runs what. The developer: `make check`. QA and the committer's final
+check: `make clean-check`. `make testflight CONFIRM=…` uploads a build to TestFlight: only the
 dispatcher runs it, on kyukhin's word for that one build, and no subagent ever
 does (spec E-01, "Getting a build into TestFlight").
 

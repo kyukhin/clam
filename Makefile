@@ -11,7 +11,7 @@ SWIFT_FLAGS := -Xswiftc -warnings-as-errors
 # The commands of the check tool that `make lint` runs after the formatter, one after the other.
 CHECKS := language whitespace tracked-files secrets dependencies
 
-.PHONY: lint format test-tools build test ui-test archive check
+.PHONY: lint format test-tools build test ui-test archive check clean-check
 
 # Runs the formatting check first, then every command of the check tool. Every step runs even
 # when another fails, every violation is printed, and the exit is an error if any step failed.
@@ -64,3 +64,11 @@ check:
 	@$(MAKE) --no-print-directory test
 	@$(MAKE) --no-print-directory ui-test
 	@$(MAKE) --no-print-directory archive
+
+# `make check` on a clean copy of the tree: a new git repository under $TMPDIR with one commit
+# that holds what git would commit from the working tree now, run with a reduced environment. It
+# prints the path of the copy and the snapshot id first. After a success the copy is removed;
+# after a failure it stays and the script prints its path last. The command of QA
+# and of the committer's final check (spec E-01, "The clean copy").
+clean-check:
+	@scripts/clean-check.sh
