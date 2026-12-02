@@ -61,6 +61,28 @@ Before a pull request run `make check`. `make format` formats the Swift
 sources. A pull request gets the checks on GitHub and an automated review;
 kyukhin merges it. No response time is promised.
 
+## Releasing
+
+A release is a version in the App Store, numbered by
+[Semantic Versioning](https://semver.org/) and planned as the milestone of its
+version, such as `v0.1.0`. `MARKETING_VERSION` in `Config/Base.xcconfig` is the
+version in work. Each step waits for kyukhin's word; steps 1 and 3 are pull
+requests:
+
+1. `Unreleased` in `CHANGELOG.md` becomes the dated section of the version,
+   checked against every closed issue of the milestone. From the second
+   release on, the What's New of the store texts is written from it.
+2. The merged commit of step 1 gets the annotated tag `vX.Y.Z`, which never
+   moves.
+3. `master` moves to the version of the next milestone.
+4. The build for App Review is made from the tag.
+5. When Apple releases the version, the GitHub Release `vX.Y.Z` gets the
+   section as its text.
+
+A fix for a released version goes to `master` first. A patch release, such as
+`v0.1.1`, has a milestone of its own and a branch `release/0.1`, cut from the
+tag when the first fix needs it; each fix reaches it in a backport pull request.
+
 ## Security
 
 Report a vulnerability privately, not in an issue: [SECURITY.md](SECURITY.md) says how.

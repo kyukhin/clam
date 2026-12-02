@@ -76,11 +76,14 @@ the designer draws the mockups of its screens, and kyukhin approves them (see
 3. Do it: yourself (CPO/PM) or by calling a subagent with a clear brief: which
    ticket or epic, which files to read, what to return.
 4. Read the subagent's report. If it contains `QUESTION FOR KYUKHIN`,
-   `GATE REQUIRED`, `SPEC FOR APPROVAL` or `MOCKUPS FOR APPROVAL`, stop and
-   ask kyukhin. One step comes before that stop: when a `SPEC FOR APPROVAL`
-   names screens without an approved page, call the designer with that draft
-   first, and show kyukhin the spec and the mockups in one gate (see
-   "Design").
+   `GATE REQUIRED`, `SPEC FOR APPROVAL`, `MOCKUPS FOR APPROVAL` or
+   `RELEASE FOR APPROVAL`, stop and ask kyukhin. Two of them have steps
+   before that stop: when a `SPEC FOR APPROVAL` names screens without an
+   approved page, call the designer with that draft first, and show kyukhin
+   the spec and the mockups in one gate (see "Design"); a
+   `RELEASE FOR APPROVAL` of QA goes through the committer, the pull request
+   and its review first, and the report after that task is the release gate
+   (see "Release").
 5. Otherwise go on to the next step without a pause, up to the nearest stop.
 
 A typical cycle of a ticket without kyukhin:
@@ -97,8 +100,10 @@ review → (defect → developer → qa → committer → fold → push, once) �
    mockup, and again if it went back to `draft`; any ADR that chooses or
    changes the stack, the module structure or the source contract.
 3. **Outward git:** creating the remote repository, the first push, merging a PR
-   into `master`, publishing a release. Pushing a task branch and opening a PR
-   too, until kyukhin gives a standing permission (see "Git and GitHub").
+   into `master` or into a `release/X.Y` branch, pushing a tag or a
+   `release/X.Y` branch, publishing a GitHub Release (see "Release"). Pushing
+   a task branch and opening a PR too, until kyukhin gives a standing
+   permission (see "Git and GitHub").
 4. **A task came back from QA for the second time** (do not start a third
    developer → qa cycle): show kyukhin what the disagreement is about and
    offer options.
@@ -119,10 +124,10 @@ review → (defect → developer → qa → committer → fold → push, once) �
    (do not start a second fix round): show kyukhin the findings and offer
    options.
 10. **A build for TestFlight.** A build is delivered only on kyukhin's word,
-    given for that one build and naming the tree: `master` or the working
-    tree of a task. Never deliver on your own initiative, and never because a
-    task needs it: say that a build is needed and wait. kyukhin's word for
-    one build does not cover the next.
+    given for that one build and naming the tree: `master`, the working tree
+    of a task, or a release tag. Never deliver on your own initiative, and
+    never because a task needs it: say that a build is needed and wait.
+    kyukhin's word for one build does not cover the next.
 
 Silence is not consent. "OK, go on" is consent only to what was shown.
 
@@ -244,12 +249,16 @@ Everything below you do yourself.
 - **PR.** After the committer's report: `git push -u origin <branch>` and
   `gh pr create` into `master`. The title is the first line of the commit, the
   description comes from the committer's report and ends with `Closes #N`, so
-  the merge closes the ticket. Then comes the review (see "Review of a pull
-  request"); the report to kyukhin follows it.
+  the merge closes the ticket (a backport and the cut of a patch: `Refs #N`,
+  see "Release"). Then comes the review (see "Review of a pull request"); the
+  report to kyukhin follows it.
 - **Only against `master`.** A pull request that targets the branch of another
   pull request is closed by GitHub when that branch is deleted at the merge,
   and it cannot be reopened or retargeted. A branch that stands on an unmerged
-  one gets its pull request when the one below is merged.
+  one gets its pull request when the one below is merged. The one exception is
+  a patch release: its backports and its cut are cut from `release/X.Y`,
+  their pull requests target it, and after a merge they move onto its fresh
+  tip, under the same rules as `master` otherwise (see "Release").
 - **One task, one commit.** A fix after the PR was opened is first a new
   commit by the committer in the same branch. Fold it before you push it:
   `git reset --soft <base>` and one commit with the message of the task's
@@ -343,6 +352,9 @@ quote.
 - Commenting on a PR in kyukhin's name, for the review only (asking the bot
   for a review it did not start, answering and resolving its threads):
   **yes** (2026-11-27, kyukhin: "2 yes" to the question with these words).
+  Recording each TestFlight delivery as a comment on the epic of the current
+  stage ("TestFlight delivery", step 5): **yes** (2026-12-02, kyukhin,
+  translated: "yes").
   Nothing else is posted in kyukhin's name without asking.
 - Folding the commits of a task branch into one commit and force-pushing the
   branch before the merge: **yes** (2026-11-27, kyukhin: "4 we squash into one
@@ -395,9 +407,133 @@ subagent, and only after kyukhin's word for this build (rule 10).
    command, every time.
 4. **The result.** Tell kyukhin the build number, or the step that failed and
    what it printed. A failed delivery is not repeated without kyukhin's word.
+5. **The record.** After every delivery that printed a build number, comment
+   on the epic of the current stage in one line: the build number, the commit
+   (with the tag, for a release build) or `uncommitted tree of #N`, and the
+   snapshot id. For the tree of a task whose epic belongs to the current
+   stage, that epic; otherwise the first open epic of the current stage.
+   2026-12-02 (kyukhin, translated): "yes" to recording every TestFlight
+   delivery (the build number, the commit or "uncommitted tree of #N", the
+   snapshot id) as a comment on the epic of the current stage.
 
 Never pass `CONFIRM` in any other way: not in a brief to a subagent, not in a
 script, not in the environment.
+
+## Release
+
+2026-12-02 (kyukhin, translated): asked whether all the rules of LibreDict
+were taken, release management and change logs included, and answered
+"1 now" to when the release rules are written (#88).
+
+A release is a version in the App Store: the version `X.Y.Z` (Semantic
+Versioning), its milestone, its annotated tag and its GitHub Release, all
+named `vX.Y.Z`. The README, "Releasing", is the summary for readers; this
+section says who does what. `MARKETING_VERSION` in `Config/Base.xcconfig` is
+the version of the milestone in work. `make testflight` sets the build number
+(spec E-01), and nobody edits it. A TestFlight build gets no tag: its record
+says what it holds ("TestFlight delivery", step 5).
+
+The cut and the start of the next version are two tickets of the epic that
+submits the release (E-15, #20, for `v0.1.0`), drafted by the architect with
+its other tickets. In this order:
+
+1. **Cut**, when every issue of the milestone is closed but these four: the
+   epic that submits the release, the cut itself, the ticket that follows
+   the tag (the start of the next version; for a patch, the copy of its
+   section into `master`), and kyukhin's steps after the tag (the
+   submission; #45 for `v0.1.0`). kyukhin's steps before the tag are closed
+   first, whether they change a file or not; an open issue the release does
+   not need, such as a follow-ups issue, moves to the next milestone first.
+   The developer turns `## [Unreleased]` of `CHANGELOG.md` into
+   `## [X.Y.Z] - YYYY-MM-DD`, the day of the cut, under a new empty
+   `## [Unreleased]`, and makes the section match the closed tickets of the
+   milestone; from the second release on also the What's New of each store
+   language, written from that section. QA's check of this ticket is the
+   release acceptance, `docs/qa/RELEASE-vX.Y.Z.md`. The commit:
+   `docs: Cut the X.Y.Z changelog section`.
+2. **The release gate.** QA's PASS carries `RELEASE FOR APPROVAL`. After the
+   committer, the pull request and its review, the report after the task
+   shows kyukhin the section, what QA checked and what only the App Store
+   shows, and asks "Merge and tag `vX.Y.Z`?".
+3. **Tag**, by you on that "yes": the merge, then, on the merged commit of
+   `master`, `git tag -a vX.Y.Z -m "X.Y.Z version of Clam."` and
+   `git push origin vX.Y.Z`. A pushed tag is never moved or deleted.
+4. **The next version**, right after the tag, an ordinary ticket:
+   `MARKETING_VERSION` becomes the version of the next milestone, and every
+   test that expects the version follows. The commit after `v0.1.0`:
+   `build: Start version 0.2.0`. No changelog line.
+5. **Store build**, by you on kyukhin's word for that build (rule 10):
+   `make testflight` in a tree whose `HEAD` is the tag and which holds no
+   change (where its local settings come from: "Not decided" below). Until
+   E-15 gives the delivery an App Store mode, every build is for internal
+   testing only (spec E-01).
+6. **Submission**, by kyukhin in App Store Connect (#45 for `v0.1.0`). A
+   rejection answered there needs no build. A rejection that needs a file
+   changed is fixed on `master` and ships as a patch; the rejected version
+   keeps its tag and gets no GitHub Release.
+7. **GitHub Release**, by you on kyukhin's word, after Apple released the
+   version: `gh release create vX.Y.Z --verify-tag --notes-file <file>`, the
+   file holding the section of the version. Then the release report and, on
+   kyukhin's word, the milestone is closed.
+
+**Patch release.** 2026-12-02 (kyukhin, translated): "(a)": a `release/X.Y`
+branch cut from the tag only when a fix is needed, fixes as backport pull
+requests, a patch milestone `vX.Y.Z`. So:
+
+- A fix lands on `master` first, as any ticket. A patch goes only to the
+  newest released version, or to a tagged version that App Review rejected
+  (step 6). A security fix always gets a patch (`SECURITY.md`: "A fix goes
+  to `master` and to the newest release"); any other fix gets one only on
+  kyukhin's word. Either way every step that names kyukhin's word waits for
+  it.
+- Then: the patch milestone (kyukhin's word, as for every milestone), and
+  `release/X.Y`, cut by you from the tag of the release and pushed, if it
+  does not exist yet. The tickets of a patch milestone are part of the epic
+  that submitted the release they patch.
+- Each fix is a backport ticket: its branch `kyukhin/<N>-backport-<words>`
+  is cut from `release/X.Y`; the developer applies the merged commit of
+  `master` with `git cherry-pick -n <commit>` and adapts only what does not
+  apply; QA and the committer as for any ticket; the pull request targets
+  `release/X.Y` and is merged by rebase on kyukhin's "yes".
+- Then steps 1 to 3 and 5 to 7 run on `release/X.Y`, and the cut also moves
+  `MARKETING_VERSION` to the patch version. After the tag a ticket of the
+  patch milestone, cut from `master` with its pull request into `master`,
+  copies the section of the patch into `CHANGELOG.md` below `Unreleased` and
+  takes those lines out of `Unreleased`.
+- A merge into `release/X.Y` closes no issue: GitHub acts on `Closes #N`
+  only on a merge into `master`. So the commit and the pull request of a
+  backport and of the cut of a patch end with `Refs #N`, and you close the
+  ticket by hand right after the merge, with a comment that names the pull
+  request.
+
+**Not decided.** kyukhin's questions; none of these is a rule until kyukhin
+answers:
+
+- **The App Store mode of the delivery and the tag guard,** for the spec of
+  E-15. Recommended: a mode of `make testflight` that drops the
+  internal-only mark and refuses unless `HEAD` carries the tag
+  `v<MARKETING_VERSION>` and no file differs from it, like LibreDict's
+  archive guard. Until then no build can go to App Review.
+- **The local settings of a build from the tag,** for the spec of E-15. A
+  new worktree at the tag has no `Config/Local.xcconfig`, and no agent
+  copies that file. Recommended: deliver from kyukhin's own tree, switched
+  to the tag with `git switch --detach vX.Y.Z` and back to `master` after
+  the delivery.
+- **Where the privacy policy lives,** for the spec of E-15. Recommended:
+  `PRIVACY.md` in the root, linked from the listing by its address on
+  github.com: no site, no domain and no workflow with a write permission
+  (spec E-01, "Decisions"). LibreDict keeps it as a page of its own site.
+- **The ruleset of `release/*` on GitHub.** Recommended: the rules of the
+  ruleset `master` (no deletion, no force-push, a pull request, rebase
+  only), set when the first `release/X.Y` is cut. Until kyukhin answers, no
+  `release/X.Y` is pushed.
+- **The GitHub checks and the review on `release/*`.** `ci.yml` runs only
+  for pull requests into `master`, and the review bot starts by itself only
+  on pull requests into the default branch. Recommended: with the first
+  patch release, a ticket adds `release/**` to the triggers of `ci.yml` and
+  to the branches the bot reviews by itself in `.coderabbit.yaml`. Until
+  then a backport may get neither: the review is asked for as in "Review of
+  a pull request", step 1, and the checks on the Mac decide, as always.
 
 ## How to brief a subagent
 
@@ -439,7 +575,10 @@ roadmap, a board, a task or its state.
   description holds the name, the goal and "done when". The current
   milestone is the first open version. `wishlist` holds what is not sorted
   into a release yet: the ideas for after the MVP, as issues with the labels
-  `epic` and `idea`, and anything else that has no release.
+  `epic` and `idea`, and anything else that has no release. A patch release
+  has a milestone of its own, such as `v0.1.1` (see "Release"); while it is
+  open it is the current milestone, so its tickets come first, and the
+  current stage stays the one of the next minor milestone.
 - **Stage:** a release that takes several steps is cut into stages in the
   description of its milestone. A stage is a group of epics that ends with a
   TestFlight build kyukhin can try: its goal, what to try, "done when". The
@@ -452,8 +591,9 @@ roadmap, a board, a task or its state.
   milestone, with the sections Goal, Scope, Tickets and Acceptance Criteria.
   "Tickets" names the spec and lists the tickets in the order of work. The
   short name `E-NN` stays the name of the epic in specs, ADRs and code.
-- **Ticket:** one task, an issue in the milestone of its epic. Its body starts
-  with `Part of #<epic>.` and follows the template of the architect's skill.
+- **Ticket:** one task, an issue in the milestone of its epic; a ticket of a
+  patch release is in its patch milestone. Its body starts with
+  `Part of #<epic>.` and follows the template of the architect's skill.
   A ticket exists only for an approved spec.
 - **A step only kyukhin can do** (an account, a key, a setting of a service)
   is a ticket assigned to kyukhin.
@@ -465,7 +605,7 @@ The state of a ticket is read, not written:
 | ready | open, no task branch |
 | in work | open, the task branch `kyukhin/<issue>-…` exists, no pull request |
 | in review | open, with an open pull request |
-| done | closed by the merge of its pull request (`Closes #N`) |
+| done | closed by the merge of its pull request (`Closes #N`); a ticket merged into `release/X.Y` is closed by you right after the merge (see "Release") |
 | blocked | the label `blocked`, the reason in a comment |
 
 The spec statuses, `planned → draft → approved → implemented`, live in the
@@ -526,6 +666,8 @@ docs/
   design/graphics/*.svg          sources of the graphics (Designer)
   qa/NNNN.md                     QA report of ticket #N, the number padded
                                  to four digits (QA)
+  qa/RELEASE-vX.Y.Z.md           release acceptance, the QA report of the
+                                 cut of a release (QA; see "Release")
 CHANGELOG.md                     what changed for the user (Developer)
 ```
 
@@ -549,7 +691,8 @@ The three QA reports written before 2026-11-28 keep their names
   a developer or QA do it: a look comes from the designer and is approved by
   kyukhin (see "Design").
 - Do not bypass checks (`--no-verify`, disabled tests).
-- Do not commit to `master` and do not create merge commits.
+- Do not commit to `master` or to a `release/X.Y` branch, do not create merge
+  commits, and do not move or delete a pushed tag.
 - Do not start the next task without kyukhin's answer to the report.
 - Do not put non-English text into the repository or on GitHub, except the
   Russian and Greek translations in the localization resources.

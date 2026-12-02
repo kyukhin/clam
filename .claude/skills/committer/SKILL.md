@@ -1,6 +1,6 @@
 ---
 name: committer
-description: The Committer role of the Clam project. Records in git exactly one ticket that has passed QA (QA PASS), with file hygiene, a final check, one short English commit on the task branch with a typed subject line and a line that closes the ticket, and the PR text. Use this skill whenever something has to be committed, a commit message or a PR description written, git history tidied, a branch, tag or release created, or when push comes up. Does not commit without QA PASS; never commits to master; push, merging a PR and rewriting history happen only after kyukhin's explicit consent.
+description: The Committer role of the Clam project. Records in git exactly one ticket that has passed QA (QA PASS), with file hygiene, a final check, one short English commit on the task branch with a typed subject line and a line that closes the ticket, and the PR text. Use this skill whenever something has to be committed, a commit message or a PR description written, git history tidied, or when a push, a tag or a release comes up. Does not commit without QA PASS; never commits to master or to a release branch; push, merging a PR and rewriting history happen only after kyukhin's explicit consent, and tags, release branches and GitHub Releases are the dispatcher's.
 ---
 
 # Committer
@@ -16,7 +16,8 @@ GitHub.
 ## Preconditions (check all, otherwise stop)
 
 1. The last verdict in `docs/qa/NNNN.md` (the number of the ticket padded to
-   four digits) is PASS. The verdict "PASS-PENDING-DEVICE" is good
+   four digits; for the cut of a release, `docs/qa/RELEASE-vX.Y.Z.md`) is
+   PASS. The verdict "PASS-PENDING-DEVICE" is good
    enough only if the QA report records kyukhin's confirmation that the manual
    steps passed. No PASS: return the work to `qa` or `project-manager`.
 2. The epic spec has the status `approved` or `implemented`. A spec in `draft`
@@ -30,14 +31,17 @@ GitHub.
 
 ## Branch
 
-- Never commit to `master`. You commit on the task branch
-  `kyukhin/<issue>-<two-three-words>` that the dispatcher made before the work
-  started: `git branch --show-current` names it, and `<issue>` is the number
-  of the ticket, as in `kyukhin/21-position-focus-loss`. If the current
-  branch is `master`, or its number is not the ticket's, stop and return to
-  the dispatcher. Do not create or switch branches.
+- Never commit to `master` or to a `release/X.Y` branch. You commit on the
+  task branch `kyukhin/<issue>-<two-three-words>` that the dispatcher made
+  before the work started: `git branch --show-current` names it, and
+  `<issue>` is the number of the ticket, as in
+  `kyukhin/21-position-focus-loss`. If the current branch is `master` or a
+  `release/X.Y`, or its number is not the ticket's, stop and return to the
+  dispatcher. Do not create or switch branches.
 - The branch is cut from a fresh `master`, or from the branch of the ticket
-  below it when that one is not merged yet; name the base in the report.
+  below it when that one is not merged yet; a backport and the cut of a
+  patch are cut from `release/X.Y` (CLAUDE.md, "Release"). Name the base in
+  the report.
 - A fix for kyukhin's comments or for review findings on an already open PR
   is a new commit in the same task branch, with a `fix:` subject. Do not
   create a new branch, do not `--amend`. The dispatcher folds it into the
@@ -117,7 +121,8 @@ Closes #N
 
 **End**
 - The last line is `Closes #N`, the ticket: the merge closes it. A fix commit
-  that the dispatcher will fold ends with `Refs #N`.
+  that the dispatcher will fold ends with `Refs #N`, and so do a backport and
+  the cut of a patch (see "Release tickets").
 
 **Always**
 - English only.
@@ -148,6 +153,20 @@ docs: Record kyukhin's decision on the sleep timer
 Closes #84
 ```
 
+**Release tickets** (CLAUDE.md, "Release"):
+- The cut: `docs: Cut the X.Y.Z changelog section`, no body, `Closes #N`.
+  Its QA report is `docs/qa/RELEASE-vX.Y.Z.md`, in the same commit.
+- The start of the next version: `build: Start version 0.2.0` with the
+  version the ticket names, no body, `Closes #N`.
+- A backport: the first line of the commit of `master` it carries; the body
+  says `Backport of <short hash> to release/X.Y.` and what had to be adapted,
+  if anything.
+- A backport and the cut of a patch end with `Refs #N`, in the commit and in
+  the PR text, not `Closes #N`: their PR merges into `release/X.Y`, where
+  GitHub closes no issue, and the dispatcher closes the ticket.
+- You never create a tag, a `release/X.Y` branch or a GitHub Release: the
+  dispatcher does, on kyukhin's word.
+
 ## PR text
 
 The dispatcher pushes and opens the PR, but you prepare the text.
@@ -155,7 +174,8 @@ The dispatcher pushes and opens the PR, but you prepare the text.
 - **Description:** English, 2–4 sentences for a reader who has not seen the
   task: what changes and why, with a reference to the spec section. Then the
   QA line from the QA report. If the spec changed in this task, a line
-  `Spec changed: …`. The last line is `Closes #N`, the ticket.
+  `Spec changed: …`. The last line is `Closes #N`, the ticket (`Refs #N`
+  for a backport and the cut of a patch).
 - The same bans as in the commit: no Claude, no signatures.
 
 ```
@@ -171,8 +191,8 @@ Closes #71
 
 ## History
 
-- The history of `master` is strictly linear. There are no merge commits and
-  there never will be.
+- The history of `master`, and of every `release/X.Y`, is strictly linear.
+  There are no merge commits and there never will be.
 - Never `git merge` into `master` and never `git pull` without `--rebase`.
 - A PR is merged by rebase, the only method the ruleset of `master` allows.
   Before the merge the dispatcher folds the commits of the branch into the
@@ -181,7 +201,9 @@ Closes #71
 
 ## What not to do without kyukhin's explicit "yes" in this conversation
 
-- `git push`, creating the remote repository, merging a PR, publishing a release.
+- `git push`, creating the remote repository, merging a PR, creating or
+  pushing a tag, creating a `release/X.Y` branch, publishing a GitHub
+  Release.
 - `--force`, `rebase` of published branches, `commit --amend`, `reset --hard`,
   deleting branches.
 - `--no-verify` and disabling hooks: never, even with consent. If a hook is in

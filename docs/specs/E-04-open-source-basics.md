@@ -1,6 +1,6 @@
 # E-04: Open-source basics
 
-> Status: approved by kyukhin 2026-11-30 · Milestone: v0.1.0 · Epic: #9 · Tickets: #66 (T1), #67 (T2), #68 (T3); the step of kyukhin (H1, H2): #65 · Updated: 2026-11-30
+> Status: approved by kyukhin 2026-11-30 · Milestone: v0.1.0 · Epic: #9 · Tickets: #66 (T1), #67 (T2), #68 (T3); the step of kyukhin (H1, H2): #65 · Updated: 2026-12-02
 
 Read first: `docs/architecture/OVERVIEW.md`; `docs/product/PRD.md` §3 (the
 promises) and §9 ("The app's own keys"); `docs/specs/E-01-project-skeleton.md`
@@ -63,7 +63,8 @@ is, to build it, to report a problem. The app does not change.
 
 ### The README
 
-`README.md` has these eight parts, in this order, and no other. It is at most
+`README.md` has these nine parts, in this order, and no other. R9 is not this
+epic's: #88 adds it (see "What later epics owe the README"). It is at most
 150 lines. It has no badge, no screenshot and no image: there is nothing to
 show before E-05 and nothing to link to before E-15.
 
@@ -75,6 +76,7 @@ show before E-05 and nothing to link to before E-15.
 | R4 | `## Building Clam` | What the Mac needs: Xcode 27, which runs on macOS 26.6 or later, started once, with an iOS simulator runtime of iOS 26.0 or later. Nothing else: no package manager, no Git LFS, no account, no key. One block of commands: `git clone https://github.com/kyukhin/clam.git`, `cd clam`, `make build`. To see the app: open `Clam.xcodeproj` in Xcode, choose an iPhone simulator, run. To check a change: `make check`. The other commands: a link to the OVERVIEW | spec E-01, "Commands" and K1; ADR-0001, row "Toolchain" |
 | R5 | `## Your own keys` | The five things of "Your own keys" below | PRD §9; spec E-01, "Project settings" and "Secrets and signing material" |
 | R6 | `## Contributing` | Development is spec-first: start with `docs/specs/README.md` and `docs/architecture/OVERVIEW.md`. The plan is the milestones and the issues; a bug or an idea is an issue. A pull request that changes the app follows an issue that kyukhin agreed to; without one it may be closed. Everything in the repository and on GitHub is English. `make check` passes before a pull request, and `make format` formats the Swift sources. A pull request gets the checks on GitHub and an automated review; kyukhin merges. No response time is promised | CLAUDE.md, "The main principle" and "Language"; PRD §12; ADR-0005 |
+| R9 | `## Releasing`, between R6 and R7 | How a release is made, in short: the version and its milestone, the changelog cut, the annotated tag, the next version, the build from the tag, the GitHub Release, patch releases from a `release/X.Y` branch; which steps are pull requests and which wait for kyukhin's word. No role and no command of the kit | CLAUDE.md, "Release"; kyukhin, 2026-12-02 (#88) |
 | R7 | `## Security` | One sentence: a vulnerability is reported privately, and how is in `SECURITY.md`, with a link | "SECURITY.md" below |
 | R8 | `## License` | The code of Clam is under the MIT License, with a link to `LICENSE`. The repository holds no third-party code and no third-party asset | ADR-0001, the table of third-party code |
 
@@ -361,6 +363,11 @@ commit, and its ticket has `README.md` in its change scope.
   against Telegram's terms as they are then.
 - **The first release** (E-15) replaces the status sentence of R1 with the
   link to the App Store.
+- **The release rules.** R9, "Releasing", comes from #88, on kyukhin's
+  decision of 2026-12-02 that the release rules are written now. It says in
+  short what CLAUDE.md, "Release", says, without the roles of the kit. A
+  change of those rules that makes a sentence of R9 wrong changes R9 in the
+  same commit.
 
 ### Not in E-04
 
@@ -388,9 +395,11 @@ kyukhin, H1 and H2, a ticket of its own.
 Rows with more than one ticket. C2: T1 proves the links and the checks of
 `SECURITY.md`; T2 proves the frame of the README with the six parts R1, R2,
 R3, R6, R7 and R8, that nothing of the kit is left and that it holds no
-plan; T3 proves that all eight parts are there, in their order and within
-150 lines. C6: each ticket proves that it changed no file that builds, checks
-or ships; T3 proves the one example file and that the README names it. C8: T1
+plan; T3 proves that all eight parts of this epic are there, in their order
+and within 150 lines. #88 adds R9 and proves C2 again; of T3 and #88, the
+one that lands second proves all nine parts. C6: each ticket proves that it
+changed no file that builds, checks or ships; T3 proves the one example file
+and that the README names it. C8: T1
 proves the file and the setting; T2 proves that R7 links to the file. C9: T1
 proves the table of the spec of E-03 and the rows of the OVERVIEW for
 `SECURITY.md` and for the setting; T2 proves the row of `README.md`, the line
@@ -402,7 +411,7 @@ of T2 and T3, and builds Clam by the README on that of T3.
 | No. | Acceptance criterion | Ticket | Proved by |
 |---|---|---|---|
 | C1 | `LICENSE` in the root is the MIT text with the line `Copyright (c) 2026 Kirill Yukhin`, and this epic changes no byte of it. GitHub names the license of the repository MIT. No source file carries a license header | T2 | QA: `git diff master -- LICENSE` prints nothing; `gh api repos/kyukhin/clam/license -q .license.spdx_id` prints `MIT` (read by the architect on 2026-11-30: `MIT`); a search of the Swift files and the scripts for "copyright", "SPDX" and "licensed under" finds nothing (T2: `git diff master -- LICENSE` printed nothing; `gh api repos/kyukhin/clam/license -q .license.spdx_id` printed `MIT` on 2026-11-30; the line `Copyright (c) 2026 Kirill Yukhin` is on line 3 of `LICENSE`; `git grep -n -i -E 'copyright\|SPDX\|licensed under' -- '*.swift' '*.sh'` printed nothing) |
-| C2 | `README.md` has the parts R1 to R8 under their headings, in that order, and no other heading. It is at most 150 lines and has no image. It holds nothing of the kit text: no role, no dispatcher, no first message, no permissions, no tuning. It holds no plan, no list of features and no state of a ticket beyond the status sentence of R1. Every relative link of `README.md` and of `SECURITY.md` leads to a file of the repository. Both files pass the four checks of E-03 | T1, T2, T3 | QA: the list of headings (`grep -n '^#' README.md`), `wc -l`, a search for the words of the kit, a loop over the relative links, `make lint` (T1: `make lint` passed with `SECURITY.md` in the tree. The file has no relative link: its one link is absolute, `https://github.com/kyukhin/clam/security`) (T2: `grep -n '^#' README.md` listed `# Clam`, `## What Clam is`, `## The promises`, `## Contributing`, `## Security` and `## License`; `wc -l` printed 71, within the 100 lines of T2; no image, no badge, no HTML and no fenced block; a search for `claude`, `dispatcher`, `subagent`, `CPO` and `starter kit` found nothing; every relative link, `docs/product/PRD.md`, `docs/specs/README.md`, `docs/architecture/OVERVIEW.md`, `SECURITY.md` and `LICENSE`, leads to a file; `make lint` passed) |
+| C2 | `README.md` has the parts R1 to R9 under their headings, in the order of "The README", and no other heading. It is at most 150 lines and has no image. It holds nothing of the kit text: no role, no dispatcher, no first message, no permissions, no tuning. It holds no plan, no list of features and no state of a ticket beyond the status sentence of R1. Every relative link of `README.md` and of `SECURITY.md` leads to a file of the repository. Both files pass the four checks of E-03 | T1, T2, T3 | QA: the list of headings (`grep -n '^#' README.md`), `wc -l`, a search for the words of the kit, a loop over the relative links, `make lint` (T1: `make lint` passed with `SECURITY.md` in the tree. The file has no relative link: its one link is absolute, `https://github.com/kyukhin/clam/security`) (T2: `grep -n '^#' README.md` listed `# Clam`, `## What Clam is`, `## The promises`, `## Contributing`, `## Security` and `## License`; `wc -l` printed 71, within the 100 lines of T2; no image, no badge, no HTML and no fenced block; a search for `claude`, `dispatcher`, `subagent`, `CPO` and `starter kit` found nothing; every relative link, `docs/product/PRD.md`, `docs/specs/README.md`, `docs/architecture/OVERVIEW.md`, `SECURITY.md` and `LICENSE`, leads to a file; `make lint` passed) |
 | C3 | R1 holds the sentence and the line of PRD §3 character for character, and the status sentence with the link to the milestones. R2 and R3 say what "The README" lists: every promise has the explanation of PRD §3, with nothing added and nothing weakened, and R2 holds the sentence about Telegram | T2 | QA: `grep -F` for the two wordings and for the sentence about Telegram; R2 and R3 read against PRD §1, §3, §5, §6, §8 and §12. By hand, kyukhin: C10 (T2: `grep -c -F` found the sentence, the sentence about Telegram and the address of the milestones once each; `grep -n -x -F` found the line of the promises alone on line 5; R2 and R3 written from PRD §1, §3, §5, §6, §8 and §12) |
 | C4 | "Building Clam" is enough to build Clam from a clean clone. It names what the Mac needs. Its commands, taken from the file and run in their order in a new folder, with the environment of the clean copy and with no `Config/Local.xcconfig`, each exit with 0. Every `make` command the README names is one of `make build`, `make check`, `make format` and `make testflight`, and a target of the `Makefile`. `make clean-check` passes on the tree of the ticket | T3 | by hand by QA: the steps below; `make clean-check`. Second line: the `check` job on the pull request |
 | C5 | "Your own keys" says the five things of this spec, and following it works: in the clone of C4 git ignores the copy of the example; `make build` passes with the file as copied, and with `CLAM_BUNDLE_ID` set to `org.example.Clam` the Debug build settings show that bundle id; `make testflight` prints its plan, names what the Mac lacks and uploads nothing. `README.md` and `SECURITY.md` hold no value of a key, name `api_id` and `api_hash` without a value, and do not hold the confirmed form of the delivery command | T3 | by hand by QA: the steps below; a search of both files for `CONFIRM` finds nothing; `make lint`. QA runs no delivery and does not touch `Config/Local.xcconfig` of the working tree, which is kyukhin's |
@@ -493,3 +502,12 @@ a pull request that changes the app follows an issue that kyukhin agreed to.
   "History" of ADR-0005 and filled the "Proved by" cells of C1, C2, C3, C6,
   C7, C8 and C9 with what it ran and read;
   the pipes in the code spans of C1, C8 and C9 are escaped; no other change.
+- 2026-12-02: R9, "Releasing", added by the architect with #88, on kyukhin's
+  decision of 2026-12-02 that the release rules are written now ("1 now";
+  the words are on #88). "The README" has nine parts, C2 counts R9, the
+  paragraph above the test plan says which pull request proves all nine,
+  and "What later epics owe the README" says who keeps R9 true. A reader of
+  the repository sees a new part. 2026-12-02 (kyukhin, translated): "yes"
+  to option (b) of finding B2 of QA on #88 (`docs/qa/0088.md`): kyukhin's
+  "yes" to the pull request of #88 also re-approves this edit. So the
+  status stays `approved`, and #68 (T3) goes on.
