@@ -123,10 +123,38 @@ Maintain `CHANGELOG.md` in the root (the Keep a Changelog format, the
 `Unreleased` section, in English).
 - One line for every task after which something changes for the user. A purely
   internal task (build, refactoring, tests) gets no line.
+- The line stands under its group heading below `## [Unreleased]`:
+  `### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed`,
+  `### Security`, in this order. A group is there only with a line in it, and
+  a new line goes first in its group.
+- A fix of something that no release has shipped yet gets no line of its
+  own. If it changes what the line of that thing says, rewrite that line.
 - A fix or a small thing is **exactly one sentence**:
   `- [#21] The position is no longer lost after an incoming call.`
 - A new feature is **no more than 3–4 sentences**: what appeared and why, not
   which classes changed.
+- A task writes no store text and no What's New unless its ticket says so:
+  What's New is written in the cut of a release.
+
+## Release tickets
+
+The cut of a release, the start of the next version and a backport follow
+CLAUDE.md, "Release". Their tickets say which one you have.
+- **The cut:** `## [Unreleased]` becomes `## [X.Y.Z] - YYYY-MM-DD`, the day
+  of the cut, under a new empty `## [Unreleased]`. Make the section match the
+  closed tickets of the milestone
+  (`gh issue list -R kyukhin/clam --milestone vX.Y.Z --state closed --limit 500`)
+  by the rules above. From the second release on, write the What's New of each
+  store language from that section. The cut of a patch also moves
+  `MARKETING_VERSION` to the patch version.
+- **The next version:** `MARKETING_VERSION` in `Config/Base.xcconfig`
+  becomes the version the ticket names, and every test that expects the
+  version follows. No changelog line.
+- **A backport:** apply the commit of `master` that the ticket names with
+  `git cherry-pick -n <commit>`, so that nothing is committed. Adapt only
+  what does not apply, and name each adaptation in your notes.
+- Outside these tickets `MARKETING_VERSION` does not change, and the build
+  number is never set by hand: `make testflight` sets it.
 
 ## Before handing over to QA
 

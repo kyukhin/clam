@@ -106,8 +106,10 @@ You do not fit the spec to the code and do not edit it.
 
 Write the report `docs/qa/NNNN.md` from the template below, in English; NNNN
 is the number of the ticket padded to four digits, `docs/qa/0038.md` (for a
-repeated check, a new section "Check 2" in the same file). The verdict lives
-in the report and in your last message: there is no status to move.
+repeated check, a new section "Check 2" in the same file; for the cut of a
+release, `docs/qa/RELEASE-vX.Y.Z.md`, see "Stage and release acceptance").
+The verdict lives in the report and in your last message: there is no status
+to move.
 
 - PASS: `committer` is next.
 - FAIL: `developer` is next.
@@ -145,11 +147,45 @@ One summary line for the PR: `QA: unit 214 pass, UI 12/12, mutations caught`
 
 ## Stage and release acceptance
 
-At the PM's request check a whole stage of a milestone, or a whole milestone
-(a release to the App Store): every ticket of its epics is closed, the specs
-of the epics are `implemented`, its "done when" on GitHub is met, the
-end-to-end scenario passes. The report is `docs/qa/STAGE-vX.Y.Z-N.md` for
-stage N of a milestone and `docs/qa/RELEASE-vX.Y.Z.md` for a milestone.
+At the PM's request check a whole stage of a milestone: every ticket of its
+epics is closed, the specs of the epics are `implemented`, its "done when" on
+GitHub is met, the end-to-end scenario passes. The report is
+`docs/qa/STAGE-vX.Y.Z-N.md` for stage N of a milestone.
+
+The release acceptance is your check of the cut of a release (CLAUDE.md,
+"Release", step 1). Its report is `docs/qa/RELEASE-vX.Y.Z.md` instead of
+`docs/qa/NNNN.md`. On top of the usual check:
+
+1. Every issue of the milestone is closed but the four that CLAUDE.md,
+   "Release", step 1, names: the epic that submits the release, the cut
+   itself, the ticket that follows the tag (the start of the next version;
+   for a patch, the copy of its section into `master`), and kyukhin's steps
+   after the tag. kyukhin's steps before the tag are closed, whether they
+   change a file or not. The specs of the epics of the milestone are
+   `implemented` but the one of the epic that submits the release.
+2. Every closed ticket of the milestone
+   (`gh issue list -R kyukhin/clam --milestone vX.Y.Z --state closed --limit 500`)
+   is read against the section `## [X.Y.Z] - <the day of the cut>`. A ticket
+   that changed something for the user has its line, unless it fixed
+   something this release ships for the first time; a ticket without such a
+   change has none. Every line names a closed ticket of the milestone and
+   stands under its group (the developer's skill, "CHANGELOG"). The report
+   lists every closed ticket with its verdict.
+3. `## [Unreleased]` above the section is empty, and the older sections are
+   unchanged.
+4. `MARKETING_VERSION` is X.Y.Z.
+5. From the second release on, the What's New of each store language says
+   what the section says.
+6. The "done when" of the milestone holds as far as it can before the App
+   Store; what only the App Store or the phone shows is listed for kyukhin.
+
+A PASS of the release acceptance carries the line `RELEASE FOR APPROVAL` in
+your last message.
+
+A backport (CLAUDE.md, "Release"): its diff on top of `release/X.Y` is the
+diff of the commit of `master` that the ticket names, except the adaptations
+the developer's notes list. Compare the two (`git diff` of the tree against
+`git show <commit>`), then check as usual.
 
 ## Subagent mode
 
@@ -176,4 +212,5 @@ BLOCKING: item by item, briefly (or "none")
 DEVICE CHECK: numbered steps for kyukhin with the expected result (or "not needed")
 QUESTION FOR KYUKHIN: a divergence between the spec and the behavior that kyukhin decides (or "none")
 FOLLOW-UPS: non-blocking findings (or "none")
+RELEASE FOR APPROVAL: vX.Y.Z (only a release acceptance with PASS has this line)
 ```
