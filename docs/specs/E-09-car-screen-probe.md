@@ -7,9 +7,10 @@ V10, assumptions A4 to A6, the rows "Toolchain" and "Car screen"); ADR-0002
 (the graph, the row "Car screen", rules 1, 3, 5 and 6);
 `docs/specs/E-01-project-skeleton.md` ("Project settings", "TestFlight
 delivery", "Secrets and signing material", "Checks", K4 and K5);
-`docs/specs/E-02-source-contract.md`, a draft on 2026-12-02 (pull request
-#74): this spec builds on its fake source and its minimal player, and its
-tickets are cut only when the spec of E-02 is approved too;
+`docs/specs/E-02-source-contract.md`, approved by kyukhin on 2026-12-02:
+this spec builds on its fake source and its minimal player, and its tickets
+are cut only after the spec of E-02 is approved, a condition met since that
+day;
 `docs/specs/E-04-open-source-basics.md`, "What later epics owe the README".
 
 ## Why
@@ -193,9 +194,11 @@ and in the car, with the steps under the test plan.
   layout stay Apple's, and a playlist beside the player is not one of them
   (Apple, "Building your app's initial CarPlay interface", `CPListItem`,
   `CPNowPlayingImageButton`, read on 2026-12-02).
-- 2026-12-02 (architect): the spec of E-02 is still a draft (pull request #74), and this spec builds on its fake source
-  and its minimal player. The epic is cut into tickets only when the spec of
-  E-02 is approved too.
+- 2026-12-02 (architect): this spec builds on the fake source and the
+  minimal player of E-02, so the epic is cut into tickets only after the
+  spec of E-02 is approved. kyukhin approved it on 2026-12-02, and its
+  approval changed neither of the two (spec E-02, "History"): the condition
+  is met.
 - 2026-11-30 (kyukhin): "in general all design changes go only through me
   and the designer", and "yes" to keeping the stub screens of E-01 and E-02
   without the designer (CLAUDE.md, "Design"). The car scene joins those
@@ -213,7 +216,7 @@ and in the car, with the steps under the test plan.
   and kyukhin's car. No build goes over a cable from Xcode (E-04, question
   3).
 - 2026-12-02 (architect): the probe plays the test sound of E-02 from the
-  fake source. The draft of E-02 allows it: the fake source lists its books,
+  fake source. The spec of E-02 allows it: the fake source lists its books,
   the minimal player plays a track of any source from a given time, and
   `CarPlayUI` may import `PlayerCore` and `SourceAPI` (ADR-0002, the row "Car
   screen"). A change of E-02 to the fake source or to the minimal player that
@@ -464,7 +467,8 @@ checked. Russian and Greek: E-06.
 
 The tickets, in the order of work. This is the architect's planned cut; the
 names become final when the epic is cut, as the rules of the specs say. The
-epic is cut only when the spec of E-02 is approved too ("Decisions").
+epic is cut only after the spec of E-02 is approved, which it is since
+2026-12-02 ("Decisions").
 
 - the step of kyukhin, CP1 to CP3, a ticket assigned to kyukhin, after the
   first delivery of E-01 and before the check on the device of T2;
@@ -579,8 +583,9 @@ They keep their numbers, which the text above cites.
 3. **Does the probe get the audio background mode?** Yes, from T2. E-02's
    screen still stops its own sound when the phone leaves it, so its
    behavior does not change; the sentence of the draft of E-02, "The app gets
-   no background mode before E-08", has to name E-09 instead. Not taken: no
-   background mode, as the draft of E-02 says, with the probe recording
+   no background mode before E-08", had to name E-09 instead, and the
+   approved spec of E-02 does ("Decisions"). Not taken: no background mode,
+   as the draft of E-02 said, with the probe recording
    whether the sound plays with the phone locked.
 4. **Is Xcode 26 still needed (#40), and is the Xcode 26.6 build kept?** "Not
    needed": #40 is closed, ADR-0007 ends the rule of ADR-0001, "Toolchain",
@@ -619,3 +624,11 @@ They keep their numbers, which the text above cites.
   tickets only when it is approved too. "Open questions" holds the five as
   closed, the places that cited them name them as decided, and the
   conditions on questions 2 to 5 are gone from "Design" and the test plan.
+- 2026-12-02: the spec of E-02 is approved by kyukhin, with ADR-0003 and
+  ADR-0004, so the condition for cutting this epic into tickets is met.
+  "Read first", "Decisions" and the test plan say so; the decision about
+  the test sound says "the spec of E-02" where it said "the draft of E-02",
+  and question 3 says that the approved spec of E-02 names E-09 for the
+  audio background mode. The approval of E-02 changed neither its fake
+  source nor its minimal player (spec E-02, "History"), so this spec stays
+  `approved`.

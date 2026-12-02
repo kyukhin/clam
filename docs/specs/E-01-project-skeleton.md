@@ -550,8 +550,19 @@ tests of the tool: nothing that is read names one.
 
 **What `boundaries` holds.** The layer table of ADR-0002 is data: one file of
 the tool, `Tools/ClamChecks/Sources/ClamChecksCore/LayerTable.swift`, which
-holds the nine rows of that table and nothing else, as the tool already holds
-the table of `tracked-files`. A row names its modules by name or by the start
+holds the rows of that table and nothing else, as the tool already holds the
+table of `tracked-files`. The tool tests compare the file with the table of
+ADR-0002, so the two change together, and both hold nine rows. ADR-0003 and
+ADR-0004, which kyukhin accepted on 2026-12-02, change that table; each
+change reaches ADR-0002 and the file in one change, with the data of the
+check, and neither has yet. `ContractSuite` gets its row with E-02 (below,
+"A module made for tests"). The rule that keeps `Feature…` and `CarPlayUI`
+from importing `PositionStore` comes when E-13 creates `PositionStore`
+(ADR-0004, "What this changes in ADR-0002"). The SQLite wrapper has no name
+yet, so it has no row until its epic names it, and one Core row still holds
+`LibraryCore`, `PlayerCore` and `PositionStore`, which ADR-0004 tells apart
+only in that the first and the last may import the wrapper. A row names its
+modules by name or by the start
 of a name (`Feature…`, `Source…`, `Skin…`), the modules and layers of the
 project it may import, and the frameworks it may never import. A target of a
 package under `Packages/` whose name fits no row fails: a new module gets its
@@ -574,10 +585,12 @@ row first.
   two things. No target that is not a test target may depend on the module
   or import it. And every test target may, whatever the row of its own
   module says, as every test target may use `SourceFake`. The marked module
-  itself is held to its own row. No row of ADR-0002 has the mark. It is
-  there for modules of test support. The first would be `ContractSuite`,
-  which ADR-0003 asks for; that ADR is a proposal that pull request #74
-  brings, and it is not accepted.
+  itself is held to its own row. It is there for modules of test support.
+  The first is `ContractSuite`, which ADR-0003 asks for, accepted by kyukhin
+  on 2026-12-02: only test targets depend on it. No row of ADR-0002 or of
+  `LayerTable.swift` has it or the mark yet. The ticket of E-02 that adds
+  its row to the file, with the mark, adds it to the table of ADR-0002 in
+  the same change (spec E-02, "Checks" and C15).
 - **The app and the UI tests.** `App/` is the app target and may import
   everything. `UITests/` has no row: it is held to rules 1, 2 and 6 as a test
   target, and to nothing else. So an `import CarPlay` in `UITests/` is not
@@ -1386,3 +1399,16 @@ Question 5 is closed with option (a), by kyukhin's "yes" of 2026-11-27:
 - 2026-12-02: the last ticket of the epic, T9 (#59), is committed; every
   ticket of the epic is done, so the status moves from `approved` to
   `implemented`. No other change.
+- 2026-12-02: a correction of text that the acceptance of ADR-0003 and
+  ADR-0004 on that day made stale; no behavior, no check and no code
+  changes. "Checks", "What `boundaries` holds": the tool tests compare
+  `LayerTable.swift` with the table of ADR-0002, so the table and the data
+  of the check change together. Both still hold the nine rows, and the
+  paragraph says when each change of the two ADRs reaches both, as ADR-0003,
+  ADR-0004 and the spec of E-02 say: `ContractSuite` with E-02, the rule
+  about `PositionStore` with E-13, the SQLite wrapper with the epic that
+  names it. "A module made for tests" no longer calls ADR-0003 a proposal of
+  pull request #74 that is not accepted, and says that the ticket of E-02
+  that adds the row of `ContractSuite` to the file, with the mark, adds it
+  to the table of ADR-0002 in the same change. The status stays
+  `implemented`.
