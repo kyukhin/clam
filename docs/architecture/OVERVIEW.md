@@ -1,12 +1,14 @@
 # Overview
 
-> As of 2026-11-30. **The first checks and the review of pull requests exist,
-> and so does the app: it builds, runs on a simulator and shows its one screen
-> (its name, its version and its build number); it is not on a phone yet.**
-> E-03 is implemented; E-01 is under way (T1 to T3 are in). The repository holds
+> As of 2026-12-02. **The first checks and the review of pull requests exist,
+> and so does the app: it builds, runs on a simulator and on kyukhin's phone,
+> and shows its one screen (its name, its version and its build number).**
+> E-03 and E-01 are implemented. The repository holds
 > a `Makefile`, the Swift package of the check tool, `Packages/ClamKit` with two
 > modules, and the Xcode project with the app target `Clam` and its UI tests.
-> `make testflight` does not exist: nothing reaches a phone yet.
+> `make testflight` puts a build of the tree into TestFlight on kyukhin's word
+> (spec E-01, "TestFlight delivery"). A build reached the phone that way on
+> 2026-12-02: kyukhin installed it from TestFlight and saw its screen.
 
 Read this file before every task. Each part below is marked **exists** or
 **decided**. A decided part names the document that owns it and the epic that
@@ -21,12 +23,12 @@ own the first, the index in `docs/specs/README.md` the second.
 | The kit | `CLAUDE.md`, `.claude/agents/`, `.claude/skills/` | The pipeline of roles, its gates and the git rules |
 | Product and plan | `docs/product/PRD.md`; the plan is on GitHub, in `kyukhin/clam`: milestones, an issue for every epic and an issue, a ticket, for every task (CLAUDE.md, "The plan lives on GitHub") | The milestone is `v0.1.0`, the first release to the App Store. The work is in its stage 1, "Skeleton", whose order is E-03, E-01, E-04, E-02. A milestone is a release to the App Store, named by its version; `wishlist` holds what is not sorted into a release yet. No file of the repository holds the plan or the state of a ticket. These are kyukhin's decisions of 2026-11-28 and 2026-11-29 |
 | Decisions | `docs/architecture/adr/`: ADR-0001 (stack), ADR-0002 (modules), ADR-0005 (review), ADR-0006 (the test target of a skin) | The first three were accepted on 2026-11-27. ADR-0006 was accepted on 2026-11-30: rule 2 of ADR-0002 has its exception for the test target of a skin. The numbers 0003 (the source contract) and 0004 (track identity and the position store) are kept for E-02 |
-| Specs | `docs/specs/`: E-01, E-03, E-04 | What the four tickets of E-03 made exists: the rows below. Of E-01 only what its tickets T1 (the formatter), T2 (`Packages/ClamKit`, `make test`) and T3 (the project, the app, `make build`, `make ui-test`, `make archive`) made exists: the rows here. E-04 rewrites `README.md` and adds `SECURITY.md`: their rows say what of it exists. The index in `docs/specs/README.md` holds the statuses |
+| Specs | `docs/specs/`: E-01, E-03, E-04 | What the tickets of E-03 and of E-01 made exists: the rows below. E-04 rewrites `README.md` and adds `SECURITY.md`: their rows say what of it exists. The index in `docs/specs/README.md` holds the statuses |
 | `LICENSE` | the root | MIT |
 | `README.md` | the root | Describes Clam: what it is, the four promises, how to contribute, where the security policy is and the license. "Building Clam" and "Your own keys" come with the last ticket of E-04. Spec E-04, "The README" |
 | `SECURITY.md` | the root | The security policy: how to report a vulnerability privately, what counts, which versions get a fix. Spec E-04, "SECURITY.md" |
 | `.gitignore` | the root | Rewritten by #38 for the Swift stack: it holds the patterns of the table of `tracked-files`, by group, and the check holds it in place. Spec E-03, "The four checks" |
-| `Makefile` | the root | `lint`, `format`, `test-tools`, `build`, `test`, `ui-test`, `archive`, `check`, `clean-check`. `lint` and `format` run `swift format` through `scripts/swift-format.sh` with the rules of `.swift-format`; `build`, `test`, `ui-test` and `archive` run `scripts/build.sh`, `scripts/test.sh`, `scripts/ui-test.sh` and `scripts/archive.sh`, and the first three pick the simulator with `scripts/pick-simulator.sh`. `clean-check` runs `scripts/clean-check.sh`, which takes the clean copy from `scripts/clean-copy.sh`. Spec E-03, "Commands"; spec E-01, "Commands" and "The clean copy" |
+| `Makefile` | the root | `lint`, `format`, `test-tools`, `build`, `test`, `ui-test`, `archive`, `check`, `clean-check`, `testflight`. `lint` and `format` run `swift format` through `scripts/swift-format.sh` with the rules of `.swift-format`; `build`, `test`, `ui-test` and `archive` run `scripts/build.sh`, `scripts/test.sh`, `scripts/ui-test.sh` and `scripts/archive.sh`, and the first three pick the simulator with `scripts/pick-simulator.sh`. `clean-check` runs `scripts/clean-check.sh`, which takes the clean copy from `scripts/clean-copy.sh`; `testflight` runs `scripts/testflight.sh`. Spec E-03, "Commands"; spec E-01, "Commands", "The clean copy" and "TestFlight delivery" |
 | `Clam.xcodeproj` | the root | The Xcode project, written and kept by hand: the app target `Clam`, the UI test target `ClamUITests`, the shared scheme `Clam`, and `Packages/ClamKit` as a local package. `App/` and `UITests/` are synchronized folders: a new source file needs no project edit. Spec E-01, "Layout" and "Project settings" |
 | `App/` | the root | The source of the app target: `ClamApp.swift`, `Info.plist` and `Assets.xcassets` with the placeholder icon, a plain shape of our own that E-05 replaces. See "Modules" |
 | `UITests/` | the root | XCUITest: `AboutScreenUITests` starts the app and finds the three lines of its screen |
@@ -43,8 +45,8 @@ created by #54, the first task that changed something for the user.
 ## Commands
 
 **Exists:** `make lint`, `make format`, `make test-tools`, `make build`,
-`make test`, `make ui-test`, `make archive`, `make check` and
-`make clean-check` (spec E-03, "Commands"; spec E-01, "Commands"). `make lint` starts with
+`make test`, `make ui-test`, `make archive`, `make check`,
+`make clean-check` and `make testflight` (spec E-03, "Commands"; spec E-01, "Commands"). `make lint` starts with
 `swift format lint --strict` over the Swift files of the checked set, then runs
 the checks of the tool (`language`, `whitespace`, `tracked-files`, `secrets`,
 `dependencies` and `boundaries`), every step even when another fails;
@@ -62,13 +64,15 @@ output under `DerivedData/` and nothing into `~/Library/Developer/Xcode/Archives
 `make build`, `make test`, `make ui-test` and `make archive`. The developer runs
 `make check`. `make clean-check` runs `make check` on a clean copy of the tree:
 `scripts/clean-copy.sh` makes the copy and `scripts/clean-check.sh` runs the
-checks in it (spec E-01, "The clean copy").
-
-**Decided:**
-
-| Commands | Owner | Made real by |
-|---|---|---|
-| `make testflight` | spec E-01, "Commands" | E-01 |
+checks in it (spec E-01, "The clean copy"). `make testflight` runs
+`scripts/testflight.sh`: without `CONFIRM` it prints the plan of a delivery
+(the branch, the commit, the files that differ from it, the snapshot id and
+the conditions of the release guard) and builds nothing but the check tool;
+with `CONFIRM=<the snapshot id>` it delivers: the release guard, a clean copy
+and `make check` in it, the signed Release archive and the upload to
+TestFlight (spec E-01, "TestFlight delivery"). `scripts/testflight-tests.sh`
+tests that script with stand-ins and fakes and uploads nothing; it is run by
+hand and is no step of `make check`.
 
 Who runs what. The developer: `make check`. QA and the committer's final
 check: `make clean-check`. `make testflight CONFIRM=…` uploads a build to TestFlight: only the
@@ -160,10 +164,13 @@ checks"); a test compares it with the row of ADR-0001.
 explains the five keys (`CLAM_TEAM_ID`, `CLAM_RELEASE_PROFILE`, `CLAM_ASC_KEY_ID`,
 `CLAM_ASC_ISSUER_ID` and, for a build with an own account, `CLAM_BUNDLE_ID`) and
 holds no value. kyukhin copies it to `Config/Local.xcconfig`, which git ignores
-and `Config/Base.xcconfig` includes when it is there (step K5). **Decided:**
-where the signing material, the App Store Connect key and the local settings
-live, all on kyukhin's Mac and outside git: spec E-01, "Secrets and signing
-material". What keeps a secret out of git, line by line: spec E-03, "What
+and `Config/Base.xcconfig` includes when it is there (step K5). The delivery
+reads its values as plain lines and passes them to `xcodebuild` as build
+settings; the file does not enter the clean copy. It names the App Store
+Connect key only by its path under `~/.appstoreconnect/private_keys/`, and
+only `xcodebuild` opens that file. Where the signing material, the key and
+the local settings live, all on kyukhin's Mac and outside git: spec E-01,
+"Secrets and signing material". What keeps a secret out of git, line by line: spec E-03, "What
 GitHub's scanner does not see". The Telegram keys get their place in the spec
 that brings them (stage 3 of `v0.1.0`).
 
@@ -186,19 +193,6 @@ that first creates a command, a module or a path named here has this file in
 its change scope and updates that part in the same commit. Move a part from
 "decided" to "exists", keep the pointer to its owner and do not copy the
 owner's text.
-
-When E-01 is implemented:
-
-- The opening note: the app builds and reaches the phone; what it shows.
-- "What exists": the layout of the repository (spec E-01, "Layout").
-- "Commands": every command exists; who runs `make clean-check`.
-- "Stack": the Xcode versions installed on the Mac.
-- "Modules": one diagram of the modules that exist and a paragraph for each:
-  the app target, `Localization`, `FeatureAbout`.
-- "Screens and data": the one screen.
-- "Localization paths": which of the four exist.
-- "Secrets": `Config/Local.xcconfig` and its example file.
-- "GitHub": the job `compat`.
 
 The last ticket of E-04 changes this file as it lands (spec E-04, C9): it
 changes the row of `README.md`. E-02 brings
