@@ -68,7 +68,7 @@ Assumed, not verified:
 |---|---|---|
 | A1 | The size TDLib adds to the installed app is acceptable. Nothing official states it; it is not measured. | The ADR before E-10 |
 | A2 | App Review accepts an app that links TDLib. Nothing found for or against. One developer reports a rejection under guideline 4.3(a) for an unofficial Telegram client built from Telegram's own iOS sources; that is about being a copy of Telegram, not about TDLib. | The ADR before E-10, then the first submission (the release `v0.1.0`, in its stage 6) |
-| A3 | `AVPlayer` fed through the resource loader plays and seeks MP3, a 12-hour file included, within the numbers of PRD §10, also in the background. The API is documented (V9); the behavior is not measured. | E-02 on the fake source, E-12 on Telegram |
+| A3 | `AVPlayer` fed through the resource loader plays and seeks MP3, a 12-hour file included, within the numbers of PRD §10, also in the background. The API is documented (V9); the behavior is not measured. | On the fake source: E-02 for playing on the phone and for the seek in a 12-hour file on the simulator, E-08 for the seek on the phone and for the background (spec E-02, "Not verified yet"). E-12 on Telegram |
 | A4 | The Simulator of Xcode 26.x shows an app in its CarPlay window when the entitlement is only in the entitlements file and Apple has not granted it. | E-09 |
 | A5 | XCUITest cannot drive the car screen. | E-09 |
 | A6 | An app with the SwiftUI life cycle can declare the CarPlay scene in its Info.plist. | E-09 |
@@ -270,3 +270,10 @@ What appears:
   the Mac now has, and the build with Xcode 26.6 is the job `compat` on
   GitHub (spec E-01). What L2 and A4 need, the Simulator of an Xcode 26.x,
   has to be back on the Mac before E-09 (spec E-01, K1).
+- 2026-12-02: assumption A3 names where each part of it is verified on the
+  fake source: E-02 verifies playing on the phone and the seek in a 12-hour
+  file on the simulator; the seek on the phone and the background wait for
+  E-08. kyukhin approved the spec of E-02, which says so, and accepted
+  ADR-0003, which announces this edit ("Consequences"), on that day. The
+  assumption, the decision and its fallback do not change; the status stays
+  `accepted`.

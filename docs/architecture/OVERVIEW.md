@@ -21,9 +21,9 @@ own the first, the index in `docs/specs/README.md` the second.
 | What | Where | Note |
 |---|---|---|
 | The kit | `CLAUDE.md`, `.claude/agents/`, `.claude/skills/` | The pipeline of roles, its gates and the git rules |
-| Product and plan | `docs/product/PRD.md`; the plan is on GitHub, in `kyukhin/clam`: milestones, an issue for every epic and an issue, a ticket, for every task (CLAUDE.md, "The plan lives on GitHub") | The milestone is `v0.1.0`, the first release to the App Store. The work is in its stage 1, "Skeleton", whose order is E-03, E-01, E-04, E-02. A milestone is a release to the App Store, named by its version; `wishlist` holds what is not sorted into a release yet. No file of the repository holds the plan or the state of a ticket. These are kyukhin's decisions of 2026-11-28 and 2026-11-29 |
-| Decisions | `docs/architecture/adr/`: ADR-0001 (stack), ADR-0002 (modules), ADR-0005 (review), ADR-0006 (the test target of a skin) | The first three were accepted on 2026-11-27. ADR-0006 was accepted on 2026-11-30: rule 2 of ADR-0002 has its exception for the test target of a skin. The numbers 0003 (the source contract) and 0004 (track identity and the position store) are kept for E-02 |
-| Specs | `docs/specs/`: E-01, E-03, E-04, E-09 | What the tickets of E-03 and of E-01 made exists: the rows below. E-04 rewrites `README.md` and adds `SECURITY.md`: their rows say what of it exists. The index in `docs/specs/README.md` holds the statuses |
+| Product and plan | `docs/product/PRD.md`; the plan is on GitHub, in `kyukhin/clam`: milestones, an issue for every epic and an issue, a ticket, for every task (CLAUDE.md, "The plan lives on GitHub") | The milestone is `v0.1.0`, the first release to the App Store. The work is in its stage 1, "Skeleton", whose order is E-03, E-01, E-04, E-02, E-09. A milestone is a release to the App Store, named by its version; `wishlist` holds what is not sorted into a release yet. No file of the repository holds the plan or the state of a ticket. These are kyukhin's decisions of 2026-11-28 and 2026-11-29; E-09 joined stage 1, after E-02, on kyukhin's word of 2026-12-02 (spec E-09, "Decisions") |
+| Decisions | `docs/architecture/adr/`: ADR-0001 (stack), ADR-0002 (modules), ADR-0005 (review), ADR-0006 (the test target of a skin), ADR-0003 (the source contract), ADR-0004 (track identity and the position store) | The first three were accepted on 2026-11-27. ADR-0006 was accepted on 2026-11-30: rule 2 of ADR-0002 has its exception for the test target of a skin. ADR-0003 and ADR-0004 were accepted on 2026-12-02, with the spec of E-02: nothing is built on them yet. What they change in the table of ADR-0002 reaches it together with the data of the boundary check, whose tool tests compare the two: `ContractSuite` with a ticket of E-02, the rest with E-13 and with the epic of the SQLite wrapper |
+| Specs | `docs/specs/`: E-01, E-02, E-03, E-04, E-09 | What the tickets of E-03 and of E-01 made exists: the rows below. E-04 rewrites `README.md` and adds `SECURITY.md`: their rows say what of it exists. The index in `docs/specs/README.md` holds the statuses |
 | `LICENSE` | the root | MIT |
 | `README.md` | the root | Describes Clam: what it is, the four promises, how to contribute, where the security policy is and the license. "Building Clam" and "Your own keys" come with the last ticket of E-04. Spec E-04, "The README" |
 | `SECURITY.md` | the root | The security policy: how to report a vulnerability privately, what counts, which versions get a fix. Spec E-04, "SECURITY.md" |
@@ -39,8 +39,10 @@ own the first, the index in `docs/specs/README.md` the second.
 | `.coderabbit.yaml` | the root | The settings of the review bot. Spec E-03, "`.coderabbit.yaml`". The bot reads it since 2026-11-29, when kyukhin added `clam` to its installation (#43) |
 | The repository `kyukhin/clam` on GitHub | | Public. Its settings are in force, see "GitHub" |
 
-Not there yet: `docs/architecture/CONTRACTS.md` (E-02). `CHANGELOG.md` was
-created by #54, the first task that changed something for the user.
+`docs/architecture/CONTRACTS.md` exists and is in force since 2026-12-02,
+when kyukhin accepted ADR-0003 and ADR-0004; nothing of it is in code.
+`CHANGELOG.md` was created by #54, the first task that changed something for
+the user.
 
 ## Commands
 
@@ -119,7 +121,7 @@ E-01, "Layout" and "Project settings".
 
 | Modules | Made real by |
 |---|---|
-| `SourceAPI`, `SourceFake` | E-02, with ADR-0003 and `CONTRACTS.md` |
+| `SourceAPI`, `ContractSuite`, `SourceFake`, `FeatureSoundCheck`, the first part of `PlayerCore` | E-02 (its "Modules"), with ADR-0003 and `CONTRACTS.md` |
 | `DesignSystem`, `SkinRetro` | E-05 |
 | `CarPlayUI` | E-09 |
 | `SourceTelegram`, in its own package `Packages/SourceTelegram` | Stage 3 of `v0.1.0`, "Telegram reads" |
@@ -138,8 +140,8 @@ three lines of text in the plain system look and no control, and an empty
 system launch screen. On a simulator it shows `Clam`, `Version 0.1.0` and
 `Build 1`. There is no stored data (spec E-01, "On the phone"). The mockups of
 the real screens come with the spec of E-05. The source contract, the track
-key and the position store are not designed yet: ADR-0003, ADR-0004 and
-`CONTRACTS.md` come with E-02.
+key and the position store are decided and not built: ADR-0003, ADR-0004
+and `CONTRACTS.md`, accepted on 2026-12-02.
 
 ## Localization paths
 
@@ -195,5 +197,5 @@ its change scope and updates that part in the same commit. Move a part from
 owner's text.
 
 The last ticket of E-04 changes this file as it lands (spec E-04, C9): it
-changes the row of `README.md`. E-02 brings
-`CONTRACTS.md`, the first source modules and the first sound.
+changes the row of `README.md`. E-02 brings the first source modules, which
+put `CONTRACTS.md` into code, and the first sound.
