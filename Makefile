@@ -11,7 +11,7 @@ SWIFT_FLAGS := -Xswiftc -warnings-as-errors
 # The commands of the check tool that `make lint` runs after the formatter, one after the other.
 CHECKS := language whitespace tracked-files secrets dependencies boundaries
 
-.PHONY: lint format test-tools build test ui-test archive check clean-check
+.PHONY: lint format test-tools build test ui-test archive check clean-check testflight
 
 # Runs the formatting check first, then every command of the check tool. Every step runs even
 # when another fails, every violation is printed, and the exit is an error if any step failed.
@@ -49,8 +49,8 @@ test:
 ui-test:
 	@scripts/ui-test.sh
 
-# A Release archive of the app for a device, without signing. The delivery of E-01 (T9) makes
-# the signed one.
+# A Release archive of the app for a device, without signing. `make testflight` with CONFIRM
+# makes the signed one.
 archive:
 	@scripts/archive.sh
 
@@ -72,3 +72,13 @@ check:
 # and of the committer's final check (spec E-01, "The clean copy").
 clean-check:
 	@scripts/clean-check.sh
+
+# The plan of a delivery to TestFlight: the branch, the commit, the files that differ from it,
+# the snapshot id and whether the Mac is ready. It builds nothing but the check tool and uploads
+# nothing. `make testflight CONFIRM=<the snapshot id>` is the delivery: the release guard, a
+# clean copy, every check in it, the signed Release archive and the upload (spec E-01,
+# "TestFlight delivery"). Only the dispatcher runs it, on kyukhin's word for that one build.
+# make puts a variable of its command line into the environment of the recipe, and the shell
+# hands it to the script as its one argument, unread; without CONFIRM the script gets none.
+testflight:
+	@scripts/testflight.sh $${CONFIRM+"$$CONFIRM"}
