@@ -385,7 +385,7 @@ T9, with T7 and T8 before it.
 
 | No. | Acceptance criterion | Ticket | Proved by |
 |---|---|---|---|
-| C1 | `SourceAPI` declares what `CONTRACTS.md`, "Declarations", declares and imports Foundation only. It builds in language mode 6 without a warning. The identifier types encode to a plain string and decode back | — | QA reads the module against `CONTRACTS.md`; `make check`; the `compat` job for Xcode 26.6; unit |
+| C1 | `SourceAPI` declares what `CONTRACTS.md`, "Declarations", declares and imports Foundation only. It builds in language mode 6 without a warning. The identifier types encode to a plain string and decode back | — | QA reads the module against `CONTRACTS.md`; `make check`; the `compat` job for Xcode 26.6; unit (`SourceAPITests`): `IdentifierCodingTests` (each of the six identifiers is a plain JSON string and decodes back; an object with `rawValue` decodes into none), `ContractUsabilityTests` (an actor and a stream that conform, every method called through `any MediaSource` and `any MediaStream`, every error caught as a `SourceError` without a cast), `DeclarationTests` |
 | C2 | The boundary check of E-01 passes on the repository with the five modules, each held to the layer that "Modules" names. It fails when a target that is not a test target depends on `ContractSuite`. No target except the app target and test targets depends on `SourceFake`. `Config/allowed-dependencies.txt` has no entry. The table of ADR-0002 changes with the data of the check: C15 | — | tool tests: a fixture for the new rule, kept as T6 of E-01 keeps the fixtures of the check; `make lint` on the repository |
 | C3 | `ContractSuite` has a case for every row of the table in `CONTRACTS.md`, "The contract suite". Every case fails on a source that breaks its rule | — | unit (`ContractSuiteTests`): for every case a source that breaks that rule and nothing else |
 | C4 | `FakeSource` passes every case of the suite, the optional ones included | — | contract test on `SourceFake`: one parameterized test over the list of cases |
@@ -608,3 +608,5 @@ about the texts of the stub. Question 4 builds no screen at all.
     hours" first would have passed while the button played the long track.
     C5 proves the order. This is what the spec of E-09 already expects (its
     C9, step 4), so that spec stays `approved`.
+- 2026-12-03: #99 (T1) adds `SourceAPI`; C1 names its tests. Nothing else
+  changes.
