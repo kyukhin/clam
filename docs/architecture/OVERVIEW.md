@@ -113,10 +113,14 @@ before designing or writing a module.
 - `SourceAPI` (layer "Contract"): the declarations of `CONTRACTS.md`,
   "Declarations", and nothing else; nothing implements them yet. It imports
   Foundation only. The app target does not link it yet. Spec E-02, "Modules".
-- `SourceFake` (layer "Sources"): so far the test sound and nothing else, the
-  resource `Resources/scale.mp3`, copied byte for byte, and `TestSound`, the
-  access to its bytes; the fake source itself is to come. It imports
-  Foundation only. `scripts/make-test-sound.sh` writes the file again from
+- `SourceFake` (layer "Sources"): the fake source `FakeSource`, which conforms
+  to `MediaSource` over a `FakeCatalog`, a value of books and tracks whose
+  bytes it computes from the test sound, and `FakeCatalog.standard`, "Sound
+  check" and then "Twelve hours" (spec E-02, "The fake source"); its controls
+  for tests are to come. The test sound is the resource
+  `Resources/scale.mp3`, copied byte for byte, and `TestSound`, the access to
+  its bytes. Of the project it imports `SourceAPI` only, besides Foundation.
+  `scripts/make-test-sound.sh` writes the file again from
   nothing; it needs LAME, which is no dependency of the app or of the build,
   and no check and no `make` target runs it. Only the app target and test
   targets may depend on the module (ADR-0002, rule 1); the app target does
