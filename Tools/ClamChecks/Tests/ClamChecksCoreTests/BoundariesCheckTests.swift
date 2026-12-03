@@ -3,7 +3,8 @@ import Testing
 
 @testable import ClamChecksCore
 
-/// AC1, AC2, AC5 and AC6 of #75 and C5 of the spec of E-01, the cases about targets: they run on
+/// AC1, AC2, AC5 and AC6 of #75 and C5 of the spec of E-01, and C2 of the spec of E-02 (#100),
+/// the cases about targets: they run on
 /// the stored fixture packages under `Fixtures/Boundaries`. Each folder is a small repository tree
 /// that a test copies into a temporary git repository; a test that needs another case changes the
 /// copy.
@@ -269,6 +270,28 @@ import Testing
     #expect(repository.run(["boundaries"]).status == 0)
   }
 
+  @Test func theTelegramSourceMayNotDependOnContractSuiteButItsTestTargetMay() throws {
+    // Rule 7: the test target of the Telegram package depends on `ClamKit` for `ContractSuite` as
+    // well, as the clean fixture holds; the library target of that package may not.
+    let repository = try cleanRepository()
+    let manifest = "Packages/SourceTelegram/Package.swift"
+    let suite = ".product(name: \"ContractSuite\", package: \"ClamKit\")"
+    let text = String(decoding: try repository.read(manifest), as: UTF8.self)
+    #expect(text.components(separatedBy: suite).count == 2, "one test target names it")
+    let api = "[.product(name: \"SourceAPI\", package: \"ClamKit\")]"
+    try replace(
+      api, with: "[.product(name: \"SourceAPI\", package: \"ClamKit\"), \(suite)]",
+      in: manifest, of: repository)
+    let outcome = repository.run(["boundaries"])
+    #expect(outcome.status == 1)
+    #expect(
+      outcome.lines == [
+        manifest + Self.ownLine
+          + "target SourceTelegram depends on ContractSuite, a module made for tests, and is no "
+          + "test target"
+      ])
+  }
+
   // MARK: AC5: a module made for tests, with a table of the test
 
   private static let tableWithTestSupport = LayerTable(
@@ -310,11 +333,81 @@ import Testing
     }
   }
 
-  @Test func theMarkIsNotInTheTableOfTheRepository() throws {
+  @Test func supportKitFitsNoRowOfTheTableOfTheRepositoryAndIsNotMarked() throws {
     // With the table of ADR-0002 the module has no row, and no target is reported for using it.
     let found = try lines(table: .adr0002, in: try markedRepository())
     #expect(found.allSatisfy { !$0.contains("made for tests") })
     #expect(found.contains { $0.contains("target SupportKit fits no row") })
+  }
+
+  // MARK: C2 of E-02: `ContractSuite`, with the table of the repository
+
+  private static let contractSuiteRun = outcome(of: "contract-suite")
+
+  private func contractSuiteLines() throws -> [String] {
+    let outcome = try Self.contractSuiteRun.get()
+    #expect(outcome.standardError == "")
+    #expect(outcome.status == 1)
+    return outcome.lines
+  }
+
+  @Test func aLibraryTargetThatDependsOnContractSuiteFails() throws {
+    let found = try contractSuiteLines()
+    #expect(
+      found.filter { $0.contains("target FeatureSuite ") } == [
+        Self.clamKit + Self.ownLine
+          + "target FeatureSuite depends on ContractSuite, a module made for tests, and is no test "
+          + "target"
+      ])
+    #expect(
+      found.filter { $0.contains("target FeatureViaSuite ") } == [
+        Self.clamKit + Self.ownLine
+          + "target FeatureViaSuite depends on ContractSuite, a module made for tests, and is no "
+          + "test target (through FeatureSuite)"
+      ])
+  }
+
+  @Test func aLibraryTargetThatImportsContractSuiteFails() throws {
+    // `LibraryCore` names only `SourceAPI` in its manifest; its file imports `ContractSuite`.
+    #expect(
+      try contractSuiteLines().filter { $0.contains("LibraryCore") } == [
+        "Packages/ClamKit/Sources/LibraryCore/LibraryCore.swift:2:8" + Self.ownLine
+          + "target LibraryCore imports ContractSuite, a module made for tests, and is no test target"
+      ])
+  }
+
+  @Test func aTestTargetThatDependsOnContractSuiteAndImportsItPasses() throws {
+    // `SourceAPITests` is the test target of a module whose row imports nothing; the UI tests
+    // import it too.
+    let found = try contractSuiteLines()
+    #expect(found.count == 3, "only the three libraries")
+    for name in ["SourceAPITests", "ContractSuiteTests", "UITests/", "target ContractSuite "] {
+      #expect(found.allSatisfy { !$0.contains(name) }, "\(name)")
+    }
+  }
+
+  @Test func theMarkIsWhatTheCasesOfContractSuiteTurnOn() throws {
+    // The control: the same fixture, read with the table of the repository without the mark,
+    // reports no library and refuses the test target whose row does not allow the module.
+    let unmarked = LayerTable(
+      rows: LayerTable.adr0002.rows.map { row in
+        LayerRow(
+          layer: row.layer, modules: row.modules, mayImport: row.mayImport,
+          neverImportsFrameworks: row.neverImportsFrameworks, deniedImports: row.deniedImports,
+          madeForTests: false)
+      },
+      concreteLayers: LayerTable.adr0002.concreteLayers,
+      testExceptions: LayerTable.adr0002.testExceptions,
+      frameworkRule: LayerTable.adr0002.frameworkRule)
+    let repository = try TemporaryRepository()
+    try BoundaryFixtures.install("contract-suite", into: repository)
+    let found = try lines(table: unmarked, in: repository)
+    #expect(found.allSatisfy { !$0.contains("made for tests") })
+    #expect(found.allSatisfy { !$0.contains("FeatureSuite") && !$0.contains("FeatureViaSuite") })
+    #expect(
+      found.contains {
+        $0.contains("test target SourceAPITests imports ContractSuite, which the layer Contract")
+      })
   }
 
   // MARK: AC6: the files that are read
@@ -452,7 +545,7 @@ import Testing
   @Test func theFixturesUnderTheTestsOfTheToolAreNotRead() throws {
     let repository = try TemporaryRepository()
     let directory = "Tools/ClamChecks/Tests/ClamChecksCoreTests/Fixtures/Boundaries"
-    for fixture in ["clean", "targets", "rule7", "marked"] {
+    for fixture in ["clean", "targets", "rule7", "marked", "contract-suite"] {
       try BoundaryFixtures.install(fixture, into: repository, below: directory + "/" + fixture)
     }
     let outcome = repository.run(["boundaries"])

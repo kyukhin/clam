@@ -212,9 +212,11 @@ about skins; the two do not touch each other.
 
 - **The layer table.** The Contract layer gets a second module,
   `ContractSuite`: the cases every source has to pass. It imports `SourceAPI`
-  and Foundation. Only test targets depend on it; the boundary check, which
-  is ticket T6 of the spec of E-01, gets that rule and a fixture for it. The
-  need is noted for the cut of that ticket in #60. Its name does not start
+  and Foundation. Only test targets depend on it. The boundary check holds
+  that rule with the mark for a module made for tests, which T6 of the spec
+  of E-01 (#75) built; ticket #100 of E-02 added the row of `ContractSuite`,
+  with the mark, to ADR-0002 and to the data of the check, and a fixture
+  for it to the tests of the check. Its name does not start
   with `Source`, because every `Source…` module except `SourceAPI` is a
   concrete source to the boundary check and to the review bot.
 - **Rule 7.** It says that `Packages/SourceTelegram` depends on `ClamKit`
@@ -336,3 +338,9 @@ What appears:
   for the background, which its A3 no longer does since that day. Both now
   say that ADR-0001 named E-02 until then and names E-08 since. No decision
   changes, and the status stays `accepted`.
+- 2026-12-03: ticket #100 of E-02 made the two changes of ADR-0002, with
+  the data of the boundary check. "What this changes in ADR-0002", the
+  bullet "The layer table", said that T6 of the spec of E-01 gets the rule
+  and its fixture and that the need is noted in #60; T6 (#75) built the
+  mark, and the bullet now says that #100 added the row and its fixture. No
+  decision changes, and the status stays `accepted`.

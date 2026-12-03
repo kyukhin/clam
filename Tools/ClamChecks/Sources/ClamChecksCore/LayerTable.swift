@@ -66,10 +66,10 @@ struct LayerTable: Sendable {
 }
 
 extension LayerTable {
-  /// The nine rows of the table of ADR-0002, in its order, and the exceptions for tests of its
+  /// The ten rows of the table of ADR-0002, in its order, and the exceptions for tests of its
   /// rules 1 and 2 (the second is ADR-0006). Of the column "Frameworks" only the entries that say
-  /// "never" are here, and CarPlay, which only the car screen and the app import (rule 3). No row
-  /// is made for tests.
+  /// "never" are here, and CarPlay, which only the car screen and the app import (rule 3). One row
+  /// is made for tests, the row of `ContractSuite` (ADR-0003): only test targets depend on it.
   static let adr0002 = LayerTable(
     rows: [
       LayerRow(
@@ -79,6 +79,13 @@ extension LayerTable {
         neverImportsFrameworks: ["CarPlay"],
         deniedImports: [],
         madeForTests: false),
+      LayerRow(
+        layer: "Contract",
+        modules: [.exact("ContractSuite")],
+        mayImport: .only([.exact("SourceAPI")]),
+        neverImportsFrameworks: ["CarPlay"],
+        deniedImports: [],
+        madeForTests: true),
       LayerRow(
         layer: "Sources",
         modules: [.prefix("Source")],
