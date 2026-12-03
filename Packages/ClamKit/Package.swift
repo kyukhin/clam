@@ -51,11 +51,12 @@ let package = Package(
       dependencies: ["SourceAPI"],
       swiftSettings: strictSettings
     ),
-    // The fake source; so far the test sound, copied byte for byte. Only the app target and test
-    // targets depend on it (ADR-0002, rule 1). Spec: docs/specs/E-02-source-contract.md,
-    // "Modules" and "The test sound".
+    // The fake source over its catalog, and the test sound it serves, copied byte for byte. Only
+    // the app target and test targets depend on it (ADR-0002, rule 1). Spec:
+    // docs/specs/E-02-source-contract.md, "Modules", "The test sound" and "The fake source".
     .target(
       name: "SourceFake",
+      dependencies: ["SourceAPI"],
       resources: [.copy("Resources/scale.mp3")],
       swiftSettings: strictSettings
     ),
