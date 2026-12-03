@@ -17,6 +17,7 @@ let package = Package(
     .library(name: "Localization", targets: ["Localization"]),
     .library(name: "FeatureAbout", targets: ["FeatureAbout"]),
     .library(name: "SourceAPI", targets: ["SourceAPI"]),
+    .library(name: "ContractSuite", targets: ["ContractSuite"]),
     .library(name: "SourceFake", targets: ["SourceFake"]),
   ],
   targets: [
@@ -51,6 +52,20 @@ let package = Package(
       dependencies: ["SourceAPI"],
       swiftSettings: strictSettings
     ),
+    // The contract suite: the cases every source has to pass, and the fixture a source's test
+    // target hands them. Only test targets depend on it (ADR-0002, rule 7). Its own tests run the
+    // cases on sources that each break one rule. Spec: docs/specs/E-02-source-contract.md,
+    // "Modules" and "The contract suite"; docs/architecture/CONTRACTS.md, "The contract suite".
+    .target(
+      name: "ContractSuite",
+      dependencies: ["SourceAPI"],
+      swiftSettings: strictSettings
+    ),
+    .testTarget(
+      name: "ContractSuiteTests",
+      dependencies: ["ContractSuite", "SourceAPI", "SourceFake"],
+      swiftSettings: strictSettings
+    ),
     // The fake source over its catalog, and the test sound it serves, copied byte for byte. Only
     // the app target and test targets depend on it (ADR-0002, rule 1). Spec:
     // docs/specs/E-02-source-contract.md, "Modules", "The test sound" and "The fake source".
@@ -62,7 +77,7 @@ let package = Package(
     ),
     .testTarget(
       name: "SourceFakeTests",
-      dependencies: ["SourceFake"],
+      dependencies: ["SourceFake", "ContractSuite"],
       swiftSettings: strictSettings
     ),
   ],
