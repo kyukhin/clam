@@ -16,6 +16,7 @@ let package = Package(
   products: [
     .library(name: "Localization", targets: ["Localization"]),
     .library(name: "FeatureAbout", targets: ["FeatureAbout"]),
+    .library(name: "SourceAPI", targets: ["SourceAPI"]),
   ],
   targets: [
     .target(
@@ -36,6 +37,17 @@ let package = Package(
     .testTarget(
       name: "FeatureAboutTests",
       dependencies: ["FeatureAbout"],
+      swiftSettings: strictSettings
+    ),
+    // The declarations of the source contract, docs/architecture/CONTRACTS.md. Spec:
+    // docs/specs/E-02-source-contract.md, "Modules".
+    .target(
+      name: "SourceAPI",
+      swiftSettings: strictSettings
+    ),
+    .testTarget(
+      name: "SourceAPITests",
+      dependencies: ["SourceAPI"],
       swiftSettings: strictSettings
     ),
   ],

@@ -8,8 +8,11 @@ contract) and ADR-0004 (track identity and positions). A change of a
 declaration or of a rule here is a change of the source contract: a new ADR
 and a kyukhin gate (CLAUDE.md, "When to stop and wait for kyukhin", item 2).
 
-Nothing of this is in code yet. E-02 creates the modules
-(`docs/specs/E-02-source-contract.md`).
+The declarations of the source contract are in code, in the module
+`SourceAPI` (`Packages/ClamKit/Sources/SourceAPI/`), and nothing implements
+them yet. The rest of E-02 is to come: the contract suite, the fake source
+and the first part of the player (`docs/specs/E-02-source-contract.md`).
+Nothing of "Positions" is in code.
 
 ## Words
 
@@ -319,3 +322,6 @@ comes with E-13. What is fixed now:
   the tool tests of the check compare the table with that data (ADR-0003
   and ADR-0004, "What this changes in ADR-0002"). Nothing in this file
   depends on that moment.
+- 2026-12-03: #99 puts "Declarations" into code, in `SourceAPI`; the
+  sentence under the title says so instead of "Nothing of this is in code
+  yet". No declaration and no rule changes.
