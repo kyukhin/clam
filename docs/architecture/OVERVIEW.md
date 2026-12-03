@@ -33,7 +33,7 @@ own the first, the index in `docs/specs/README.md` the second.
 | `App/` | the root | The source of the app target: `ClamApp.swift`, `Info.plist` and `Assets.xcassets` with the placeholder icon, a plain shape of our own that E-05 replaces. See "Modules" |
 | `UITests/` | the root | XCUITest: `AboutScreenUITests` starts the app and finds the three lines of its screen |
 | `Config/` | the root | `Base.xcconfig`, `Debug.xcconfig`, `Release.xcconfig`, `Local.xcconfig.example` and `allowed-dependencies.txt`. The settings of the build live there; the project file names the files. See "Secrets". `allowed-dependencies.txt` lists the third-party code that the check `dependencies` allows: it has no entry, because the app links none (ADR-0001, "The dependency rule"; spec E-01, "Checks") |
-| `Packages/ClamKit` | | The Swift package of the app's modules, no package dependency: `Localization`, `FeatureAbout`, `SourceAPI` and `SourceFake`, each with a test target. See "Modules" |
+| `Packages/ClamKit` | | The Swift package of the app's modules, no package dependency: `Localization`, `FeatureAbout`, `SourceAPI`, `ContractSuite` and `SourceFake`, each with a test target. See "Modules" |
 | `Tools/ClamChecks` | | The check tool `clam-checks`: a Swift package for macOS with tests, no dependency. It has the four commands of E-03: `language`, `whitespace`, `tracked-files` and `secrets`, and the commands `dependencies` and `boundaries` of E-01. `boundaries` holds ADR-0002: its layer table is the one file `Sources/ClamChecksCore/LayerTable.swift`. It also has the command `release-guard` of E-01, which `make lint` does not run: the snapshot id of the tree and the conditions of a delivery (spec E-01, "TestFlight delivery"). Spec E-03, "The check tool"; the exceptions of `whitespace`, what `dependencies` counts and what `boundaries` holds are in spec E-01, "Checks"; the rules are ADR-0002 and ADR-0006 |
 | `.github/workflows/ci.yml` | | The workflow with two jobs for a pull request into `master` and a push to `master`: `check` runs `make check` on the `xcode-27` runner, and `compat` runs `make build test` on the `macos-26` runner with Xcode 26.6. Both keep the result bundles of a failed run. Specs E-03 and E-01, "Checks on GitHub: the second line" |
 | `.coderabbit.yaml` | the root | The settings of the review bot. Spec E-03, "`.coderabbit.yaml`". The bot reads it since 2026-11-29, when kyukhin added `clam` to its installation (#43) |
@@ -98,8 +98,8 @@ K1; #40).
 
 ## Modules
 
-**Exists:** `Localization`, `FeatureAbout`, `SourceAPI` and `SourceFake`, in
-`Packages/ClamKit`.
+**Exists:** `Localization`, `FeatureAbout`, `SourceAPI`, `ContractSuite` and
+`SourceFake`, in `Packages/ClamKit`.
 **Decided,** ADR-0002: the layers, what each module may import, the eight
 rules and how a violation is caught. Read its sections "The graph" and "Rules"
 before designing or writing a module.
@@ -113,6 +113,16 @@ before designing or writing a module.
 - `SourceAPI` (layer "Contract"): the declarations of `CONTRACTS.md`,
   "Declarations", and nothing else; nothing implements them yet. It imports
   Foundation only. The app target does not link it yet. Spec E-02, "Modules".
+- `ContractSuite` (layer "Contract", made for tests): the cases every source
+  has to pass, `MediaSourceContract.cases`, with the fixture a source's test
+  target gives them and `ContractViolation`; what they hold is
+  `CONTRACTS.md`, "The contract suite". It has the cases of finding and
+  identity; the cases of reading, cancellation, a replaced file and sign-in
+  are to come. Of the project it imports `SourceAPI` only, besides
+  Foundation, and no test framework. Only test targets depend on it
+  (ADR-0002, rule 7): `ContractSuiteTests`, which runs the cases on sources
+  that each break one rule, and `SourceFakeTests`, which runs them on the
+  fake source. Spec E-02, "Modules" and "The contract suite".
 - `SourceFake` (layer "Sources"): the fake source `FakeSource`, which conforms
   to `MediaSource` over a `FakeCatalog`, a value of books and tracks whose
   bytes it computes from the test sound, and `FakeCatalog.standard`, "Sound
@@ -133,12 +143,12 @@ before designing or writing a module.
   `ITSAppUsesNonExemptEncryption` = `NO`, portrait as the only orientation, and
   no background mode and no usage description; the app has no entitlements file.
 
-The four modules compile in Swift language mode 6 with warnings as errors.
+The five modules compile in Swift language mode 6 with warnings as errors.
 Spec E-01, "Layout" and "Project settings"; spec E-02, "Modules".
 
 | Modules | Made real by |
 |---|---|
-| `ContractSuite`, the fake source in `SourceFake`, `FeatureSoundCheck`, the first part of `PlayerCore` | E-02 (its "Modules"), with ADR-0003 and `CONTRACTS.md` |
+| The fake source in `SourceFake`, `FeatureSoundCheck`, the first part of `PlayerCore` | E-02 (its "Modules"), with ADR-0003 and `CONTRACTS.md` |
 | `DesignSystem`, `SkinRetro` | E-05 |
 | `CarPlayUI` | E-09 |
 | `SourceTelegram`, in its own package `Packages/SourceTelegram` | Stage 3 of `v0.1.0`, "Telegram reads" |
