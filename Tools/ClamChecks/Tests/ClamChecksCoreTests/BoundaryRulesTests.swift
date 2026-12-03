@@ -3,17 +3,18 @@ import Testing
 
 @testable import ClamChecksCore
 
-/// AC2, AC3 and AC5 of #75 and C5 of the spec of E-01, the cases about imports: they run on the
-/// source text that a test gives, with the subject (a target, the app or the UI tests) that a test
-/// names, and need no manifest.
+/// AC2, AC3 and AC5 of #75 and C5 of the spec of E-01, and C2 and C15 of the spec of E-02 (#100),
+/// the cases about imports and the table: they run on the source text that a test gives, with the
+/// subject (a target, the app or the UI tests) that a test names, and need no manifest.
 @Suite struct BoundaryRulesTests {
   private static let projectModules: Set<String> = [
     "SourceAPI", "SourceFake", "SourceTelegram", "LibraryCore", "PlayerCore", "PositionStore",
     "ListeningCore", "Localization", "DesignSystem", "SkinRetro", "FeatureAbout", "FeatureOther",
-    "CarPlayUI", "SupportKit",
+    "CarPlayUI", "SupportKit", "ContractSuite",
   ]
 
-  /// A row for a module made for tests, which no row of ADR-0002 is.
+  /// A row for a module made for tests that no row of ADR-0002 names, so that the rule of the mark
+  /// is proved apart from the one row of the repository that carries it (`ContractSuite`).
   private static let supportRow = LayerRow(
     layer: "Test support", modules: [.exact("SupportKit")], mayImport: .only([.exact("SourceAPI")]),
     neverImportsFrameworks: [], deniedImports: [], madeForTests: true)
@@ -145,7 +146,8 @@ import Testing
   }
 
   @Test(arguments: [
-    "SourceAPI", "SourceFake", "Localization", "DesignSystem", "SkinRetro", "FeatureAbout",
+    "SourceAPI", "ContractSuite", "SourceFake", "Localization", "DesignSystem", "SkinRetro",
+    "FeatureAbout",
   ])
   func carPlayFailsInEveryRowButTheCarScreenAndTheApp(module: String) {
     #expect(messages("import CarPlay\n", by: target(module)).count == 1, "\(module)")
@@ -362,13 +364,71 @@ import Testing
         == [])
   }
 
-  @Test func theTableOfTheRepositoryMarksNoModule() {
-    // Without the mark every project module is judged by its row alone.
-    #expect(messages("import SupportKit\n", by: target("FeatureAbout")).count == 1)
+  @Test func theTableOfTheRepositoryMarksExactlyTheRowOfContractSuite() throws {
+    // ADR-0002 says it of a row after the semicolon of the column "May import from the project".
+    let said = try adrRemarks().map { $0.contains("only test targets depend on it") }
+    #expect(said == LayerTable.adr0002.rows.map(\.madeForTests))
     #expect(
-      messages("import SupportKit\n", by: target("FeatureAbout")).first?.hasPrefix(
-        "the layer table of ADR-0002") == true)
-    #expect(LayerTable.adr0002.rows.allSatisfy { !$0.madeForTests })
+      LayerTable.adr0002.rows.filter(\.madeForTests).map(\.modules) == [[.exact("ContractSuite")]])
+    #expect(LayerTable.adr0002.row(forModule: "ContractSuite")?.layer == "Contract")
+    // A module that no row names is judged by the row of the subject alone.
+    #expect(
+      messages("import SupportKit\n", by: target("FeatureAbout")) == [
+        "the layer table of ADR-0002: target FeatureAbout imports SupportKit, which the layer Phone "
+          + "screens may not import"
+      ])
+  }
+
+  // MARK: C2 of E-02: `ContractSuite`, with the table of the repository
+
+  @Test(arguments: [
+    "SourceAPI", "SourceFake", "SourceTelegram", "LibraryCore", "ListeningCore", "Localization",
+    "SkinRetro", "FeatureAbout", "CarPlayUI",
+  ])
+  func aLibraryTargetThatImportsContractSuiteFails(module: String) {
+    #expect(
+      messages("import ContractSuite\n", by: target(module)) == [
+        "target \(module) imports ContractSuite, a module made for tests, and is no test target"
+      ])
+    #expect(
+      messages("@testable import ContractSuite\n", by: target(module)).first?.contains(
+        "a module made for tests") == true)
+  }
+
+  @Test func aTestTargetAndTheUITestsImportContractSuiteWhateverTheirRowSays() {
+    // The row of the contract imports nothing, the rows of a source and of a Core module import
+    // only `SourceAPI`, and the row of a skin only `DesignSystem`.
+    for name in [
+      "SourceAPITests", "SourceFakeTests", "SourceTelegramTests", "LibraryCoreTests",
+      "FeatureAboutTests", "SkinRetroTests", "CarPlayUITests",
+    ] {
+      #expect(messages("import ContractSuite\n", by: testTarget(name)) == [], "\(name)")
+    }
+    #expect(
+      messages(
+        "@testable import ContractSuite\nimport SourceAPI\n", by: testTarget("ContractSuiteTests"))
+        == [])
+    #expect(messages("import ContractSuite\nimport XCTest\n", by: .uiTests) == [])
+  }
+
+  @Test func contractSuiteIsHeldToItsOwnRow() {
+    #expect(
+      messages(
+        "import Foundation\nimport SourceAPI\nimport Testing\nimport XCTest\n",
+        by: target("ContractSuite")) == [])
+    #expect(
+      messages("import LibraryCore\n", by: target("ContractSuite")) == [
+        "the layer table of ADR-0002: target ContractSuite imports LibraryCore, which the layer "
+          + "Contract may not import"
+      ])
+    #expect(
+      messages("import SourceFake\n", by: target("ContractSuite")) == [
+        "rule 1 of ADR-0002: target ContractSuite imports the concrete source SourceFake"
+      ])
+    // Its test target is held to the same row, as every test target is held to the row of its
+    // module, and uses `SourceFake` by the exception for tests.
+    #expect(messages("import SourceFake\n", by: testTarget("ContractSuiteTests")) == [])
+    #expect(messages("import LibraryCore\n", by: testTarget("ContractSuiteTests")).count == 1)
   }
 
   // MARK: Looking up a row
@@ -415,20 +475,30 @@ import Testing
 
   // MARK: AC5: the table
 
-  /// The modules of a row of the table of ADR-0002, as that document gives them: the names in
-  /// back quotes, and a name that ends with an ellipsis as the start of a name.
-  private func adrRows() throws -> [(layer: String, modules: [ModuleSelector])] {
+  /// The cells of every row of the table of ADR-0002, "The graph", in its order; the first cell is
+  /// the empty text before the first bar.
+  private func adrTable() throws -> [[String]] {
     let text = try RepositoryFile.read("docs/architecture/adr/0002-modules-and-boundaries.md")
     let lines = text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
     let header = try #require(lines.firstIndex { $0.hasPrefix("| Layer | Modules |") })
-    var rows: [(layer: String, modules: [ModuleSelector])] = []
+    var rows: [[String]] = []
     for line in lines[(header + 2)...] {
       guard line.hasPrefix("|") else {
         break
       }
-      let cells = line.split(separator: "|", omittingEmptySubsequences: false).map {
-        $0.trimmingCharacters(in: .whitespaces)
-      }
+      rows.append(
+        line.split(separator: "|", omittingEmptySubsequences: false).map {
+          $0.trimmingCharacters(in: .whitespaces)
+        })
+    }
+    return rows
+  }
+
+  /// The modules of a row of the table of ADR-0002, as that document gives them: the names in
+  /// back quotes, and a name that ends with an ellipsis as the start of a name.
+  private func adrRows() throws -> [(layer: String, modules: [ModuleSelector])] {
+    var rows: [(layer: String, modules: [ModuleSelector])] = []
+    for cells in try adrTable() {
       var modules: [ModuleSelector] = []
       for (position, part) in cells[2].split(separator: "`", omittingEmptySubsequences: false)
         .enumerated() where position % 2 == 1
@@ -454,17 +524,8 @@ import Testing
   /// `everything`, or a list of names in back quotes (a module) and bare words (a layer), which
   /// may end with a remark after a semicolon.
   private func adrMayImport() throws -> [ImportAllowance] {
-    let text = try RepositoryFile.read("docs/architecture/adr/0002-modules-and-boundaries.md")
-    let lines = text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
-    let header = try #require(lines.firstIndex { $0.hasPrefix("| Layer | Modules |") })
     var column: [ImportAllowance] = []
-    for line in lines[(header + 2)...] {
-      guard line.hasPrefix("|") else {
-        break
-      }
-      let cells = line.split(separator: "|", omittingEmptySubsequences: false).map {
-        $0.trimmingCharacters(in: .whitespaces)
-      }
+    for cells in try adrTable() {
       let cell = String(try #require(cells[3].split(separator: ";").first))
       switch cell {
       case "nothing": column.append(.only([]))
@@ -481,23 +542,41 @@ import Testing
     return column
   }
 
-  @Test func theTableHoldsTheMayImportColumnOfAdr0002ForEveryRow() throws {
-    let expected = try adrMayImport()
-    #expect(expected.count == 9)
-    #expect(LayerTable.adr0002.rows.count == 9)
-    for (row, adr) in zip(LayerTable.adr0002.rows, expected) {
-      #expect(row.mayImport == adr, "\(row.layer): \(row.modules)")
+  /// The remark of the column "May import from the project" of the table of ADR-0002, row by row:
+  /// the text after the first semicolon, or nothing.
+  private func adrRemarks() throws -> [String] {
+    try adrTable().map { cells in
+      cells[3].split(separator: ";", maxSplits: 1).dropFirst().first.map {
+        $0.trimmingCharacters(in: .whitespaces)
+      } ?? ""
     }
   }
 
-  @Test func theTableHoldsTheNineRowsOfAdr0002InItsOrder() throws {
+  @Test func theTableHoldsTheMayImportColumnOfAdr0002ForEveryRow() throws {
+    let expected = try adrMayImport()
+    #expect(expected.count == 10)
+    #expect(LayerTable.adr0002.rows.count == 10)
+    for (row, adr) in zip(LayerTable.adr0002.rows, expected) {
+      #expect(row.mayImport == adr, "\(row.layer): \(row.modules)")
+    }
+    // The row of `ContractSuite` imports `SourceAPI`, and its remark is no module.
+    #expect(expected.count > 1 && expected[1] == .only([.exact("SourceAPI")]))
+  }
+
+  @Test func theTableHoldsTheTenRowsOfAdr0002InItsOrder() throws {
     let expected = try adrRows()
-    #expect(expected.count == 9)
-    #expect(LayerTable.adr0002.rows.count == 9)
+    #expect(expected.count == 10)
+    #expect(LayerTable.adr0002.rows.count == 10)
     for (row, adr) in zip(LayerTable.adr0002.rows, expected) {
       #expect(row.layer == adr.layer)
       #expect(row.modules == adr.modules, "\(adr.layer)")
     }
+    // The second row of the layer "Contract" comes right after the row of `SourceAPI`.
+    #expect(LayerTable.adr0002.rows.prefix(2).map(\.layer) == ["Contract", "Contract"])
+    #expect(
+      LayerTable.adr0002.rows.prefix(2).map(\.modules) == [
+        [.exact("SourceAPI")], [.exact("ContractSuite")],
+      ])
   }
 
   @Test func theTableHoldsTheExceptionsForTestsOfRules1And2() {
@@ -511,12 +590,10 @@ import Testing
       LayerTable.adr0002.concreteLayers.map(\.rule) == [1, 2])
   }
 
-  @Test func theTableHasNoRowForAModuleOfAProposedAdr() {
-    // ADR-0003 and ADR-0004 are proposals: nothing of them is in the table.
-    #expect(LayerTable.adr0002.row(forModule: "ContractSuite") == nil)
-    for row in LayerTable.adr0002.rows {
-      #expect(!row.modules.contains(.exact("ContractSuite")))
-    }
+  @Test func theTableHoldsNothingOfAdr0004Yet() {
+    // ADR-0004, accepted on 2026-12-02, changes the table with E-13 and with the epic of the
+    // SQLite wrapper (its "What this changes in ADR-0002"): until then `ListeningCore` and the
+    // phone screens import what they imported before it.
     let listening = LayerTable.adr0002.rows.first { $0.modules.contains(.exact("ListeningCore")) }
     #expect(
       listening?.mayImport
@@ -541,6 +618,7 @@ import Testing
     #expect(banned("ListeningCore") == ["SwiftUI", "UIKit", "CarPlay"])
     #expect(banned("FeatureAbout") == ["CarPlay"])
     #expect(banned("SourceAPI") == ["CarPlay"])
+    #expect(banned("ContractSuite") == ["CarPlay"])
     #expect(banned("SourceTelegram") == ["CarPlay"])
     #expect(banned("Localization") == ["CarPlay"])
     #expect(banned("DesignSystem") == ["CarPlay"])

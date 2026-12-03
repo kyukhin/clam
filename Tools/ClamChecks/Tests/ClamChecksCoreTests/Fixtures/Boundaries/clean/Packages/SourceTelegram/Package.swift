@@ -12,6 +12,9 @@ let package = Package(
     .target(
       name: "SourceTelegram",
       dependencies: [.product(name: "SourceAPI", package: "ClamKit")]),
-    .testTarget(name: "SourceTelegramTests", dependencies: ["SourceTelegram"]),
+    // Rule 7: the test target depends on ClamKit for `ContractSuite` as well.
+    .testTarget(
+      name: "SourceTelegramTests",
+      dependencies: ["SourceTelegram", .product(name: "ContractSuite", package: "ClamKit")]),
   ]
 )

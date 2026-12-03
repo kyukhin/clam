@@ -322,17 +322,18 @@ No background mode, no entitlement and no usage description is added.
 - **`boundaries`** (E-01, T6): the check holds the rules of ADR-0002 for the
   five modules, each in the layer of "Modules", and one new rule: only test
   targets depend on `ContractSuite`. Its data,
-  `Tools/ClamChecks/Sources/ClamChecksCore/LayerTable.swift`, holds the nine
-  rows of the table of ADR-0002 and has the mark for a module made for tests,
-  which no row carries yet (spec E-01, "What `boundaries` holds").
-  `SourceAPI`, `SourceFake`, `PlayerCore` and `FeatureSoundCheck` fit rows
-  that exist; `ContractSuite` fits none. The ticket that adds its row, in the
-  Contract layer and with the mark, changes in the same change what ADR-0003
-  changes in ADR-0002 (the row of `ContractSuite` in its table and its graph,
-  and rule 7), the tests of `BoundaryRulesTests` that compare that table with
-  the data or say that no row is marked or is for `ContractSuite`, and the
-  "History" of ADR-0002. The tool tests compare the table with the data, so
-  the two change together, and `make check` stays green (C15). What ADR-0004
+  `Tools/ClamChecks/Sources/ClamChecksCore/LayerTable.swift`, holds the ten
+  rows of the table of ADR-0002, and the row of `ContractSuite`, in the
+  Contract layer, is the one with the mark for a module made for tests
+  (spec E-01, "What `boundaries` holds"). `SourceAPI`, `ContractSuite`,
+  `SourceFake`, `PlayerCore` and `FeatureSoundCheck` fit rows that exist.
+  The ticket that added the row of `ContractSuite`, with the mark (T2),
+  changed in the same change what ADR-0003 changes in ADR-0002 (the row of
+  `ContractSuite` in its table and its graph, and rule 7), the tests of
+  `BoundaryRulesTests` that compare that table with the data or said that no
+  row was marked or was for `ContractSuite`, and the "History" of ADR-0002.
+  The tool tests compare the table with the data, so the two change
+  together, and `make check` stays green (C15). What ADR-0004
   changes in the table is not part of this epic (ADR-0004, "What this
   changes in ADR-0002").
 - **`dependencies`** (E-01, T5): `Config/allowed-dependencies.txt` stays
@@ -386,7 +387,7 @@ T9, with T7 and T8 before it.
 | No. | Acceptance criterion | Ticket | Proved by |
 |---|---|---|---|
 | C1 | `SourceAPI` declares what `CONTRACTS.md`, "Declarations", declares and imports Foundation only. It builds in language mode 6 without a warning. The identifier types encode to a plain string and decode back | — | QA reads the module against `CONTRACTS.md`; `make check`; the `compat` job for Xcode 26.6; unit (`SourceAPITests`): `IdentifierCodingTests` (each of the six identifiers is a plain JSON string and decodes back; an object with `rawValue` decodes into none), `ContractUsabilityTests` (an actor and a stream that conform, every method called through `any MediaSource` and `any MediaStream`, every error caught as a `SourceError` without a cast), `DeclarationTests` |
-| C2 | The boundary check of E-01 passes on the repository with the five modules, each held to the layer that "Modules" names. It fails when a target that is not a test target depends on `ContractSuite`. No target except the app target and test targets depends on `SourceFake`. `Config/allowed-dependencies.txt` has no entry. The table of ADR-0002 changes with the data of the check: C15 | — | tool tests: a fixture for the new rule, kept as T6 of E-01 keeps the fixtures of the check; `make lint` on the repository |
+| C2 | The boundary check of E-01 passes on the repository with the five modules, each held to the layer that "Modules" names. It fails when a target that is not a test target depends on `ContractSuite`. No target except the app target and test targets depends on `SourceFake`. `Config/allowed-dependencies.txt` has no entry. The table of ADR-0002 changes with the data of the check: C15 | — | tool tests: a fixture for the new rule, kept as T6 of E-01 keeps the fixtures of the check; `make lint` on the repository. T2: `BoundariesCheckTests` on the stored fixture `contract-suite`, read with the table of the repository: `aLibraryTargetThatDependsOnContractSuiteFails` (directly and through another library), `aLibraryTargetThatImportsContractSuiteFails`, `aTestTargetThatDependsOnContractSuiteAndImportsItPasses` (also `SourceAPITests`, whose row imports nothing, and the UI tests), and the control `theMarkIsWhatTheCasesOfContractSuiteTurnOn`; on the fixture `clean`, which has `ContractSuite` and test targets that use it: `aCleanFixtureWithAModuleInEveryRowPasses`, `theCleanFixtureHasAModuleInEveryRowOfTheTable`, `theTelegramSourceMayNotDependOnContractSuiteButItsTestTargetMay`. `BoundaryRulesTests` on source text with the table of the repository: `aLibraryTargetThatImportsContractSuiteFails`, `aTestTargetAndTheUITestsImportContractSuiteWhateverTheirRowSays`, `contractSuiteIsHeldToItsOwnRow` |
 | C3 | `ContractSuite` has a case for every row of the table in `CONTRACTS.md`, "The contract suite". Every case fails on a source that breaks its rule | — | unit (`ContractSuiteTests`): for every case a source that breaks that rule and nothing else |
 | C4 | `FakeSource` passes every case of the suite, the optional ones included | — | contract test on `SourceFake`: one parameterized test over the list of cases |
 | C5 | The standard catalog holds the two books of "The fake source". `collections()` returns the books of a catalog in its order: for the standard catalog "Sound check" first and "Twelve hours" second. The 12-hour track reports 345,600,000 bytes, and a read at any offset returns the bytes of the test sound at that offset modulo 240,000 | — | unit: `theStandardCatalogListsSoundCheckFirst`, and a catalog of three books in a chosen order listed in that order; reads at the first byte, across the joint of two repetitions and at the last byte |
@@ -399,7 +400,7 @@ T9, with T7 and T8 before it.
 | C12 | On kyukhin's phone, in a build from TestFlight, the test sound is heard, and it stops and stays stopped when Clam leaves the screen, when the phone is locked, at a call and when the headphones are disconnected | — | by hand on the device, kyukhin, steps below |
 | C13 | A pause that the minimal player did not ask for leads to idle, and nothing plays again by itself: when the system player under it is paused from outside, as the system does at an interruption and when the headphones are pulled out, the state is idle, the track is freed, and a later play of that system player starts no sound | — | unit (`PlayerCoreTests`) on the simulator, at volume 0. On the phone: steps 6 to 8 of C12 |
 | C14 | The five texts of the stub are keys of the String Catalog of `Localization` with an English text each and no other language, so a phone set to Russian or Greek shows English | — | unit (`LocalizationTests`), as `AboutStringsTests` proves it for the lines of E-01 |
-| C15 | The change that adds the row of `ContractSuite` to `LayerTable.swift`, with the mark for a module made for tests, also changes ADR-0002 as ADR-0003 says: the row of `ContractSuite` in the Contract layer of its table, on which only test targets depend, the graph, and rule 7. In the same change the tests of `BoundaryRulesTests` that compare the table with the data, or say that no row is marked or is for `ContractSuite`, follow, and ADR-0002 gets a line in its "History" that names ADR-0003. Nothing of ADR-0004 enters the table or the data. `make test-tools` and `make check` pass | — | `make check`; QA reads ADR-0002 against ADR-0003, and `LayerTable.swift` and its tests against ADR-0002 |
+| C15 | The change that adds the row of `ContractSuite` to `LayerTable.swift`, with the mark for a module made for tests, also changes ADR-0002 as ADR-0003 says: the row of `ContractSuite` in the Contract layer of its table, on which only test targets depend, the graph, and rule 7. In the same change the tests of `BoundaryRulesTests` that compare the table with the data, or say that no row is marked or is for `ContractSuite`, follow, and ADR-0002 gets a line in its "History" that names ADR-0003. Nothing of ADR-0004 enters the table or the data. `make test-tools` and `make check` pass | — | `make check`; QA reads ADR-0002 against ADR-0003, and `LayerTable.swift` and its tests against ADR-0002. T2: `BoundaryRulesTests`: `theTableHoldsTheTenRowsOfAdr0002InItsOrder`, `theTableHoldsTheMayImportColumnOfAdr0002ForEveryRow`, `theTableOfTheRepositoryMarksExactlyTheRowOfContractSuite` (the rows that ADR-0002 says only test targets depend on are the marked rows), `theTableHoldsNothingOfAdr0004Yet`, `theFrameworkBansAreTheNeverEntriesAndCarPlay`, `theTableFileHoldsNoLogic`; `BoundariesCheckTests`: `supportKitFitsNoRowOfTheTableOfTheRepositoryAndIsNotMarked` |
 
 C12, by hand, in a build of the tree of the last ticket, delivered on
 kyukhin's word (E-01, "Getting a build into TestFlight"):
@@ -610,3 +611,10 @@ about the texts of the stub. Question 4 builds no screen at all.
     C9, step 4), so that spec stays `approved`.
 - 2026-12-03: #99 (T1) adds `SourceAPI`; C1 names its tests. Nothing else
   changes.
+- 2026-12-03: T2 (#100) implemented: the row of `ContractSuite`, with the
+  mark for a module made for tests, is in the table of ADR-0002 and in
+  `LayerTable.swift`. "Checks", the bullet `boundaries`, said that the data
+  holds nine rows and the mark "which no row carries yet" and that
+  `ContractSuite` fits no row; it now says what is true after T2. The cells
+  "Proved by" of C2 and C15 name the tests. The decision of 2026-12-02
+  about this ticket stays as it is, and the status stays `approved`.

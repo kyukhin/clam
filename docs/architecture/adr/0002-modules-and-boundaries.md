@@ -69,12 +69,13 @@ Skins           SkinRetro, later Skin…
 UI resources    DesignSystem, Localization
 Core            ListeningCore ──► LibraryCore, PlayerCore, PositionStore
 Sources         SourceFake, SourceTelegram, later Source…
-Contract        SourceAPI
+Contract        SourceAPI, ContractSuite
 ```
 
 | Layer | Modules | May import from the project | Frameworks |
 |---|---|---|---|
 | Contract | `SourceAPI` | nothing | Foundation |
+| Contract | `ContractSuite` | `SourceAPI`; only test targets depend on it | Foundation |
 | Sources | `SourceFake`, `SourceTelegram`, later `Source…` | `SourceAPI` | Foundation and the source's own libraries from the table in ADR-0001 |
 | Core | `LibraryCore`, `PlayerCore`, `PositionStore` | `SourceAPI` | Never SwiftUI, UIKit or CarPlay |
 | Core | `ListeningCore` | `SourceAPI`, `LibraryCore`, `PlayerCore`, `PositionStore` | Never SwiftUI, UIKit or CarPlay |
@@ -87,6 +88,8 @@ Contract        SourceAPI
 What each module is for:
 
 - `SourceAPI`: the `MediaSource` contract and its types (ADR-0003).
+  `ContractSuite`: the cases every source has to pass (ADR-0003;
+  `CONTRACTS.md`, "The contract suite"); only test targets depend on it.
 - `SourceFake`: a source with bundled files, for tests and development.
   `SourceTelegram`: Telegram through TDLib; the only module that links TDLib.
   A Telegram gateway or S3 later is one more `Source…` module.
@@ -135,8 +138,9 @@ What each module is for:
 7. **Packages.** `Packages/ClamKit` holds every module except the Telegram
    source. `Packages/SourceTelegram`, created in stage 3 of `v0.1.0`, holds
    `SourceTelegram` and the TDLib binary and depends on `ClamKit` only for
-   `SourceAPI`. The manifest of `ClamKit` declares no dependency on that
-   package; SwiftPM would allow one (L4), so the boundary check fails on it.
+   `SourceAPI`, and its test target for `ContractSuite` as well. The
+   manifest of `ClamKit` declares no dependency on that package; SwiftPM
+   would allow one (L4), so the boundary check fails on it.
    `ClamKit` builds and tests without downloading TDLib.
 8. **Growing.** A new module that fits a layer and its row above (a new
    `Feature…`, `Source…` or `Skin…`) is added by the spec of its epic. A new
@@ -215,3 +219,12 @@ What appears:
   may use that module, and no other test target may. The sentence is the one
   ADR-0006 gives. Nothing else changes: the graph, the layers and the other
   rules stand, and the status stays `accepted`.
+- 2026-12-03: the two changes of ADR-0003, accepted by kyukhin on
+  2026-12-02 ("What this changes in ADR-0002"), made by ticket #100 of E-02
+  together with the data of the boundary check and its tests. "The graph":
+  the Contract layer has a second row, `ContractSuite`, which may import
+  `SourceAPI` and on which only test targets depend; the diagram and "What
+  each module is for" name it. Rule 7: the test target of
+  `Packages/SourceTelegram` depends on `ClamKit` for `ContractSuite` as
+  well. Nothing of ADR-0004 is in the table yet. Nothing else changes, and
+  the status stays `accepted`.
