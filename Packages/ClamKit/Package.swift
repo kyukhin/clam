@@ -17,6 +17,7 @@ let package = Package(
     .library(name: "Localization", targets: ["Localization"]),
     .library(name: "FeatureAbout", targets: ["FeatureAbout"]),
     .library(name: "SourceAPI", targets: ["SourceAPI"]),
+    .library(name: "SourceFake", targets: ["SourceFake"]),
   ],
   targets: [
     .target(
@@ -48,6 +49,19 @@ let package = Package(
     .testTarget(
       name: "SourceAPITests",
       dependencies: ["SourceAPI"],
+      swiftSettings: strictSettings
+    ),
+    // The fake source; so far the test sound, copied byte for byte. Only the app target and test
+    // targets depend on it (ADR-0002, rule 1). Spec: docs/specs/E-02-source-contract.md,
+    // "Modules" and "The test sound".
+    .target(
+      name: "SourceFake",
+      resources: [.copy("Resources/scale.mp3")],
+      swiftSettings: strictSettings
+    ),
+    .testTarget(
+      name: "SourceFakeTests",
+      dependencies: ["SourceFake"],
       swiftSettings: strictSettings
     ),
   ],
