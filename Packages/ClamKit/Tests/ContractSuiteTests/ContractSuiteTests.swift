@@ -24,10 +24,19 @@ import Testing
           + " | [MS-16, MS-17, MS-19]",
         "Keys are unique, and equal in a second listing and in a second instance | [ID-1, ID-2]",
         "A second instance accepts the refs of the first | [ID-6]",
+        "`open` reports the size of the file and the revision of the listing | [MS-20]",
+        "Reading from the first byte to the last gives the file | [MS-21]",
+        "Reads at chosen offsets, in any order and at the same time, give the right bytes"
+          + " | [MS-1, MS-23]",
+        "A range outside the file | [MS-22]",
         "A collection and a track that are gone | [MS-16, MS-20]",
+        "A call from a cancelled task | [MS-4]",
         "A collection without audio (optional) | [MS-16]",
+        "The file is replaced (optional) | [MS-24, ID-4, ID-5]",
+        "The sign-in script (optional) | [MS-9, MS-10, MS-11]",
       ])
-    let needs: [FixturePart?] = Array(repeating: nil, count: 8) + [.collectionWithoutAudio]
+    let needs: [FixturePart?] =
+      Array(repeating: nil, count: 13) + [.collectionWithoutAudio, .replaceHook, .signInScript]
     #expect(MediaSourceContract.cases.map(\.needs) == needs)
   }
 
@@ -39,18 +48,23 @@ import Testing
     #expect(Set(MediaSourceContract.cases.map(\.id)).count == MediaSourceContract.cases.count)
   }
 
-  @Test func aFixtureWithoutACollectionWithoutAudioLeavesOutTheCaseThatNeedsIt() {
+  @Test(arguments: FixturePart.allCases)
+  func aFixtureWithoutAnOptionalPartLeavesOutOnlyTheCaseThatNeedsIt(_ part: FixturePart) {
     let all = MediaSourceContract.cases.map(\.name)
-    let fixture = Self.fixture(fault: nil, emptyCollection: false)
+    let fixture = Self.fixture(fault: nil, without: part)
+    let needing: [FixturePart: String] = [
+      .collectionWithoutAudio: "A collection without audio (optional)",
+      .replaceHook: "The file is replaced (optional)",
+      .signInScript: "The sign-in script (optional)",
+    ]
 
-    #expect(fixture.optionalParts.isEmpty)
+    #expect(fixture.optionalParts == Set(FixturePart.allCases).subtracting([part]))
     #expect(
-      MediaSourceContract.cases(for: fixture).map(\.name)
-        == all.filter { $0 != "A collection without audio (optional)" })
+      MediaSourceContract.cases(for: fixture).map(\.name) == all.filter { $0 != needing[part] })
   }
 
   @Test func aFixtureWithEveryOptionalPartRunsTheWholeList() {
-    let fixture = Self.fixture(fault: nil, everyOptionalPart: true)
+    let fixture = Self.fixture(fault: nil)
 
     #expect(fixture.optionalParts == Set(FixturePart.allCases))
     #expect(
@@ -70,7 +84,9 @@ import Testing
   /// row when a call on its way breaks that rule; those are listed here, each with its fault.
   @Test func everyRuleOfEveryCaseHasAFault() {
     let alsoNamed: [String: Set<ContractRule>] = [
-      "A second instance accepts the refs of the first": [.id2]
+      "A second instance accepts the refs of the first": [.id2],
+      "A range outside the file": [.ms21],
+      "The file is replaced (optional)": [.ms20, .ms21],
     ]
     let names = Set(MediaSourceContract.cases.map(\.name))
     #expect(Set(Fault.allCases.map(\.brokenCase)) == names)
@@ -97,15 +113,18 @@ import Testing
     #expect(violation?.rule == fault.rule, "\(String(describing: violation))")
   }
 
+  /// Each case runs on a fixture of its own, as in the test of the case of the fault, so that the
+  /// instances one case makes do not count for another.
   @Test(arguments: Fault.allCases)
   func everyOtherCasePassesOnTheFaultySource(_ fault: Fault) async {
-    let fixture = Self.fixture(fault: fault)
-    let others = MediaSourceContract.cases(for: fixture).filter { $0.name != fault.brokenCase }
+    let others = MediaSourceContract.cases(for: Self.fixture(fault: fault)).filter {
+      $0.name != fault.brokenCase
+    }
 
     #expect(others.count == MediaSourceContract.cases.count - 1)
     for contractCase in others {
       do {
-        try await contractCase.run(on: fixture)
+        try await contractCase.run(on: Self.fixture(fault: fault))
       } catch {
         Issue.record("\(contractCase.name): \(error)")
       }
@@ -122,6 +141,66 @@ import Testing
       } catch {
         Issue.record("\(contractCase.name): \(error)")
       }
+    }
+  }
+
+  /// MS-21 lets a read return fewer bytes than asked: a source whose every read returns at most
+  /// 100 bytes breaks no rule, and every case passes on it.
+  @Test func everyCasePassesOnASourceThatReturnsFewerBytesThanAsked() async {
+    let fixture = Self.fixture(fault: nil, shortReads: true)
+
+    #expect(MediaSourceContract.cases(for: fixture).count == MediaSourceContract.cases.count)
+    for contractCase in MediaSourceContract.cases(for: fixture) {
+      do {
+        try await contractCase.run(on: fixture)
+      } catch {
+        Issue.record("\(contractCase.name): \(error)")
+      }
+    }
+  }
+
+  // MARK: - Reads at the same time
+
+  /// AC4: the case of reads at the same time has every read of its task group under way at once.
+  /// The gate of the fake source holds the reads, and the test opens it only when all twelve
+  /// wait there: six ranges of the sample of 768 bytes, each twice. Then the case reads them once
+  /// more, one after the other, and passes.
+  @Test(.timeLimit(.minutes(1)))
+  func theReadsAtTheSameTimeAreAllUnderWayTogether() async throws {
+    let fake = FakeSource(id: SourceID(rawValue: "fake"), catalog: Self.catalog)
+    let fixture = Self.fixture { fake }
+    let contractCase = try #require(
+      MediaSourceContract.cases.first {
+        $0.name
+          == "Reads at chosen offsets, in any order and at the same time, give the right bytes"
+      })
+    fake.closeGate(for: .read)
+
+    let run = Task { await Self.violation(of: contractCase, on: fixture) }
+    do {
+      try await fake.waitUntilWaiting(12, for: .read)
+    } catch {
+      Issue.record("the twelve reads were not under way together before the time limit")
+    }
+    let waiting = fake.waitingCallCount(for: .read)
+    fake.openGate(for: .read)
+    let violation = await run.value
+
+    #expect(waiting == 12)
+    #expect(violation == nil, "\(String(describing: violation))")
+    #expect(fake.reads.count == 24)
+    #expect(fake.reads.allSatisfy { if case .returned = $0.outcome { true } else { false } })
+  }
+
+  /// The violation `contractCase` throws on `fixture`, or nil when it passes.
+  static func violation(of contractCase: ContractCase, on fixture: ContractFixture) async
+    -> ContractViolation?
+  {
+    do {
+      try await contractCase.run(on: fixture)
+      return nil
+    } catch {
+      return error
     }
   }
 
@@ -152,15 +231,57 @@ import Testing
     return frames + frames
   }()
 
-  /// The fixture of `catalog`, each instance of its source behind `fault`.
+  /// The ref of the sample, "Alpha".
+  static let sampleRef = TrackRef(rawValue: "book/a")
+
+  /// The content the replace hook gives the sample: 3 frames once, 576 bytes, which differ from
+  /// the old bytes from byte 384 on.
+  static let replacedContent = FakeCatalog.Content(frames: 3)
+
+  /// A sign-in of two forms, the second with two fields.
+  static let signIn = FakeSignIn(steps: [
+    FakeSignIn.Step(
+      form: AuthForm(id: "phone", fields: [AuthField(kind: .phoneNumber, detail: nil)]),
+      answers: [.phoneNumber: "+10000000000"]),
+    FakeSignIn.Step(
+      form: AuthForm(
+        id: "code",
+        fields: [
+          AuthField(kind: .oneTimeCode, detail: nil), AuthField(kind: .password, detail: nil),
+        ]),
+      answers: [.oneTimeCode: "24680", .password: "tom"]),
+  ])
+
+  /// A fake source over `catalog` with the sign-in script, signed in: the fixture makes sources
+  /// that are `ready`.
+  static func signedInSource() async -> FakeSource {
+    let source = FakeSource(id: SourceID(rawValue: "fake"), catalog: catalog, signIn: signIn)
+    for step in signIn.steps {
+      try? await source.submit(step.answers, to: step.form.id)
+    }
+    return source
+  }
+
+  /// The fixture of `catalog`, each instance of its source signed in and behind `fault`, with
+  /// every optional part but `missing`.
   static func fixture(
-    fault: Fault?, emptyCollection: Bool = true, everyOptionalPart: Bool = false
+    fault: Fault?, without missing: FixturePart? = nil, shortReads: Bool = false
+  ) -> ContractFixture {
+    let instances = Counter()
+    return fixture(without: missing) {
+      FaultySource(
+        inner: await signedInSource(), fault: fault, number: await instances.next(),
+        shortReads: shortReads)
+    }
+  }
+
+  /// The fixture of `catalog` whose sources `makeSource` makes, with every optional part but
+  /// `missing`.
+  static func fixture(
+    without missing: FixturePart? = nil, makeSource: @escaping ContractFixture.MakeSource
   ) -> ContractFixture {
     ContractFixture(
-      makeSource: {
-        FaultySource(
-          inner: FakeSource(id: SourceID(rawValue: "fake"), catalog: catalog), fault: fault)
-      },
+      makeSource: makeSource,
       storageKind: "fake",
       collection: ExpectedCollection(
         locator: "fake://book", title: "The book",
@@ -175,12 +296,26 @@ import Testing
       missingLocator: "fake://missing",
       missingCollection: CollectionRef(rawValue: "missing"),
       missingTrack: TrackRef(rawValue: "book/missing"),
-      emptyCollectionLocator: emptyCollection || everyOptionalPart ? "fake://silent" : nil,
-      replaceSampleTrack: everyOptionalPart ? { @Sendable _ in Data() } : nil,
-      signInScript: everyOptionalPart
-        ? SignInScript(
-          steps: [SignInScript.Step(fields: [.password], answers: [.password: "right"])],
-          wrongAnswer: SignInScript.WrongAnswer(step: 0, kind: .password, value: "wrong"))
-        : nil)
+      emptyCollectionLocator: missing == .collectionWithoutAudio ? nil : "fake://silent",
+      replaceSampleTrack: missing == .replaceHook ? nil : replaceSample,
+      signInScript: missing == .signInScript
+        ? nil
+        : SignInScript(
+          steps: signIn.steps.map {
+            SignInScript.Step(fields: $0.form.fields.map(\.kind), answers: $0.answers)
+          },
+          wrongAnswer: SignInScript.WrongAnswer(step: 0, kind: .phoneNumber, value: "+19999999999")
+        ))
+  }
+
+  /// The replace hook: "Alpha" gets `replacedContent` in the fake source that `source` is, or
+  /// holds; it returns the new bytes.
+  @Sendable static func replaceSample(in source: any MediaSource) async -> Data {
+    guard let fake = (source as? FaultySource)?.inner ?? source as? FakeSource,
+      (try? fake.changeContent(of: sampleRef, to: replacedContent)) != nil
+    else {
+      return Data()
+    }
+    return (try? TestSound.bytes())?.prefix(Int(replacedContent.byteSize)) ?? Data()
   }
 }

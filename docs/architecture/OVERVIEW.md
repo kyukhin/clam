@@ -116,13 +116,13 @@ before designing or writing a module.
 - `ContractSuite` (layer "Contract", made for tests): the cases every source
   has to pass, `MediaSourceContract.cases`, with the fixture a source's test
   target gives them and `ContractViolation`; what they hold is
-  `CONTRACTS.md`, "The contract suite". It has the cases of finding and
-  identity; the cases of reading, cancellation, a replaced file and sign-in
-  are to come. Of the project it imports `SourceAPI` only, besides
-  Foundation, and no test framework. Only test targets depend on it
-  (ADR-0002, rule 7): `ContractSuiteTests`, which runs the cases on sources
-  that each break one rule, and `SourceFakeTests`, which runs them on the
-  fake source. Spec E-02, "Modules" and "The contract suite".
+  `CONTRACTS.md`, "The contract suite". It has all sixteen cases of that
+  table, in its order, the optional ones included. Of the project it imports
+  `SourceAPI` only, besides Foundation, and no test framework. Only test
+  targets depend on it (ADR-0002, rule 7): `ContractSuiteTests`, which runs
+  the cases on sources that each break one rule, and `SourceFakeTests`, which
+  runs them on the fake source. Spec E-02, "Modules" and "The contract
+  suite".
 - `SourceFake` (layer "Sources"): the fake source `FakeSource`, which conforms
   to `MediaSource` over a `FakeCatalog`, a value of books and tracks whose
   bytes it computes from the test sound, and `FakeCatalog.standard`, "Sound
