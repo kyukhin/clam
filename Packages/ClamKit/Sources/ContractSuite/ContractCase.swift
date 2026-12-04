@@ -71,11 +71,30 @@ public enum MediaSourceContract {
       "A second instance accepts the refs of the first", rules: [.id6],
       body: IdentityCases.aSecondInstanceAcceptsTheRefs),
     ContractCase(
+      "`open` reports the size of the file and the revision of the listing", rules: [.ms20],
+      body: ReadingCases.openReportsTheSizeAndTheRevision),
+    ContractCase(
+      "Reading from the first byte to the last gives the file", rules: [.ms21],
+      body: ReadingCases.readingGivesTheFile),
+    ContractCase(
+      "Reads at chosen offsets, in any order and at the same time, give the right bytes",
+      rules: [.ms1, .ms23], body: ReadingCases.readsInAnyOrderAtTheSameTime),
+    ContractCase(
+      "A range outside the file", rules: [.ms22], body: ReadingCases.aRangeOutsideTheFile),
+    ContractCase(
       "A collection and a track that are gone", rules: [.ms16, .ms20],
       body: FindingCases.aCollectionAndATrackThatAreGone),
     ContractCase(
+      "A call from a cancelled task", rules: [.ms4], body: CallCases.aCallFromACancelledTask),
+    ContractCase(
       "A collection without audio (optional)", rules: [.ms16], needs: .collectionWithoutAudio,
       body: FindingCases.aCollectionWithoutAudio),
+    ContractCase(
+      "The file is replaced (optional)", rules: [.ms24, .id4, .id5], needs: .replaceHook,
+      body: ReadingCases.theFileIsReplaced),
+    ContractCase(
+      "The sign-in script (optional)", rules: [.ms9, .ms10, .ms11], needs: .signInScript,
+      body: CallCases.theSignInScript),
   ]
 
   /// The cases that run on `fixture`, in the order of the table: every case, except those that
