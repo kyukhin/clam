@@ -126,8 +126,14 @@ before designing or writing a module.
 - `SourceFake` (layer "Sources"): the fake source `FakeSource`, which conforms
   to `MediaSource` over a `FakeCatalog`, a value of books and tracks whose
   bytes it computes from the test sound, and `FakeCatalog.standard`, "Sound
-  check" and then "Twelve hours" (spec E-02, "The fake source"); its controls
-  for tests are to come. The test sound is the resource
+  check" and then "Twelve hours" (spec E-02, "The fake source"). Its controls,
+  for tests only and unused by the app target (spec E-02, "The fake source",
+  C6): failures of a kind of call (`FakeSource.Call`), a gate that holds the
+  calls of a kind until the test opens it, changed and removed tracks and
+  books, a sign-in script (`FakeSignIn`) and the end of a session from
+  outside, a source that does not list its collections, and the log of reads
+  (`FakeRead`). Everything that changes is kept under one lock. The test
+  sound is the resource
   `Resources/scale.mp3`, copied byte for byte, and `TestSound`, the access to
   its bytes. Of the project it imports `SourceAPI` only, besides Foundation.
   `scripts/make-test-sound.sh` writes the file again from

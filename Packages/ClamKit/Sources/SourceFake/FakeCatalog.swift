@@ -134,6 +134,57 @@ extension FakeCatalog {
     books.first { $0.id == id }
   }
 
+  /// The track `trackID` of the book `bookID`, or nil.
+  func track(_ trackID: String, in bookID: String) -> Track? {
+    book(bookID)?.tracks.first { $0.id == trackID }
+  }
+
+  /// This catalog with `content` in the track `trackID` of the book `bookID`, everything else
+  /// kept, or nil when there is no such track. For the controls of `FakeSource`.
+  func replacingContent(of trackID: String, in bookID: String, with content: Content)
+    -> FakeCatalog?
+  {
+    guard track(trackID, in: bookID) != nil else {
+      return nil
+    }
+    return changingBook(bookID) { book in
+      Book(
+        id: book.id, title: book.title,
+        tracks: book.tracks.map { track in
+          guard track.id == trackID else {
+            return track
+          }
+          return Track(
+            id: track.id, title: track.title, fileName: track.fileName, mimeType: track.mimeType,
+            content: content)
+        })
+    }
+  }
+
+  /// This catalog without the track `trackID` of the book `bookID`, or nil when there is no such
+  /// track. For the controls of `FakeSource`.
+  func removingTrack(_ trackID: String, from bookID: String) -> FakeCatalog? {
+    guard track(trackID, in: bookID) != nil else {
+      return nil
+    }
+    return changingBook(bookID) { book in
+      Book(id: book.id, title: book.title, tracks: book.tracks.filter { $0.id != trackID })
+    }
+  }
+
+  /// This catalog without the book `bookID`, or nil when there is no such book. For the controls
+  /// of `FakeSource`.
+  func removingBook(_ bookID: String) -> FakeCatalog? {
+    guard book(bookID) != nil else {
+      return nil
+    }
+    return FakeCatalog(books: books.filter { $0.id != bookID })
+  }
+
+  private func changingBook(_ bookID: String, _ change: (Book) -> Book) -> FakeCatalog {
+    FakeCatalog(books: books.map { $0.id == bookID ? change($0) : $0 })
+  }
+
   /// Why `books` make no catalog, or nil when they make one.
   static func problem(in books: [Book]) -> String? {
     var bookIDs = Set<String>()

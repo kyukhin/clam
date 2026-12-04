@@ -8,7 +8,7 @@ import Testing
 /// forms of keys, refs and revisions, the errors of each call and a call from a cancelled task.
 /// Spec E-02, "The fake source", C5; `docs/architecture/CONTRACTS.md`, MS-4, MS-7, MS-10 to MS-20
 /// and ID-1 to ID-6.
-@Suite struct FakeSourceTests {
+@Suite(.timeLimit(.minutes(1))) struct FakeSourceTests {
   // MARK: - The standard catalog
 
   @Test func theStandardCatalogListsSoundCheckFirst() async throws {
