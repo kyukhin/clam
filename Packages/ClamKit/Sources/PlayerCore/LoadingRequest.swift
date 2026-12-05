@@ -5,7 +5,8 @@ import Foundation
 /// of AVFoundation onto it; the tests give a stand-in, because a test cannot make the request of
 /// AVFoundation (spec E-02, C8).
 ///
-/// `StreamLoader` calls every member on the queue of its resource loader, and only there.
+/// `StreamLoader` and `StreamAdapter` call every member on the queue of the resource loader, and
+/// only there.
 protocol LoadingRequest: AnyObject, Sendable {
   /// The same for every object that stands for one request of the player, so a cancel finds the
   /// request it is about.
@@ -16,6 +17,9 @@ protocol LoadingRequest: AnyObject, Sendable {
   var allowedContentTypes: [String]? { get }
   /// The bytes the request asks for, or nil when it asks for none (ADR-0003, V1).
   var requestedRange: RequestedRange? { get }
+  /// True while the request is neither finished nor cancelled: the player waits for it. Read by
+  /// `StreamAdapter.close()`, which finishes the requests the player still waits for.
+  var isOpen: Bool { get }
 
   func setContentInformation(_ information: ContentInformation)
   /// Hands on the next bytes of the range.
