@@ -33,7 +33,7 @@ own the first, the index in `docs/specs/README.md` the second.
 | `App/` | the root | The source of the app target: `ClamApp.swift`, `Info.plist` and `Assets.xcassets` with the placeholder icon, a plain shape of our own that E-05 replaces. See "Modules" |
 | `UITests/` | the root | XCUITest: `AboutScreenUITests` starts the app and finds the three lines of its screen |
 | `Config/` | the root | `Base.xcconfig`, `Debug.xcconfig`, `Release.xcconfig`, `Local.xcconfig.example` and `allowed-dependencies.txt`. The settings of the build live there; the project file names the files. See "Secrets". `allowed-dependencies.txt` lists the third-party code that the check `dependencies` allows: it has no entry, because the app links none (ADR-0001, "The dependency rule"; spec E-01, "Checks") |
-| `Packages/ClamKit` | | The Swift package of the app's modules, no package dependency: `Localization`, `FeatureAbout`, `SourceAPI`, `ContractSuite` and `SourceFake`, each with a test target. See "Modules" |
+| `Packages/ClamKit` | | The Swift package of the app's modules, no package dependency: `Localization`, `FeatureAbout`, `SourceAPI`, `ContractSuite`, `SourceFake` and `PlayerCore`, each with a test target. See "Modules" |
 | `Tools/ClamChecks` | | The check tool `clam-checks`: a Swift package for macOS with tests, no dependency. It has the four commands of E-03: `language`, `whitespace`, `tracked-files` and `secrets`, and the commands `dependencies` and `boundaries` of E-01. `boundaries` holds ADR-0002: its layer table is the one file `Sources/ClamChecksCore/LayerTable.swift`. It also has the command `release-guard` of E-01, which `make lint` does not run: the snapshot id of the tree and the conditions of a delivery (spec E-01, "TestFlight delivery"). Spec E-03, "The check tool"; the exceptions of `whitespace`, what `dependencies` counts and what `boundaries` holds are in spec E-01, "Checks"; the rules are ADR-0002 and ADR-0006 |
 | `.github/workflows/ci.yml` | | The workflow with two jobs for a pull request into `master` and a push to `master`: `check` runs `make check` on the `xcode-27` runner, and `compat` runs `make build test` on the `macos-26` runner with Xcode 26.6. Both keep the result bundles of a failed run. Specs E-03 and E-01, "Checks on GitHub: the second line" |
 | `.coderabbit.yaml` | the root | The settings of the review bot. Spec E-03, "`.coderabbit.yaml`". The bot reads it since 2026-11-29, when kyukhin added `clam` to its installation (#43) |
@@ -98,8 +98,8 @@ K1; #40).
 
 ## Modules
 
-**Exists:** `Localization`, `FeatureAbout`, `SourceAPI`, `ContractSuite` and
-`SourceFake`, in `Packages/ClamKit`.
+**Exists:** `Localization`, `FeatureAbout`, `SourceAPI`, `ContractSuite`,
+`SourceFake` and `PlayerCore`, in `Packages/ClamKit`.
 **Decided,** ADR-0002: the layers, what each module may import, the eight
 rules and how a violation is caught. Read its sections "The graph" and "Rules"
 before designing or writing a module.
@@ -141,6 +141,15 @@ before designing or writing a module.
   and no check and no `make` target runs it. Only the app target and test
   targets may depend on the module (ADR-0002, rule 1); the app target does
   not link it yet. Spec E-02, "Modules" and "The test sound".
+- `PlayerCore` (layer "Core"): the stream adapter, which feeds `AVPlayer`
+  from a `MediaStream` through the resource loader of an asset.
+  `StreamAsset`, an `AVURLAsset`, holds it; `StreamLoader` answers the
+  content information and feeds each range with reads of at most 256 KiB;
+  `StreamFailure` is what the owner of the asset learns when a stream fails.
+  The minimal player is to come. Of the project it imports `SourceAPI`
+  only, besides Foundation, AVFoundation and UniformTypeIdentifiers; its
+  tests use `SourceFake`. The app target does not link it yet. Spec E-02,
+  "Modules" and "The first part of the player".
 - The app target `Clam` (layer "Assembly"), in `App/`: the entry point
   `ClamApp`, with the SwiftUI life cycle, hands `Bundle.main.infoDictionary` to
   `AboutModel` and shows `AboutView`. It links the products `Localization` and
@@ -149,7 +158,7 @@ before designing or writing a module.
   `ITSAppUsesNonExemptEncryption` = `NO`, portrait as the only orientation, and
   no background mode and no usage description; the app has no entitlements file.
 
-The five modules compile in Swift language mode 6 with warnings as errors.
+The six modules compile in Swift language mode 6 with warnings as errors.
 Spec E-01, "Layout" and "Project settings"; spec E-02, "Modules".
 
 | Modules | Made real by |
