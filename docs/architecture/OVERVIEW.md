@@ -57,10 +57,10 @@ the checks of the tool (`language`, `whitespace`, `tracked-files`, `secrets`,
 `make build`, `make test` and `make ui-test` print the Xcode version and run on
 an iPhone simulator that `scripts/pick-simulator.sh` picks from the installed
 ones (it creates none and downloads no runtime): `make build` builds the app,
-Debug; `make test` runs the unit tests of every module of `Packages/ClamKit`;
-`make ui-test` runs the UI tests of the app and, on every way out, shuts the
-simulator down when it was shut down before the run (its boot and wait for the
-simulator are best effort). `make archive` prints the Xcode version and makes a
+Debug; `make test` runs the unit tests of every module of `Packages/ClamKit`
+and `make ui-test` the UI tests of the app. Both boot the simulator and wait
+for it before the run and, on every way out, shut it down when it was shut
+down before the run (the boot and the wait are best effort). `make archive` prints the Xcode version and makes a
 Release archive of the app for a device without signing. All four write their
 output under `DerivedData/` and nothing into `~/Library/Developer/Xcode/Archives/`.
 `make check` prints the Swift version, then runs `make lint`, `make test-tools`,
