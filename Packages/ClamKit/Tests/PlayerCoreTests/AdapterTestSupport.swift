@@ -69,6 +69,17 @@ final class TestRequest: LoadingRequest, Sendable {
     }
   }
 
+  /// True until the adapter finishes the request, with or without an error. The stand-in is never
+  /// cancelled by a player: a test cancels it through the adapter or the loader.
+  var isOpen: Bool {
+    !events.contains { event in
+      switch event {
+      case .finished, .failed, .failedWithAnotherError: true
+      case .contentInformation, .bytes: false
+      }
+    }
+  }
+
   /// How many calls the adapter made on another queue than its own; always 0.
   var callsOffTheQueue: Int { state.withLock { $0.callsOffTheQueue } }
 
