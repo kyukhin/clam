@@ -19,6 +19,7 @@ let package = Package(
     .library(name: "SourceAPI", targets: ["SourceAPI"]),
     .library(name: "ContractSuite", targets: ["ContractSuite"]),
     .library(name: "SourceFake", targets: ["SourceFake"]),
+    .library(name: "PlayerCore", targets: ["PlayerCore"]),
   ],
   targets: [
     .target(
@@ -78,6 +79,20 @@ let package = Package(
     .testTarget(
       name: "SourceFakeTests",
       dependencies: ["SourceFake", "ContractSuite"],
+      swiftSettings: strictSettings
+    ),
+    // The player: for now the stream adapter, which feeds `AVPlayer` from a `MediaStream`. Of the
+    // project it imports `SourceAPI` only (ADR-0002, the Core layer); its tests use the fake
+    // source (ADR-0002, rule 1). Spec: docs/specs/E-02-source-contract.md, "Modules" and "The
+    // first part of the player".
+    .target(
+      name: "PlayerCore",
+      dependencies: ["SourceAPI"],
+      swiftSettings: strictSettings
+    ),
+    .testTarget(
+      name: "PlayerCoreTests",
+      dependencies: ["PlayerCore", "SourceAPI", "SourceFake"],
       swiftSettings: strictSettings
     ),
   ],
