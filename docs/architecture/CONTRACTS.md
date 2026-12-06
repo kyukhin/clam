@@ -1,6 +1,6 @@
 # Contracts
 
-> Status: in force since 2026-12-02, when kyukhin accepted ADR-0003 and ADR-0004 · Updated: 2026-12-02
+> Status: in force since 2026-12-02, when kyukhin accepted ADR-0003 and ADR-0004 · Updated: 2026-12-06
 
 The contracts between the modules of Clam. This file is the reference: the
 declarations and the rules. The reasons are in the ADRs: ADR-0003 (the source
@@ -9,9 +9,11 @@ declaration or of a rule here is a change of the source contract: a new ADR
 and a kyukhin gate (CLAUDE.md, "When to stop and wait for kyukhin", item 2).
 
 The declarations of the source contract are in code, in the module
-`SourceAPI` (`Packages/ClamKit/Sources/SourceAPI/`), and nothing implements
-them yet. The rest of E-02 is to come: the contract suite, the fake source
-and the first part of the player (`docs/specs/E-02-source-contract.md`).
+`SourceAPI` (`Packages/ClamKit/Sources/SourceAPI/`). The fake source,
+`FakeSource` in `SourceFake`, implements them. `ContractSuite` holds the
+sixteen cases of "The contract suite", and the fake source passes every case
+in the regular checks. The stream adapter of `PlayerCore` feeds `AVPlayer`
+from a `MediaStream`. Their spec is `docs/specs/E-02-source-contract.md`.
 Nothing of "Positions" is in code.
 
 ## Words
@@ -325,3 +327,8 @@ comes with E-13. What is fixed now:
 - 2026-12-03: #99 puts "Declarations" into code, in `SourceAPI`; the
   sentence under the title says so instead of "Nothing of this is in code
   yet". No declaration and no rule changes.
+- 2026-12-06: the paragraph under the title said that nothing implements the
+  declarations. It also said that the contract suite, the fake source and
+  the first part of the player are still to come. Tickets #101 to #107 of
+  E-02 built them, and the paragraph now says so. No declaration and no rule
+  changes.

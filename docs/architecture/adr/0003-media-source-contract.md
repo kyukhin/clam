@@ -57,7 +57,7 @@ Assumed, not verified:
 | No. | Assumption | Where it gets verified |
 |---|---|---|
 | A1 | On an iPhone the resource loader behaves as in L3 to L5 | E-02, by hand on the phone, for playing; E-08 for seeking on the phone and for the background; E-12 over the network. ADR-0001 named E-02 for all of this on the fake source (its A3) until 2026-12-02; since then its A3 names E-08 for the seek on the phone and for the background: see "Consequences" |
-| A2 | The declarations compile with Xcode 26.6, the `compat` job of E-01. Typed throws are in Swift since 6.0; there is no Xcode 26 on the Mac today | The first ticket of E-02, on the first run of `compat` |
+| A2 | The declarations compile with Xcode 26.6, the `compat` job of E-01. Typed throws are in Swift since 6.0; there is no Xcode 26 on the Mac today | The first ticket of E-02, on the first run of `compat`. Answered on 2026-12-03: the `compat` job of pull request #111 (#99) passed |
 | A3 | TDLib serves two readers of one file at different offsets only in turns (V4: a new `downloadFile` with another offset ends the one before), and that is enough for the player: in L3 to L5 `AVPlayer` cancelled a range before it asked for the next | E-12 |
 | A4 | A channel id and a message id of Telegram are the same for every account that sees the channel, and a gateway can report them | The ADR before E-10 |
 | A5 | The S3 and gateway columns of the check below come from documentation and general knowledge. No code was written for them | The ADRs of those sources |
@@ -199,26 +199,31 @@ nor a ref: it never crosses the contract.
 
 ### What this changes in ADR-0002
 
-Two places of ADR-0002 change, and nothing else in it. Its text is edited by
-the first ticket of E-02 that changes the data of the boundary check, the
-one that adds the row of `ContractSuite`, marked as made for tests, to
-`Tools/ClamChecks/Sources/ClamChecksCore/LayerTable.swift`. The table of
-ADR-0002, that file and the tool tests that compare the two change in one
-change, with a line in the "History" of ADR-0002 that names this ADR: the
-tool tests compare the table with the data of the check, so the table and
-the data change together. Until that ticket ADR-0002 shows the table as it
-was before this ADR. ADR-0006, accepted on 2026-11-30, changed its rule 2,
-about skins; the two do not touch each other.
+Two places of ADR-0002 change, and nothing else in it. Ticket #100 of E-02,
+the first ticket that changed the data of the boundary check, made both
+changes on 2026-12-03. It added the row of `ContractSuite`, marked as made
+for tests, to `Tools/ClamChecks/Sources/ClamChecksCore/LayerTable.swift`.
+The tool tests compare the table of ADR-0002 with the data of the check, so
+the table and the data change together. The table, that file and the tool
+tests therefore changed in one change, with a line in the "History" of
+ADR-0002 that names this ADR. ADR-0006, accepted on 2026-11-30, changed
+rule 2 of ADR-0002, about skins, and the two ADRs do not touch each other.
 
 - **The layer table.** The Contract layer gets a second module,
   `ContractSuite`: the cases every source has to pass. It imports `SourceAPI`
-  and Foundation. Only test targets depend on it. The boundary check holds
-  that rule with the mark for a module made for tests, which T6 of the spec
-  of E-01 (#75) built; ticket #100 of E-02 added the row of `ContractSuite`,
-  with the mark, to ADR-0002 and to the data of the check, and a fixture
-  for it to the tests of the check. Its name does not start
-  with `Source`, because every `Source…` module except `SourceAPI` is a
-  concrete source to the boundary check and to the review bot.
+  and Foundation, and only test targets depend on it. The boundary check
+  holds that rule with the mark for a module made for tests, which T6 of the
+  spec of E-01 (#75) built. Ticket #100 of E-02 added the row of
+  `ContractSuite`, with the mark, to ADR-0002 and to the data of the check.
+  It also added a fixture for it to the tests of the check. The name
+  `ContractSuite` does not start with `Source`, because every `Source…`
+  module except `SourceAPI` is a concrete source to the boundary check and
+  to the review bot.
+
+  The check does not read what a target of the Xcode project links. So it
+  does not report a link of the app target to `ContractSuite` without an
+  import. Only QA's reading of the project file catches such a link (spec
+  E-01, "The Xcode project").
 - **Rule 7.** It says that `Packages/SourceTelegram` depends on `ClamKit`
   "only for `SourceAPI`". Its test target depends on `ClamKit` for
   `ContractSuite` as well.
@@ -344,3 +349,15 @@ What appears:
   and its fixture and that the need is noted in #60; T6 (#75) built the
   mark, and the bullet now says that #100 added the row and its fixture. No
   decision changes, and the status stays `accepted`.
+- 2026-12-06: small details. No decision changes, and the status stays
+  `accepted`.
+  - "What this changes in ADR-0002" spoke in the future tense. It said that
+    the first ticket of E-02 that changes the data of the boundary check
+    edits ADR-0002. It also said that ADR-0002 shows the old table until
+    then. Ticket #100 made the edit on 2026-12-03, and the paragraph now
+    says so.
+  - The bullet "The layer table" says that the check does not read what the
+    targets of the Xcode project link. The review of pull request #110 asked
+    for this.
+  - Assumption A2 is answered: the `compat` job of pull request #111 (#99)
+    passed on 2026-12-03.
