@@ -20,6 +20,7 @@ let package = Package(
     .library(name: "ContractSuite", targets: ["ContractSuite"]),
     .library(name: "SourceFake", targets: ["SourceFake"]),
     .library(name: "PlayerCore", targets: ["PlayerCore"]),
+    .library(name: "FeatureSoundCheck", targets: ["FeatureSoundCheck"]),
   ],
   targets: [
     .target(
@@ -93,6 +94,19 @@ let package = Package(
     .testTarget(
       name: "PlayerCoreTests",
       dependencies: ["PlayerCore", "SourceAPI", "SourceFake"],
+      swiftSettings: strictSettings
+    ),
+    // The stub of stage 1 that plays the test sound: the model and the view of the one button and
+    // its line. It imports no source; its tests use the fake source (ADR-0002, rule 1). Spec:
+    // docs/specs/E-02-source-contract.md, "Modules" and "The sound check screen".
+    .target(
+      name: "FeatureSoundCheck",
+      dependencies: ["PlayerCore", "SourceAPI", "Localization"],
+      swiftSettings: strictSettings
+    ),
+    .testTarget(
+      name: "FeatureSoundCheckTests",
+      dependencies: ["FeatureSoundCheck", "PlayerCore", "SourceAPI", "SourceFake"],
       swiftSettings: strictSettings
     ),
   ],
