@@ -1,11 +1,13 @@
 # Overview
 
-> As of 2026-12-02. **The first checks and the review of pull requests exist,
-> and so does the app: it builds, runs on a simulator and on kyukhin's phone,
-> and shows its one screen (its name, its version and its build number).**
-> E-03 and E-01 are implemented. The repository holds
-> a `Makefile`, the Swift package of the check tool, `Packages/ClamKit` with two
-> modules, and the Xcode project with the app target `Clam` and its UI tests.
+> As of 2026-12-06. **The first checks and the review of pull requests exist,
+> and so does the app. It builds, runs on a simulator and on kyukhin's phone,
+> and shows its one screen: its name, its version and its build number.**
+> E-03 and E-01 are implemented. Of E-02, the source contract, the fake
+> source, the contract suite and the first part of the player exist. The app
+> does not use them yet. The repository holds a `Makefile`, the Swift package
+> of the check tool, `Packages/ClamKit` with six modules, and the Xcode
+> project. The project holds the app target `Clam` and its UI tests.
 > `make testflight` puts a build of the tree into TestFlight on kyukhin's word
 > (spec E-01, "TestFlight delivery"). A build reached the phone that way on
 > 2026-12-02: kyukhin installed it from TestFlight and saw its screen.
@@ -22,13 +24,15 @@ own the first, the index in `docs/specs/README.md` the second.
 |---|---|---|
 | The kit | `CLAUDE.md`, `.claude/agents/`, `.claude/skills/` | The pipeline of roles, its gates and the git rules |
 | Product and plan | `docs/product/PRD.md`; the plan is on GitHub, in `kyukhin/clam`: milestones, an issue for every epic and an issue, a ticket, for every task (CLAUDE.md, "The plan lives on GitHub") | The milestone is `v0.1.0`, the first release to the App Store. The work is in its stage 1, "Skeleton", whose order is E-03, E-01, E-04, E-02, E-09. A milestone is a release to the App Store, named by its version; `wishlist` holds what is not sorted into a release yet. No file of the repository holds the plan or the state of a ticket. These are kyukhin's decisions of 2026-11-28 and 2026-11-29; E-09 joined stage 1, after E-02, on kyukhin's word of 2026-12-02 (spec E-09, "Decisions") |
-| Decisions | `docs/architecture/adr/`: ADR-0001 (stack), ADR-0002 (modules), ADR-0005 (review), ADR-0006 (the test target of a skin), ADR-0003 (the source contract), ADR-0004 (track identity and the position store) | The first three were accepted on 2026-11-27. ADR-0006 was accepted on 2026-11-30: rule 2 of ADR-0002 has its exception for the test target of a skin. ADR-0003 and ADR-0004 were accepted on 2026-12-02, with the spec of E-02: of their modules only `SourceAPI` (since #99 of E-02) and `SourceFake` (since #101, the test sound only) exist. What they change in the table of ADR-0002 reaches it together with the data of the boundary check, whose tool tests compare the two. What ADR-0003 changes is there since #100 of E-02: the row of `ContractSuite`, made for tests, and rule 7. What ADR-0004 changes still comes with E-13 and with the epic of the SQLite wrapper |
-| Specs | `docs/specs/`: E-01, E-02, E-03, E-04, E-09 | What the tickets of E-03 and of E-01 made exists: the rows below. E-04 rewrites `README.md` and adds `SECURITY.md`: their rows say what of it exists. The index in `docs/specs/README.md` holds the statuses |
+| Decisions | `docs/architecture/adr/`: ADR-0001 (stack), ADR-0002 (modules), ADR-0005 (review), ADR-0006 (the test target of a skin), ADR-0003 (the source contract), ADR-0004 (track identity and the position store) | kyukhin accepted the first three on 2026-11-27 and ADR-0006 on 2026-11-30. ADR-0006 gives rule 2 of ADR-0002 its exception for the test target of a skin. kyukhin accepted ADR-0003 and ADR-0004 on 2026-12-02, with the spec of E-02. Of the modules that the two ADRs name, `SourceAPI`, `ContractSuite`, `SourceFake` and the first part of `PlayerCore` exist, since #99 to #107 of E-02. `PositionStore` does not exist. What the two ADRs change in the table of ADR-0002 reaches it together with the data of the boundary check. The tool tests of the check compare the two. What ADR-0003 changes is there since #100 of E-02: the row of `ContractSuite`, made for tests, and rule 7. What ADR-0004 changes still comes with E-13 and with the epic of the SQLite wrapper |
+| Specs | `docs/specs/`: E-01, E-02, E-03, E-04, E-09 | What the tickets of E-03, E-01 and E-02 made exists: the rows below. E-04 rewrites `README.md` and adds `SECURITY.md`: their rows say what of it exists. The index in `docs/specs/README.md` holds the statuses |
 | `LICENSE` | the root | MIT |
 | `README.md` | the root | Describes Clam: what it is, the four promises, how to contribute, where the security policy is and the license. "Building Clam" and "Your own keys" come with the last ticket of E-04. Spec E-04, "The README" |
 | `SECURITY.md` | the root | The security policy: how to report a vulnerability privately, what counts, which versions get a fix. Spec E-04, "SECURITY.md" |
 | `.gitignore` | the root | Rewritten by #38 for the Swift stack: it holds the patterns of the table of `tracked-files`, by group, and the check holds it in place. Spec E-03, "The four checks" |
 | `Makefile` | the root | `lint`, `format`, `test-tools`, `build`, `test`, `ui-test`, `archive`, `check`, `clean-check`, `testflight`. `lint` and `format` run `swift format` through `scripts/swift-format.sh` with the rules of `.swift-format`; `build`, `test`, `ui-test` and `archive` run `scripts/build.sh`, `scripts/test.sh`, `scripts/ui-test.sh` and `scripts/archive.sh`, and the first three pick the simulator with `scripts/pick-simulator.sh`. `clean-check` runs `scripts/clean-check.sh`, which takes the clean copy from `scripts/clean-copy.sh`; `testflight` runs `scripts/testflight.sh`. Spec E-03, "Commands"; spec E-01, "Commands", "The clean copy" and "TestFlight delivery" |
+| `scripts/` | the root | The shell scripts behind the `make` targets, which the row of the `Makefile` names. No `make` target runs `testflight-tests.sh` or `make-test-sound.sh`. `testflight-tests.sh` tests `testflight.sh` with stand-ins and fakes and is run by hand. `make-test-sound.sh` writes the test sound of E-02 again (see "Modules"). Spec E-01, "Layout" and "Commands". Spec E-02, "The test sound" |
+| `.swift-format` | the root | The rules of `swift format`. `make lint` checks the Swift files of the checked set against them, and `make format` rewrites those files by them. Spec E-01, "Layout" and "Commands" |
 | `Clam.xcodeproj` | the root | The Xcode project, written and kept by hand: the app target `Clam`, the UI test target `ClamUITests`, the shared scheme `Clam`, and `Packages/ClamKit` as a local package. `App/` and `UITests/` are synchronized folders: a new source file needs no project edit. Spec E-01, "Layout" and "Project settings" |
 | `App/` | the root | The source of the app target: `ClamApp.swift`, `Info.plist` and `Assets.xcassets` with the placeholder icon, a plain shape of our own that E-05 replaces. See "Modules" |
 | `UITests/` | the root | XCUITest: `AboutScreenUITests` starts the app and finds the three lines of its screen |
@@ -41,7 +45,10 @@ own the first, the index in `docs/specs/README.md` the second.
 
 `docs/architecture/CONTRACTS.md` exists and is in force since 2026-12-02,
 when kyukhin accepted ADR-0003 and ADR-0004. Its "Declarations" are in code,
-in `SourceAPI`; the rest of E-02 is to come (see "Modules").
+in `SourceAPI`, and `SourceFake` implements them. `ContractSuite` holds the
+sixteen cases of "The contract suite", and the fake source passes all of them
+in `make test`. Nothing of "Positions" is in code. The sound check of E-02 is
+to come (see "Modules").
 `CHANGELOG.md` was created by #54, the first task that changed something for
 the user.
 
@@ -104,6 +111,30 @@ K1; #40).
 rules and how a violation is caught. Read its sections "The graph" and "Rules"
 before designing or writing a module.
 
+The diagram shows the modules that exist and what each one depends on. It
+follows `Packages/ClamKit/Package.swift` and the products that the app target
+links in the Xcode project. An arrow points from a target to the modules it
+depends on. The test targets are below the modules.
+
+```text
+Assembly        Clam (the app target) ──► FeatureAbout, Localization
+
+Phone screens   FeatureAbout   ──► Localization
+UI resources    Localization
+Core            PlayerCore     ──► SourceAPI
+Sources         SourceFake     ──► SourceAPI
+Contract        ContractSuite  ──► SourceAPI     only test targets depend on it
+                SourceAPI
+
+Test targets    LocalizationTests   ──► Localization
+                FeatureAboutTests   ──► FeatureAbout
+                SourceAPITests      ──► SourceAPI
+                ContractSuiteTests  ──► ContractSuite, SourceAPI, SourceFake
+                SourceFakeTests     ──► SourceFake, ContractSuite
+                PlayerCoreTests     ──► PlayerCore, SourceAPI, SourceFake
+                ClamUITests         no module: it starts the app
+```
+
 - `Localization` (layer "UI resources"): the String Catalog
   `Resources/Localizable.xcstrings`, English only until E-06, and the access to
   its strings (`AboutStrings`, and `SoundCheckStrings` for the five texts of
@@ -125,18 +156,19 @@ before designing or writing a module.
   source; its tests use `SourceFake`. The app target does not show the view
   yet. Spec E-02, "On the phone" and "The sound check screen".
 - `SourceAPI` (layer "Contract"): the declarations of `CONTRACTS.md`,
-  "Declarations", and nothing else; nothing implements them yet. It imports
-  Foundation only. The app target does not link it yet. Spec E-02, "Modules".
+  "Declarations", and nothing else. It imports Foundation only. `SourceFake`
+  implements the declarations. The app target does not link `SourceAPI` yet.
+  Spec E-02, "Modules".
 - `ContractSuite` (layer "Contract", made for tests): the cases every source
-  has to pass, `MediaSourceContract.cases`, with the fixture a source's test
-  target gives them and `ContractViolation`; what they hold is
+  has to pass, `MediaSourceContract.cases`, the fixture that a source's test
+  target gives them, and `ContractViolation`. What the cases hold is
   `CONTRACTS.md`, "The contract suite". It has all sixteen cases of that
   table, in its order, the optional ones included. Of the project it imports
   `SourceAPI` only, besides Foundation, and no test framework. Only test
-  targets depend on it (ADR-0002, rule 7): `ContractSuiteTests`, which runs
-  the cases on sources that each break one rule, and `SourceFakeTests`, which
-  runs them on the fake source. Spec E-02, "Modules" and "The contract
-  suite".
+  targets depend on it (ADR-0002, the row of `ContractSuite`), and there are
+  two. `ContractSuiteTests` runs the cases on sources that each break one
+  rule. `SourceFakeTests` runs them on the fake source. Spec E-02, "Modules"
+  and "The contract suite".
 - `SourceFake` (layer "Sources"): the fake source `FakeSource`, which conforms
   to `MediaSource` over a `FakeCatalog`, a value of books and tracks whose
   bytes it computes from the test sound, and `FakeCatalog.standard`, "Sound
@@ -185,11 +217,11 @@ Spec E-01, "Layout" and "Project settings"; spec E-02, "Modules".
 
 | Modules | Made real by |
 |---|---|
-| The fake source in `SourceFake`, `FeatureSoundCheck`, the first part of `PlayerCore` | E-02 (its "Modules"), with ADR-0003 and `CONTRACTS.md` |
+| `FeatureSoundCheck` | E-02 (its "Modules") |
 | `DesignSystem`, `SkinRetro` | E-05 |
 | `CarPlayUI` | E-09 |
 | `SourceTelegram`, in its own package `Packages/SourceTelegram` | Stage 3 of `v0.1.0`, "Telegram reads" |
-| `LibraryCore`, `PlayerCore`, `PositionStore`, `ListeningCore`, further `Feature…` | The epic that fills each; its spec says so |
+| `LibraryCore`, the rest of `PlayerCore`, `PositionStore`, `ListeningCore`, further `Feature…` | The epic that fills each. Its spec says so |
 
 The invariant behind the layers (CLAUDE.md, invariant 1): nothing except the
 app target depends on a concrete source. CLAUDE.md and the skills use general
@@ -199,15 +231,15 @@ names; in this project `source-api`, `source-fake` and `source-telegram` are
 
 ## Screens and data
 
-**Exists:** the screen `AboutView` in `FeatureAbout`, shown by the app target:
-three lines of text in the plain system look and no control, and an empty
-system launch screen. On a simulator it shows `Clam`, `Version 0.1.0` and
-`Build 1`. There is no stored data (spec E-01, "On the phone"). The mockups of
-the real screens come with the spec of E-05. The declarations of the source
-contract, the track key among them, are in `SourceAPI`, and nothing
-implements them yet. The rest of the source contract and the position store
-are decided and not built: ADR-0003, ADR-0004 and `CONTRACTS.md`, accepted
-on 2026-12-02.
+**Exists:** the screen `AboutView` in `FeatureAbout`, which the app target
+shows, and an empty system launch screen. `AboutView` has three lines of text
+in the plain system look and no control. On a simulator it shows `Clam`,
+`Version 0.1.0` and `Build 1`. There is no stored data (spec E-01, "On the
+phone"). The mockups of the real screens come with the spec of E-05. The
+declarations of the source contract, the track key among them, are in
+`SourceAPI`. `SourceFake` implements them, and the app does not use them yet.
+The position store is decided and not built: ADR-0004 and `CONTRACTS.md`,
+"Positions", accepted on 2026-12-02.
 
 ## Localization paths
 
@@ -263,5 +295,6 @@ its change scope and updates that part in the same commit. Move a part from
 owner's text.
 
 The last ticket of E-04 changes this file as it lands (spec E-04, C9): it
-changes the row of `README.md`. E-02 brings the first source modules, which
-put `CONTRACTS.md` into code, and the first sound.
+changes the row of `README.md`. E-02 still brings `FeatureSoundCheck` and
+shows it in the app. Each ticket that does one of the two updates "Modules"
+and its diagram.

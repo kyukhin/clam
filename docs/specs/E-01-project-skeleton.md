@@ -1,6 +1,6 @@
 # E-01: Stack and project skeleton
 
-> Status: implemented (approved by kyukhin 2026-11-27) · Milestone: v0.1.0 · Epic: #6 · Tickets: #52 (T1), #53 (T2), #54 (T3), #73 (T10), #55 (T4), #56 (T5), #75 (T6), #57 (T7), #58 (T8), #59 (T9) · Updated: 2026-12-02
+> Status: implemented (approved by kyukhin 2026-11-27) · Milestone: v0.1.0 · Epic: #6 · Tickets: #52 (T1), #53 (T2), #54 (T3), #73 (T10), #55 (T4), #56 (T5), #75 (T6), #57 (T7), #58 (T8), #84 (T11), #59 (T9) · Updated: 2026-12-06
 
 Read first: `docs/architecture/OVERVIEW.md`; ADR-0001 (stack), ADR-0002
 (modules) and ADR-0005 (the review of every pull request), all accepted on
@@ -557,9 +557,10 @@ the table of `tracked-files`. The tool tests compare the file with the table
 of ADR-0002, so the two change together, and both hold ten rows. ADR-0003 and
 ADR-0004, which kyukhin accepted on 2026-12-02, change that table; each
 change reaches ADR-0002 and the file in one change, with the data of the
-check. The change of ADR-0003 has: `ContractSuite` got its row with ticket
-#100 of E-02 (below, "A module made for tests"). The changes of ADR-0004
-have not. The rule that keeps `Feature…` and `CarPlayUI`
+check. Ticket #100 of E-02 made both changes of ADR-0003. ADR-0002 and the
+file hold the row of `ContractSuite` (below, "A module made for tests"), and
+ADR-0002 holds rule 7 as ADR-0003 changed it. The changes of ADR-0004 are in
+neither. The rule that keeps `Feature…` and `CarPlayUI`
 from importing `PositionStore` comes when E-13 creates `PositionStore`
 (ADR-0004, "What this changes in ADR-0002"). The SQLite wrapper has no name
 yet, so it has no row until its epic names it, and one Core row still holds
@@ -594,15 +595,17 @@ row first.
   layer, is the one row of ADR-0002 and of `LayerTable.swift` with the
   mark; ticket #100 of E-02 added it to both in one change (spec E-02,
   "Checks" and C15).
-- **The app and the UI tests.** `App/` is the app target and may import
-  everything. `UITests/` has no row: it is held to rules 1, 2 and 6 as a test
+- **The app and the UI tests.** `App/` is the app target. It may import
+  every module except a module made for tests (the bullet above).
+  `UITests/` has no row: it is held to rules 1, 2 and 6 as a test
   target, and to nothing else. So an `import CarPlay` in `UITests/` is not
   reported, although rule 3 lets only `CarPlayUI` and the app target import
   CarPlay.
 - **The Xcode project.** The check does not read what the targets of the
   project link. A target of the project that links a `Source…` or a `Skin…`
-  product without importing it is not reported: only QA's reading of the
-  project file catches that. An import in `App/` or in `UITests/` is read.
+  product, or a module made for tests, without an import is not reported.
+  Only QA's reading of the project file catches that. An import in `App/` or
+  in `UITests/` is read.
 - **Rule 7.** The manifest of `ClamKit` names no other package of
   `Packages/`.
 - **Rule 4** has no check yet (ADR-0002, "How violations are caught",
@@ -894,8 +897,10 @@ ADR-0006, which decides what the test target of a skin may import; it uses
 what T5 builds to read a manifest, so it is worked after T5. T10, the bundle
 id in lower case, was cut on 2026-11-30, after kyukhin's decision of that
 day, and is worked between T3 and T4. T11, the manifests that `dependencies`
-reads, was cut on 2026-12-01, after kyukhin's word of that day, and is
-worked after T6 and before T8.
+reads, was cut on 2026-12-01, after kyukhin's word of that day, and was
+worked after T6. It was merged after T8, not before it as planned. Pull
+request #86 of T8 was merged on 2026-12-01, and pull request #87 of T11 on
+2026-12-02. QA of #84 noted it in a comment on #60.
 
 Rows with more than one ticket. C1: T3 proves that `make check` holds every
 step that exists when T3 is worked (`lint`, `test-tools`, `build`, `test`,
@@ -1440,3 +1445,21 @@ Question 5 is closed with option (a), by kyukhin's "yes" of 2026-11-27:
   the status of `xcodebuild`, which it now waits for instead of replacing
   itself with it. The cell "Proved by" of C2 says how QA proves it. A small
   detail; nothing visible on the phone changed.
+- 2026-12-06: small details that the work of E-02 left stale. They come from
+  the follow-ups in #60 and #93. Nothing changes in what a check does, in the
+  app or in the architecture, and the status stays `implemented`.
+  - "What `boundaries` holds" names both changes of ADR-0003 (QA of #100,
+    N2).
+  - The bullet "The app and the UI tests" said that `App/` may import
+    everything. The bullet "A module made for tests" says the opposite for a
+    marked module. Since #100 marked `ContractSuite`, the check refuses an
+    import of it in `App/`, and the bullet now says so (N6 of
+    `docs/qa/0075.md`).
+  - The bullet "The Xcode project" names a module made for tests among the
+    links that the check does not see. The review of pull request #110 asked
+    for this.
+  - The paragraph about the order of work says that T11 was merged after T8,
+    and the header lists T11 (#84) (QA of #84).
+  - The header date `Updated:` is the date of the newest line of this
+    "History", whoever adds the line. The lines of #100 (2026-12-03) and #118
+    (2026-12-05) did not move it from 2026-12-02. It now says 2026-12-06.
