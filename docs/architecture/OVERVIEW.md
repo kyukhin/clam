@@ -142,14 +142,22 @@ before designing or writing a module.
   targets may depend on the module (ADR-0002, rule 1); the app target does
   not link it yet. Spec E-02, "Modules" and "The test sound".
 - `PlayerCore` (layer "Core"): the stream adapter, which feeds `AVPlayer`
-  from a `MediaStream` through the resource loader of an asset.
-  `StreamAsset`, an `AVURLAsset`, holds it; `StreamLoader` answers the
-  content information and feeds each range with reads of at most 256 KiB;
-  `StreamFailure` is what the owner of the asset learns when a stream fails.
-  The minimal player is to come. Of the project it imports `SourceAPI`
-  only, besides Foundation, AVFoundation and UniformTypeIdentifiers; its
-  tests use `SourceFake`. The app target does not link it yet. Spec E-02,
-  "Modules" and "The first part of the player".
+  from a `MediaStream` through the resource loader of an asset, and the
+  minimal player. `StreamAsset`, an `AVURLAsset`, holds the adapter;
+  `StreamLoader` answers the content information and feeds each range with
+  reads of at most 256 KiB; `StreamFailure` is what the owner of the asset
+  learns when a stream fails. `MinimalPlayer`, on the main actor, plays one
+  track of any source from a given time and stops. Its states are idle,
+  loading, playing and failed with a `StreamFailure`, read and followed
+  through `states()`. It sets the category `playback` of the audio session
+  when it plays, and its volume is set when it is made. At a stop, a new
+  play, the end, a failure and a pause it did not ask for it takes the item
+  out of its system player and closes the adapter, which then reads nothing
+  more. Each player has a system player of its own; nothing is shared but
+  the audio session. Of the project it imports `SourceAPI` only, besides
+  Foundation, AVFoundation and UniformTypeIdentifiers; its tests use
+  `SourceFake`. The app target does not link it yet. Spec E-02, "Modules"
+  and "The first part of the player".
 - The app target `Clam` (layer "Assembly"), in `App/`: the entry point
   `ClamApp`, with the SwiftUI life cycle, hands `Bundle.main.infoDictionary` to
   `AboutModel` and shows `AboutView`. It links the products `Localization` and
