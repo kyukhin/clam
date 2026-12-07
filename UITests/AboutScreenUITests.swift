@@ -3,6 +3,9 @@ import XCTest
 /// Starts the app and acts like a person who looks at its one screen. The three lines are found
 /// by the accessibility identifiers of `AboutView.Identifier` in `FeatureAbout`. They are
 /// written out here on purpose: the test is a black box, so a changed identifier fails it.
+///
+/// Since E-02 the screen also has the button of the sound check, and every launch passes
+/// `-ClamOutputVolume 0`, so that no test can make a sound.
 @MainActor
 final class AboutScreenUITests: XCTestCase {
   override func setUpWithError() throws {
@@ -11,6 +14,7 @@ final class AboutScreenUITests: XCTestCase {
 
   private func launchApp() -> XCUIApplication {
     let app = XCUIApplication()
+    app.launchArguments = ["-ClamOutputVolume", "0"]
     app.launch()
     return app
   }
@@ -30,11 +34,12 @@ final class AboutScreenUITests: XCTestCase {
     XCTAssertEqual(build.label, "Build 1")
   }
 
-  func testScreenHasNoControl() {
+  func testScreenHasTheOneButtonOfTheSoundCheckAndNoOtherControl() {
     let app = launchApp()
     XCTAssertTrue(app.staticTexts["about.title"].waitForExistence(timeout: 10))
 
-    XCTAssertEqual(app.buttons.count, 0)
+    XCTAssertEqual(app.buttons.count, 1)
+    XCTAssertTrue(app.buttons["soundcheck.button"].exists, "the one button is not the sound check")
     XCTAssertEqual(app.switches.count, 0)
     XCTAssertEqual(app.textFields.count, 0)
     XCTAssertEqual(app.sliders.count, 0)

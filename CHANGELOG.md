@@ -7,4 +7,5 @@ All notable changes to Clam that a user can see are listed here. The format foll
 
 ### Added
 
+- [#109] The screen has a button that plays a 30-second test sound, also without a network.
 - [#54] Clam starts and shows its name, its version and its build number.
