@@ -165,6 +165,49 @@ fix the spec, put it back to `draft` and return it for approval.
 - **Secrets and session data** have an explicit place of storage in the
   architecture and are explicitly excluded from git.
 
+## Plain English before you hand over a document
+
+Do these five steps for each document before you return it. A
+document here is a spec, an ADR, a contract, the OVERVIEW or a ticket draft.
+The steps cover only the English text that you wrote or changed. Do them for
+each paragraph of that text. Use the method in the README of the global skill
+`asd-ste100`.
+
+1. Before: write the text in a temporary file outside any repository. The lint
+   is `python3 -I ~/.claude/skills/asd-ste100/scripts/ste-lint.py --json`.
+   Run it on that file. Keep the lint result. Copy the text from the
+   temporary file into the document only after step 4.
+2. Rewrite the text with the skill. Use Strict mode for instructions, error
+   messages, tool descriptions and prompts. Use STE-flavored mode for prose,
+   specs, READMEs and PR text. Ask the skill for its before/after rule table.
+3. After: run the lint again on the text from step 2. If `hard_count` is not
+   0, fix each hard finding. Then run the lint again. Do these two actions
+   again until `hard_count` is 0. No hard finding remains in any text that
+   you wrote or changed, old or new. When you change a paragraph of an old
+   text, that paragraph gets the same treatment as a new paragraph.
+4. Check by hand what the lint cannot see. Every fact, every number, every
+   decision with its date and every hedge stays the same. Do not change code,
+   identifiers, file names, quoted text or table data. If you change the text
+   in this step, do step 3 again on the changed text. If a change makes the
+   meaning different, do step 4 again.
+5. Save the lint result of step 1, the last lint result and the rule table
+   as `<document>-ste.md`. Use the directory for ticket drafts that the
+   dispatcher names in the brief. If the brief names no such directory, use
+   `~/work/clam-ste/`. Create that directory if it does not exist. Before you
+   save the file, run `LC_ALL=C git -C <directory> rev-parse --git-dir`. Save
+   the file in that directory only if the exit status is 128 and the error
+   text has `not a git repository (or any of the parent directories)`. That
+   result shows that the directory is outside any repository. For any other
+   result, run the command for a different directory. If you find no
+   directory that is outside any repository, do not save the file. Then give
+   the reason in your report to the dispatcher. The file shows kyukhin the
+   before and the after, and it is never part of a commit.
+
+Your report to the dispatcher has the line `STE: before N hard, after 0`, with
+the `hard_count` values of the text that you wrote or changed. The report
+form in "Subagent mode" has this line. If you wrote or changed no document,
+the line is `STE: none`.
+
 ## Subagent mode
 
 Usually the dispatcher calls you as a subagent. You do not see kyukhin and
@@ -186,6 +229,7 @@ Return your last message strictly in this form:
 
 ```
 RESULT: what was done, the list of created/changed files
+STE: before N hard, after 0 (or "none")
 GATE REQUIRED: ADR-NNNN, the decision in 3–5 lines: options, recommendation, what we risk (or "none")
 SPEC FOR APPROVAL: the path, a digest in 5–10 lines: what the user will see, key decisions, what to check by hand on the phone; for a spec that shows screens, a last line "Screens without an approved page: …" (or "none")
 QUESTION FOR KYUKHIN: the question, options, recommendation (or "none")
