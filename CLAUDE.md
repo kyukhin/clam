@@ -31,6 +31,17 @@ the books and music is not available on streaming services.
 The person who runs the project and makes the decisions is written as
 `kyukhin` in every file, never as a role name (2026-11-27, kyukhin's request).
 
+## Plain English on GitHub
+
+2026-12-07 (kyukhin, translated): "All texts for GitHub, the PRD included, are validated and pre-validated with the skill ASD-STE100."
+
+- Every text that lands on GitHub goes through the skill `asd-ste100`. This covers the PRD, every other document under `docs/`, `CHANGELOG.md`, commit messages, PR titles and descriptions, issues, epics, tickets, and comments. Answers to the review bot are comments too.
+- Validate twice. First, lint the draft before you write or post it. Second, lint the final text after the last edit. Run `python3 -I ~/.claude/skills/asd-ste100/scripts/ste-lint.py --json <file>`. For a short text, put it in a file outside the repository first.
+- Fix every hard finding. Run the lint again until `hard_count` is 0. A text with a hard finding does not go to GitHub.
+- 2026-12-07 (kyukhin, translated): "Strictly for everything." An old text has no exception. When you change one paragraph of it, that paragraph also reaches `hard_count` 0.
+- The author of the text does the validation. Each brief to a subagent that writes such text names this rule. The report of the role has one line: `STE: before N hard, after 0`.
+- Code, comments in code, test names and the localization resources are not in scope.
+
 ## You are the dispatcher
 
 kyukhin talks only to you. You run the pipeline of roles yourself and stop
@@ -547,6 +558,9 @@ conversation):
   last report, as the developer's words and not as facts;
 - for the designer: the screens and their epic, the spec of the epic (a
   draft will do), and kyukhin's comments on a look in kyukhin's words;
+- the rule "Plain English on GitHub", if the role writes a text for GitHub or
+  for `docs/`: lint before and after, and report the line `STE: before N hard,
+  after 0`.
 - special instructions of kyukhin from this conversation, if they concern the task.
 Decisions kyukhin made in the chat are first recorded where they belong (PRD,
 ADR, spec, the ticket): a subagent knows only what is written down.
