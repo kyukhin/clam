@@ -9,6 +9,10 @@
 /* Begin PBXBuildFile section */
 		5C0000000000000000000019 /* Localization in Frameworks */ = {isa = PBXBuildFile; productRef = 5C0000000000000000000017 /* Localization */; };
 		5C000000000000000000001A /* FeatureAbout in Frameworks */ = {isa = PBXBuildFile; productRef = 5C0000000000000000000018 /* FeatureAbout */; };
+		5C000000000000000000002B /* SourceAPI in Frameworks */ = {isa = PBXBuildFile; productRef = 5C0000000000000000000027 /* SourceAPI */; };
+		5C000000000000000000002C /* SourceFake in Frameworks */ = {isa = PBXBuildFile; productRef = 5C0000000000000000000028 /* SourceFake */; };
+		5C000000000000000000002D /* PlayerCore in Frameworks */ = {isa = PBXBuildFile; productRef = 5C0000000000000000000029 /* PlayerCore */; };
+		5C000000000000000000002E /* FeatureSoundCheck in Frameworks */ = {isa = PBXBuildFile; productRef = 5C000000000000000000002A /* FeatureSoundCheck */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -64,6 +68,10 @@
 			files = (
 				5C000000000000000000001A /* FeatureAbout in Frameworks */,
 				5C0000000000000000000019 /* Localization in Frameworks */,
+				5C000000000000000000002B /* SourceAPI in Frameworks */,
+				5C000000000000000000002C /* SourceFake in Frameworks */,
+				5C000000000000000000002D /* PlayerCore in Frameworks */,
+				5C000000000000000000002E /* FeatureSoundCheck in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -130,6 +138,10 @@
 			packageProductDependencies = (
 				5C0000000000000000000017 /* Localization */,
 				5C0000000000000000000018 /* FeatureAbout */,
+				5C0000000000000000000027 /* SourceAPI */,
+				5C0000000000000000000028 /* SourceFake */,
+				5C0000000000000000000029 /* PlayerCore */,
+				5C000000000000000000002A /* FeatureSoundCheck */,
 			);
 			productName = Clam;
 			productReference = 5C0000000000000000000005 /* Clam.app */;
@@ -346,6 +358,22 @@
 		5C0000000000000000000018 /* FeatureAbout */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = FeatureAbout;
+		};
+		5C0000000000000000000027 /* SourceAPI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SourceAPI;
+		};
+		5C0000000000000000000028 /* SourceFake */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SourceFake;
+		};
+		5C0000000000000000000029 /* PlayerCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PlayerCore;
+		};
+		5C000000000000000000002A /* FeatureSoundCheck */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = FeatureSoundCheck;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -1,13 +1,16 @@
 # Overview
 
-> As of 2026-12-06. **The first checks and the review of pull requests exist,
+> As of 2026-12-07. **The first checks and the review of pull requests exist,
 > and so does the app. It builds, runs on a simulator and on kyukhin's phone,
-> and shows its one screen: its name, its version and its build number.**
-> E-03 and E-01 are implemented. Of E-02, the source contract, the fake
-> source, the contract suite and the first part of the player exist. The app
-> does not use them yet. The repository holds a `Makefile`, the Swift package
-> of the check tool, `Packages/ClamKit` with six modules, and the Xcode
-> project. The project holds the app target `Clam` and its UI tests.
+> and shows its one screen: its name, its version and its build number. Under
+> them the screen has the button of the sound check, which plays a test sound
+> from the fake source.**
+> E-03, E-01 and E-02 are implemented. E-02 made the source contract, the fake
+> source, the contract suite, the first part of the player and the sound
+> check. The app uses all of them but the contract suite, which is for tests.
+> The repository holds a `Makefile`, the Swift package of the check tool,
+> `Packages/ClamKit` with seven modules, and the Xcode project. The project
+> holds the app target `Clam` and its UI tests.
 > `make testflight` puts a build of the tree into TestFlight on kyukhin's word
 > (spec E-01, "TestFlight delivery"). A build reached the phone that way on
 > 2026-12-02: kyukhin installed it from TestFlight and saw its screen.
@@ -35,7 +38,7 @@ own the first, the index in `docs/specs/README.md` the second.
 | `.swift-format` | the root | The rules of `swift format`. `make lint` checks the Swift files of the checked set against them, and `make format` rewrites those files by them. Spec E-01, "Layout" and "Commands" |
 | `Clam.xcodeproj` | the root | The Xcode project, written and kept by hand: the app target `Clam`, the UI test target `ClamUITests`, the shared scheme `Clam`, and `Packages/ClamKit` as a local package. `App/` and `UITests/` are synchronized folders: a new source file needs no project edit. Spec E-01, "Layout" and "Project settings" |
 | `App/` | the root | The source of the app target: `ClamApp.swift`, `Info.plist` and `Assets.xcassets` with the placeholder icon, a plain shape of our own that E-05 replaces. See "Modules" |
-| `UITests/` | the root | XCUITest: `AboutScreenUITests` starts the app and finds the three lines of its screen |
+| `UITests/` | the root | XCUITest: `AboutScreenUITests` starts the app and finds the three lines of its screen and its one button, and `SoundCheckScreenUITests` taps the button of the sound check. Every UI test launches the app with `-ClamOutputVolume 0`, so that none is heard |
 | `Config/` | the root | `Base.xcconfig`, `Debug.xcconfig`, `Release.xcconfig`, `Local.xcconfig.example` and `allowed-dependencies.txt`. The settings of the build live there; the project file names the files. See "Secrets". `allowed-dependencies.txt` lists the third-party code that the check `dependencies` allows: it has no entry, because the app links none (ADR-0001, "The dependency rule"; spec E-01, "Checks") |
 | `Packages/ClamKit` | | The Swift package of the app's modules, no package dependency: `Localization`, `FeatureAbout`, `SourceAPI`, `ContractSuite`, `SourceFake`, `PlayerCore` and `FeatureSoundCheck`, each with a test target. See "Modules" |
 | `Tools/ClamChecks` | | The check tool `clam-checks`: a Swift package for macOS with tests, no dependency. It has the four commands of E-03: `language`, `whitespace`, `tracked-files` and `secrets`, and the commands `dependencies` and `boundaries` of E-01. `boundaries` holds ADR-0002: its layer table is the one file `Sources/ClamChecksCore/LayerTable.swift`. It also has the command `release-guard` of E-01, which `make lint` does not run: the snapshot id of the tree and the conditions of a delivery (spec E-01, "TestFlight delivery"). Spec E-03, "The check tool"; the exceptions of `whitespace`, what `dependencies` counts and what `boundaries` holds are in spec E-01, "Checks"; the rules are ADR-0002 and ADR-0006 |
@@ -47,8 +50,8 @@ own the first, the index in `docs/specs/README.md` the second.
 when kyukhin accepted ADR-0003 and ADR-0004. Its "Declarations" are in code,
 in `SourceAPI`, and `SourceFake` implements them. `ContractSuite` holds the
 sixteen cases of "The contract suite", and the fake source passes all of them
-in `make test`. Nothing of "Positions" is in code. The sound check of E-02 is
-to come (see "Modules").
+in `make test`. Nothing of "Positions" is in code. The sound check of E-02
+exists, and the app shows it (see "Modules").
 `CHANGELOG.md` was created by #54, the first task that changed something for
 the user.
 
@@ -117,22 +120,27 @@ links in the Xcode project. An arrow points from a target to the modules it
 depends on. The test targets are below the modules.
 
 ```text
-Assembly        Clam (the app target) ──► FeatureAbout, Localization
+Assembly        Clam (the app target) ──► FeatureAbout, FeatureSoundCheck,
+                                          Localization, PlayerCore,
+                                          SourceFake, SourceAPI
 
-Phone screens   FeatureAbout   ──► Localization
+Phone screens   FeatureAbout       ──► Localization
+                FeatureSoundCheck  ──► PlayerCore, SourceAPI, Localization
 UI resources    Localization
-Core            PlayerCore     ──► SourceAPI
-Sources         SourceFake     ──► SourceAPI
-Contract        ContractSuite  ──► SourceAPI     only test targets depend on it
+Core            PlayerCore         ──► SourceAPI
+Sources         SourceFake         ──► SourceAPI
+Contract        ContractSuite      ──► SourceAPI     only test targets depend on it
                 SourceAPI
 
-Test targets    LocalizationTests   ──► Localization
-                FeatureAboutTests   ──► FeatureAbout
-                SourceAPITests      ──► SourceAPI
-                ContractSuiteTests  ──► ContractSuite, SourceAPI, SourceFake
-                SourceFakeTests     ──► SourceFake, ContractSuite
-                PlayerCoreTests     ──► PlayerCore, SourceAPI, SourceFake
-                ClamUITests         no module: it starts the app
+Test targets    LocalizationTests       ──► Localization
+                FeatureAboutTests       ──► FeatureAbout
+                SourceAPITests          ──► SourceAPI
+                ContractSuiteTests      ──► ContractSuite, SourceAPI, SourceFake
+                SourceFakeTests         ──► SourceFake, ContractSuite
+                PlayerCoreTests         ──► PlayerCore, SourceAPI, SourceFake
+                FeatureSoundCheckTests  ──► FeatureSoundCheck, PlayerCore,
+                                            SourceAPI, SourceFake
+                ClamUITests             no module: it starts the app
 ```
 
 - `Localization` (layer "UI resources"): the String Catalog
@@ -153,12 +161,12 @@ Test targets    LocalizationTests   ──► Localization
   identifier each, and it stops the sound when the scene goes to the background.
   The five texts are `SoundCheckStrings` of `Localization`, English only. Of the
   project it imports `PlayerCore`, `SourceAPI` and `Localization`, and no
-  source; its tests use `SourceFake`. The app target does not show the view
-  yet. Spec E-02, "On the phone" and "The sound check screen".
+  source; its tests use `SourceFake`. The app target shows the view (ticket #109).
+  Spec E-02, "On the phone" and "The sound check screen".
 - `SourceAPI` (layer "Contract"): the declarations of `CONTRACTS.md`,
   "Declarations", and nothing else. It imports Foundation only. `SourceFake`
-  implements the declarations. The app target does not link `SourceAPI` yet.
-  Spec E-02, "Modules".
+  implements the declarations. The app target links `SourceAPI`, for the
+  `SourceID` of the fake source. Spec E-02, "Modules".
 - `ContractSuite` (layer "Contract", made for tests): the cases every source
   has to pass, `MediaSourceContract.cases`, the fixture that a source's test
   target gives them, and `ContractViolation`. What the cases hold is
@@ -185,8 +193,8 @@ Test targets    LocalizationTests   ──► Localization
   `scripts/make-test-sound.sh` writes the file again from
   nothing; it needs LAME, which is no dependency of the app or of the build,
   and no check and no `make` target runs it. Only the app target and test
-  targets may depend on the module (ADR-0002, rule 1); the app target does
-  not link it yet. Spec E-02, "Modules" and "The test sound".
+  targets may depend on the module (ADR-0002, rule 1); the app target links
+  it and uses none of its controls. Spec E-02, "Modules" and "The test sound".
 - `PlayerCore` (layer "Core"): the stream adapter, which feeds `AVPlayer`
   from a `MediaStream` through the resource loader of an asset, and the
   minimal player. `StreamAsset`, an `AVURLAsset`, holds the adapter;
@@ -202,13 +210,25 @@ Test targets    LocalizationTests   ──► Localization
   more. Each player has a system player of its own; nothing is shared but
   the audio session. Of the project it imports `SourceAPI` only, besides
   Foundation, AVFoundation and UniformTypeIdentifiers; its tests use
-  `SourceFake`. The app target does not link it yet. Spec E-02, "Modules"
-  and "The first part of the player".
+  `SourceFake`. The app target links it and makes the minimal player. Spec
+  E-02, "Modules" and "The first part of the player".
 - The app target `Clam` (layer "Assembly"), in `App/`: the entry point
-  `ClamApp`, with the SwiftUI life cycle, hands `Bundle.main.infoDictionary` to
-  `AboutModel` and shows `AboutView`. It links the products `Localization` and
-  `FeatureAbout` of `Packages/ClamKit`. It holds no text for the user and no
-  logic (ADR-0002, rule 5). Its `Info.plist` holds the launch screen key,
+  `ClamApp`, with the SwiftUI life cycle, makes once per process, before the
+  first scene, `FakeSource` (the `SourceID` `fake`, the standard catalog), the
+  `MinimalPlayer` and the `SoundCheckModel` over the two. The output volume of
+  the player is the launch argument `-ClamOutputVolume` (0 to 1; 1 without it;
+  a value that is no number is 0, and a number outside 0 to 1 is cut to it by
+  the player; a negative value written as `-1` and the form
+  `-ClamOutputVolume=0` are read by `UserDefaults` as a missing key, which
+  gives 1; the argument matters only for the UI tests, which pass 0, and a
+  Release build on a phone gets none). It hands `Bundle.main.infoDictionary` to `AboutModel` and shows
+  `AboutView` and, under it, `SoundCheckView`, with the defaults of the system.
+  It links the products `Localization`, `FeatureAbout`, `SourceAPI`,
+  `SourceFake`, `PlayerCore` and `FeatureSoundCheck` of `Packages/ClamKit`; it
+  is the only target besides test targets that links `SourceFake` (ADR-0002,
+  rule 1). It holds no text for the user and no logic beyond making these
+  objects (ADR-0002, rule 5), and it uses none of the controls of the fake
+  source. Its `Info.plist` holds the launch screen key,
   `ITSAppUsesNonExemptEncryption` = `NO`, portrait as the only orientation, and
   no background mode and no usage description; the app has no entitlements file.
 
@@ -217,7 +237,6 @@ Spec E-01, "Layout" and "Project settings"; spec E-02, "Modules".
 
 | Modules | Made real by |
 |---|---|
-| `FeatureSoundCheck` | E-02 (its "Modules") |
 | `DesignSystem`, `SkinRetro` | E-05 |
 | `CarPlayUI` | E-09 |
 | `SourceTelegram`, in its own package `Packages/SourceTelegram` | Stage 3 of `v0.1.0`, "Telegram reads" |
@@ -234,12 +253,21 @@ names; in this project `source-api`, `source-fake` and `source-telegram` are
 **Exists:** the screen `AboutView` in `FeatureAbout`, which the app target
 shows, and an empty system launch screen. `AboutView` has three lines of text
 in the plain system look and no control. On a simulator it shows `Clam`,
-`Version 0.1.0` and `Build 1`. There is no stored data (spec E-01, "On the
-phone"). The mockups of the real screens come with the spec of E-05. The
+`Version 0.1.0` and `Build 1`.
+
+Under `AboutView` the app target shows `SoundCheckView` of
+`FeatureSoundCheck`, a stub of stage 1 in the plain system look. The view has
+one standard button, "Play test sound" and then "Stop", and under the button a
+line in the states loading, playing and failed. A tap plays the 30-second test
+sound of the fake source, in Debug and in Release alike. The sound stops when
+the app leaves the screen, and nothing resumes by itself (spec E-02, "On the
+phone"). The mockups of the real screens come with the spec of E-05.
+
+There is no stored data (spec E-01, "On the phone", and spec E-02). The
 declarations of the source contract, the track key among them, are in
-`SourceAPI`. `SourceFake` implements them, and the app does not use them yet.
-The position store is decided and not built: ADR-0004 and `CONTRACTS.md`,
-"Positions", accepted on 2026-12-02.
+`SourceAPI`. `SourceFake` implements them, and the app uses them for the sound
+check. The position store is decided and not built: ADR-0004 and
+`CONTRACTS.md`, "Positions", accepted on 2026-12-02.
 
 ## Localization paths
 
@@ -295,6 +323,5 @@ its change scope and updates that part in the same commit. Move a part from
 owner's text.
 
 The last ticket of E-04 changes this file as it lands (spec E-04, C9): it
-changes the row of `README.md`. E-02 still brings `FeatureSoundCheck` and
-shows it in the app. Each ticket that does one of the two updates "Modules"
-and its diagram.
+changes the row of `README.md`. A ticket that adds a module, or changes what
+a target depends on, updates "Modules" and its diagram.
