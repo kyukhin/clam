@@ -42,6 +42,62 @@ Clam is an independent project and is not affiliated with Telegram.
 Clam has no server, account or cloud run by us. Clam ships no books, no
 catalog, no search for channels and no suggested links; you bring the link.
 
+## Building Clam
+
+Clam builds from a clean clone on a Mac. The Mac needs macOS 26.6 or later, with
+Xcode 27 started once, and an iOS simulator runtime of iOS 26.0 or later. It
+needs nothing else: no package manager, no Git LFS, no account, no key. The
+build downloads nothing. Three commands build the app:
+
+```
+git clone https://github.com/kyukhin/clam.git
+cd clam
+make build
+```
+
+Clam promises nothing for an Xcode other than 27. If the Mac has no simulator
+runtime of iOS 26.0 or later, `make build` says that it finds no simulator and
+stops. To download a runtime, run `xcodebuild -downloadPlatform iOS`.
+
+To see the app, open `Clam.xcodeproj` in Xcode, choose an iPhone simulator and
+run. The [overview](docs/architecture/OVERVIEW.md#commands) lists the other
+commands. To check a change, run this command:
+
+```
+make check
+```
+
+## Your own keys
+
+The repository holds no key, no certificate, no profile and no session, and no
+build takes one from it. The builds of the project carry its keys. A build from
+source uses your own keys.
+
+One local file holds your own values: `Config/Local.xcconfig`. Make it as a copy
+of `Config/Local.xcconfig.example`:
+
+```
+cp Config/Local.xcconfig.example Config/Local.xcconfig
+```
+
+git ignores the copy, and `make check` fails when git tracks it. The comments in
+the example file explain every key. An unfilled copy does not stop the build.
+
+A build in the simulator never needs the file. You need it only to ship a build
+to your own TestFlight under your own Apple Developer account. Then set your own
+bundle id in the file, because `com.kyukhin.clam` is the bundle id of the
+project. `make testflight` prints what a delivery would ship and whether the Mac
+is ready for one. It builds and uploads nothing.
+
+The steps on the Apple side are in [What kyukhin does by hand, once](docs/specs/E-01-project-skeleton.md#what-kyukhin-does-by-hand-once) (K2 to K5 and K7).
+The delivery is in [Getting a build into TestFlight](docs/specs/E-01-project-skeleton.md#getting-a-build-into-testflight).
+Both describe the account of the project.
+
+The project sets up no signing for a Debug build. From Xcode, Clam runs in a
+simulator. Clam does not talk to Telegram yet and needs no key of Telegram. A
+build with the Telegram source will need your own `api_id` and `api_hash` from
+my.telegram.org, and this section will then say where they go.
+
 ## Contributing
 
 Development is spec-first: no product code without an approved spec and a

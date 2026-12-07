@@ -30,7 +30,7 @@ own the first, the index in `docs/specs/README.md` the second.
 | Decisions | `docs/architecture/adr/`: ADR-0001 (stack), ADR-0002 (modules), ADR-0005 (review), ADR-0006 (the test target of a skin), ADR-0003 (the source contract), ADR-0004 (track identity and the position store) | kyukhin accepted the first three on 2026-11-27 and ADR-0006 on 2026-11-30. ADR-0006 gives rule 2 of ADR-0002 its exception for the test target of a skin. kyukhin accepted ADR-0003 and ADR-0004 on 2026-12-02, with the spec of E-02. Of the modules that the two ADRs name, `SourceAPI`, `ContractSuite`, `SourceFake` and the first part of `PlayerCore` exist, since #99 to #107 of E-02. `PositionStore` does not exist. What the two ADRs change in the table of ADR-0002 reaches it together with the data of the boundary check. The tool tests of the check compare the two. What ADR-0003 changes is there since #100 of E-02: the row of `ContractSuite`, made for tests, and rule 7. What ADR-0004 changes still comes with E-13 and with the epic of the SQLite wrapper |
 | Specs | `docs/specs/`: E-01, E-02, E-03, E-04, E-09 | What the tickets of E-03, E-01 and E-02 made exists: the rows below. E-04 rewrites `README.md` and adds `SECURITY.md`: their rows say what of it exists. The index in `docs/specs/README.md` holds the statuses |
 | `LICENSE` | the root | MIT |
-| `README.md` | the root | Describes Clam: what it is, the four promises, how to contribute, where the security policy is and the license. "Building Clam" and "Your own keys" come with the last ticket of E-04. Spec E-04, "The README" |
+| `README.md` | the root | Describes Clam in nine parts: the head, what Clam is, the four promises, how to build Clam, and where a builder's own keys go. It also says how to contribute, how a release works, where the security policy is and what the license covers. Spec E-04, "The README" |
 | `SECURITY.md` | the root | The security policy: how to report a vulnerability privately, what counts, which versions get a fix. Spec E-04, "SECURITY.md" |
 | `.gitignore` | the root | Rewritten by #38 for the Swift stack: it holds the patterns of the table of `tracked-files`, by group, and the check holds it in place. Spec E-03, "The four checks" |
 | `Makefile` | the root | `lint`, `format`, `test-tools`, `build`, `test`, `ui-test`, `archive`, `check`, `clean-check`, `testflight`. `lint` and `format` run `swift format` through `scripts/swift-format.sh` with the rules of `.swift-format`; `build`, `test`, `ui-test` and `archive` run `scripts/build.sh`, `scripts/test.sh`, `scripts/ui-test.sh` and `scripts/archive.sh`, and the first three pick the simulator with `scripts/pick-simulator.sh`. `clean-check` runs `scripts/clean-check.sh`, which takes the clean copy from `scripts/clean-copy.sh`; `testflight` runs `scripts/testflight.sh`. Spec E-03, "Commands"; spec E-01, "Commands", "The clean copy" and "TestFlight delivery" |
@@ -322,6 +322,5 @@ its change scope and updates that part in the same commit. Move a part from
 "decided" to "exists", keep the pointer to its owner and do not copy the
 owner's text.
 
-The last ticket of E-04 changes this file as it lands (spec E-04, C9): it
-changes the row of `README.md`. A ticket that adds a module, or changes what
-a target depends on, updates "Modules" and its diagram.
+A ticket that adds a module, or changes what a target depends on, updates
+"Modules" and its diagram.
