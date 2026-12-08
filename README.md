@@ -90,13 +90,14 @@ project. `make testflight` prints what a delivery would ship and whether the Mac
 is ready for one. It builds and uploads nothing.
 
 The steps on the Apple side are in [What kyukhin does by hand, once](docs/specs/E-01-project-skeleton.md#what-kyukhin-does-by-hand-once) (K2 to K5 and K7).
-The delivery is in [Getting a build into TestFlight](docs/specs/E-01-project-skeleton.md#getting-a-build-into-testflight).
-Both describe the account of the project.
+The delivery is in [Getting a build into TestFlight](docs/specs/E-01-project-skeleton.md#getting-a-build-into-testflight). Both describe the account of the project.
 
 The project sets up no signing for a Debug build. From Xcode, Clam runs in a
 simulator. Clam does not talk to Telegram yet and needs no key of Telegram. A
 build with the Telegram source will need your own `api_id` and `api_hash` from
 my.telegram.org, and this section will then say where they go.
+
+A build with another bundle id carries no CarPlay entitlement and needs no grant from Apple. Clam does not appear in a car with that build.
 
 ## Contributing
 

@@ -23,6 +23,15 @@ SWIFT_VERSION = 6.0
 SWIFT_TREAT_WARNINGS_AS_ERRORS = YES
 GCC_TREAT_WARNINGS_AS_ERRORS = YES
 
+// The CarPlay entitlement follows the bundle id: a build with `com.kyukhin.clam` carries
+// App/Clam.entitlements, a build with any other bundle id carries none, so it does not need
+// Apple's grant for the project's App ID. The name of the second setting is made from the bundle
+// id of the target, with every character that is no letter or digit turned into `_`: it is empty
+// for any other bundle id, and for the UI tests, whose bundle id has `.UITests` on its end.
+// Spec: docs/specs/E-09-car-screen-probe.md, "The entitlement and the signing".
+CODE_SIGN_ENTITLEMENTS_com_kyukhin_clam = App/Clam.entitlements
+CODE_SIGN_ENTITLEMENTS = $(CODE_SIGN_ENTITLEMENTS_$(PRODUCT_BUNDLE_IDENTIFIER:identifier))
+
 ALWAYS_SEARCH_USER_PATHS = NO
 ENABLE_USER_SCRIPT_SANDBOXING = YES
 SWIFT_EMIT_LOC_STRINGS = NO

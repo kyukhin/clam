@@ -11,7 +11,8 @@
 CLAM_TEAM_ID =
 
 // The name of the App Store Connect provisioning profile for the app, as developer.apple.com
-// shows it (`Clam App Store`). Xcode installs the profile in step K4.
+// shows it. The profile of the project is `Clam App Store CarPlay` (spec E-09, CP2). Xcode
+// installs the profile in step K4.
 CLAM_RELEASE_PROFILE =
 
 // The id of the App Store Connect API key (ten characters), the one in the name of the

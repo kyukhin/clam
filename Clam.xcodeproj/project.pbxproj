@@ -13,6 +13,7 @@
 		5C000000000000000000002C /* SourceFake in Frameworks */ = {isa = PBXBuildFile; productRef = 5C0000000000000000000028 /* SourceFake */; };
 		5C000000000000000000002D /* PlayerCore in Frameworks */ = {isa = PBXBuildFile; productRef = 5C0000000000000000000029 /* PlayerCore */; };
 		5C000000000000000000002E /* FeatureSoundCheck in Frameworks */ = {isa = PBXBuildFile; productRef = 5C000000000000000000002A /* FeatureSoundCheck */; };
+		5C000000000000000000002F /* CarPlayUI in Frameworks */ = {isa = PBXBuildFile; productRef = 5C0000000000000000000030 /* CarPlayUI */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -72,6 +73,7 @@
 				5C000000000000000000002C /* SourceFake in Frameworks */,
 				5C000000000000000000002D /* PlayerCore in Frameworks */,
 				5C000000000000000000002E /* FeatureSoundCheck in Frameworks */,
+				5C000000000000000000002F /* CarPlayUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -142,6 +144,7 @@
 				5C0000000000000000000028 /* SourceFake */,
 				5C0000000000000000000029 /* PlayerCore */,
 				5C000000000000000000002A /* FeatureSoundCheck */,
+				5C0000000000000000000030 /* CarPlayUI */,
 			);
 			productName = Clam;
 			productReference = 5C0000000000000000000005 /* Clam.app */;
@@ -374,6 +377,10 @@
 		5C000000000000000000002A /* FeatureSoundCheck */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = FeatureSoundCheck;
+		};
+		5C0000000000000000000030 /* CarPlayUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CarPlayUI;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
