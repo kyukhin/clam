@@ -1,6 +1,6 @@
 # E-09: Car screen probe
 
-> Status: approved by kyukhin 2026-12-02 · Milestone: v0.1.0 · Epic: #14 · Tickets: none yet · Updated: 2026-12-02
+> Status: approved by kyukhin 2026-12-02 · Milestone: v0.1.0 · Epic: #14 · Tickets: #98 (T4), #94 (kyukhin's step), #95 (T1), #96 (T2), #97 (T3), #127 (T5) · Updated: 2026-12-08
 
 Read first: `docs/architecture/OVERVIEW.md`; ADR-0001 (facts V1 to V4 and
 V10, assumptions A4 to A6, the rows "Toolchain" and "Car screen"); ADR-0002
@@ -179,6 +179,20 @@ and in the car, with the steps under the test plan.
      that the code also builds with Xcode 26.6, and T4 removes the job
      `compat`.
   5. The car scene is a stub of stage 1: yes.
+- 2026-12-08 (kyukhin): "The whole compat." The job `compat` goes now and
+  does not wait for ADR-0007. T4 removes it first, before the probe.
+- 2026-12-08 (architect): T4 is cut in two. T4 keeps the workflow and the
+  sentences that describe it. T5 takes the documents that depend on the end
+  of the Xcode 26.6 rule, and it comes after ADR-0007. Answer 4 of
+  2026-12-02 stands: ADR-0007 ends that rule. From T4 to that ADR, no
+  command builds the code with Xcode 26.6. The probe needs no Xcode 26: it
+  runs in the CarPlay Simulator of Xcode 27 and in the car. The Mac stays on
+  macOS 26 until T5 (E-01, K1).
+- 2026-12-08 (architect): the removal does not end the runs that GitHub
+  cancels. On 2026-12-07 GitHub found no runner for the job `compat` in three
+  attempts on pull request #126. Each attempt ended after 15 minutes, and no
+  step ran. The job `check` ended the same way once that day, on a push to
+  `master`.
 - 2026-12-02 (kyukhin), on the look, with the answer to question 2: "I want
   something like Winamp skins, both on the phone and on CarPlay. There is an
   ordinary player, and to the left of it a playlist with the books and the
@@ -378,8 +392,9 @@ replaces it with the real player.
 - **`release-guard` and the delivery** (E-01): unchanged.
 - **The checks of E-03:** the new files pass them as they are. The
   Info.plist keeps its exception from W2.
-- **`compat`:** the probe uses no API that the iOS 26 SDK lacks, so the job
-  builds it until T4 removes the job.
+- **`compat`:** T4 removes the job before T1 builds the probe (kyukhin,
+  2026-12-08). So no command builds the probe with Xcode 26.6. The probe
+  uses no API that the iOS 26 SDK lacks.
 
 ### Documents that follow
 
@@ -399,8 +414,13 @@ In the change scope of the tickets:
   name of the profile). T1 and T2.
 - ADR-0001 and ADR-0002: a line in "History" each, pointing to ADR-0007.
   T3.
-- The spec of E-01 ("Checks on GitHub", C9, K1 and its sentence about macOS
-  27), the OVERVIEW and the workflow (question 4). T4.
+- The workflow and what describes it (kyukhin, 2026-12-08). That is "Checks
+  on GitHub" and C9 in the spec of E-01, and the two rows of the workflow in
+  the OVERVIEW. T4.
+- What depends on the end of the Xcode 26.6 rule (question 4). That is the
+  row "Toolchain" of ADR-0001 and K1 of the spec of E-01, with its sentence
+  about macOS 27. It is also the paragraph of kyukhin's Mac in the OVERVIEW.
+  T5.
 
 Outside the tickets, for the dispatcher: PRD §11 (S7), §12 (the CarPlay
 risk) and Q1 speak of the time before the grant and of the Simulator of
@@ -470,21 +490,28 @@ names become final when the epic is cut, as the rules of the specs say. The
 epic is cut only after the spec of E-02 is approved, which it is since
 2026-12-02 ("Decisions").
 
-- the step of kyukhin, CP1 to CP3, a ticket assigned to kyukhin, after the
-  first delivery of E-01 and before the check on the device of T2;
+- T4 removes the job `compat` (question 4). Since kyukhin's decision of
+  2026-12-08 it comes first. It waits for no other ticket and not for
+  ADR-0007. Complexity normal.
+- The step of kyukhin, CP1 to CP3, a ticket assigned to kyukhin. It comes
+  after the first delivery of E-01 and before the check on the device of T2.
 - T1, the car scene: `CarPlayUI`, the delegate, the Info.plist, the
   entitlement, the car's player, the six texts and the documents of T1.
-  Complexity normal;
+  Complexity normal.
 - T2, the now-playing part and the background mode, and the check on the
   device. Complexity high: background playback. QA returns
-  `PASS-PENDING-DEVICE` with C9 and C10;
-- T3, ADR-0007, written by the architect from the QA report of T2;
-- T4, the job `compat` is removed (question 4), after ADR-0007 is accepted.
-  Complexity normal.
+  `PASS-PENDING-DEVICE` with C9 and C10.
+- T3, ADR-0007, written by the architect from the QA report of T2.
+- T5, cut after kyukhin's decision of 2026-12-08. The documents that depend
+  on the end of the Xcode 26.6 rule follow ADR-0007 (question 4). It comes
+  after kyukhin accepts ADR-0007. Complexity normal.
 
 Rows with more than one ticket. C2: T1 proves the scene keys, T2 the
 background mode. C8: T1 proves the README, the example file and the spec of
-E-01, T1 and T2 each the OVERVIEW for what they add.
+E-01, T1 and T2 each the OVERVIEW for what they add. C12: T4 proves the
+workflow and what the spec of E-01 and the OVERVIEW say of the workflow. T5
+proves ADR-0001, with K1 of the spec of E-01 and the paragraph of kyukhin's
+Mac in the OVERVIEW.
 
 | No. | Acceptance criterion | Ticket | Proved by |
 |---|---|---|---|
@@ -499,7 +526,7 @@ E-01, T1 and T2 each the OVERVIEW for what they add.
 | C9 | In CarPlay Simulator, with a TestFlight build, Clam shows the list, plays, opens Now Playing and answers play and pause, also with the phone locked | T2 | by hand on the device, kyukhin and the dispatcher, steps below |
 | C10 | In kyukhin's car, with the phone locked, the same | T2 | by hand in the car, kyukhin, steps below |
 | C11 | ADR-0007 holds R1 to R8 as the QA report of T2 records them, and names nothing of the car beyond wired or wireless CarPlay | T3 | QA reads the ADR against the QA report; kyukhin accepts it |
-| C12 | `.github/workflows/ci.yml` has the job `check` only; the spec of E-01 and the OVERVIEW say so; ADR-0001 says that the code no longer has to build with Xcode 26.6 | T4 | QA reads the files; the workflow against GitHub's schema, as E-01's C9; the job `check` on the pull request |
+| C12 | `.github/workflows/ci.yml` has the job `check` only. The spec of E-01 and the OVERVIEW say so. ADR-0001 says that the code no longer has to build with Xcode 26.6 | T4, T5 | QA reads the files. The workflow is valid against GitHub's schema, as in E-01's C9. The job `check` runs on the pull request. T4 proved its part on 2026-12-08 (#98). `check-jsonschema` printed `ok -- validation done`. The YAML has the one job `check`. The diff of the workflow removes the job `compat` and its comment and replaces the header comment |
 
 C9, by hand, after CP1 to CP3, in a build of the working tree of T2 that the
 dispatcher delivers on kyukhin's word (E-01, "Getting a build into
@@ -631,4 +658,20 @@ They keep their numbers, which the text above cites.
   and question 3 says that the approved spec of E-02 names E-09 for the
   audio background mode. The approval of E-02 changed neither its fake
   source nor its minimal player (spec E-02, "History"), so this spec stays
+  `approved`.
+- 2026-12-08: kyukhin decided: "The whole compat." T4 removes the job
+  `compat` first and does not wait for ADR-0007. T5 is new. It takes from T4
+  the documents that depend on the end of the Xcode 26.6 rule, and it comes
+  after ADR-0007. "Decisions", the item `compat` of "Checks", "Documents
+  that follow" and the test plan say so. In the test plan the list of the
+  tickets, the rows with more than one ticket and C12 changed. ADR-0007
+  still ends the rule of ADR-0001. Nothing changes on the phone or on the
+  car screen, and the status stays `approved`. kyukhin approved this change
+  on 2026-12-08, translated: "1 yes" to removing the whole job `compat` now
+  (comment on #14). The header names the issues of the tickets.
+- 2026-12-08: T4 (#98) implemented. The job `compat` is removed from
+  `.github/workflows/ci.yml`. The sentences of the spec of E-01 and of the
+  OVERVIEW that said the job exists or counted two jobs now say one job. The
+  cell "Proved by" of C12 names the proof of T4. T5 (#127) still has the
+  documents that depend on the end of the Xcode 26.6 rule. The status stays
   `approved`.

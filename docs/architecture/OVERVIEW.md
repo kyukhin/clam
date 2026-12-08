@@ -1,6 +1,6 @@
 # Overview
 
-> As of 2026-12-07. **The first checks and the review of pull requests exist,
+> As of 2026-12-08. **The first checks and the review of pull requests exist,
 > and so does the app. It builds, runs on a simulator and on kyukhin's phone,
 > and shows its one screen: its name, its version and its build number. Under
 > them the screen has the button of the sound check, which plays a test sound
@@ -42,7 +42,7 @@ own the first, the index in `docs/specs/README.md` the second.
 | `Config/` | the root | `Base.xcconfig`, `Debug.xcconfig`, `Release.xcconfig`, `Local.xcconfig.example` and `allowed-dependencies.txt`. The settings of the build live there; the project file names the files. See "Secrets". `allowed-dependencies.txt` lists the third-party code that the check `dependencies` allows: it has no entry, because the app links none (ADR-0001, "The dependency rule"; spec E-01, "Checks") |
 | `Packages/ClamKit` | | The Swift package of the app's modules, no package dependency: `Localization`, `FeatureAbout`, `SourceAPI`, `ContractSuite`, `SourceFake`, `PlayerCore` and `FeatureSoundCheck`, each with a test target. See "Modules" |
 | `Tools/ClamChecks` | | The check tool `clam-checks`: a Swift package for macOS with tests, no dependency. It has the four commands of E-03: `language`, `whitespace`, `tracked-files` and `secrets`, and the commands `dependencies` and `boundaries` of E-01. `boundaries` holds ADR-0002: its layer table is the one file `Sources/ClamChecksCore/LayerTable.swift`. It also has the command `release-guard` of E-01, which `make lint` does not run: the snapshot id of the tree and the conditions of a delivery (spec E-01, "TestFlight delivery"). Spec E-03, "The check tool"; the exceptions of `whitespace`, what `dependencies` counts and what `boundaries` holds are in spec E-01, "Checks"; the rules are ADR-0002 and ADR-0006 |
-| `.github/workflows/ci.yml` | | The workflow with two jobs for a pull request into `master` and a push to `master`: `check` runs `make check` on the `xcode-27` runner, and `compat` runs `make build test` on the `macos-26` runner with Xcode 26.6. Both keep the result bundles of a failed run. Specs E-03 and E-01, "Checks on GitHub: the second line" |
+| `.github/workflows/ci.yml` | | The workflow has one job. It runs for a pull request into `master` and for a push to `master`. `check` runs `make check` on the `xcode-27` runner and keeps the result bundles of a failed run. The job `compat` is gone (spec E-09, "Decisions", 2026-12-08). Specs E-03 and E-01, "Checks on GitHub: the second line" |
 | `.coderabbit.yaml` | the root | The settings of the review bot. Spec E-03, "`.coderabbit.yaml`". The bot reads it since 2026-11-29, when kyukhin added `clam` to its installation (#43) |
 | The repository `kyukhin/clam` on GitHub | | Public. Its settings are in force, see "GitHub" |
 
@@ -307,10 +307,10 @@ that brings them (stage 3 of `v0.1.0`).
 | Part | State | Owner |
 |---|---|---|
 | The repository settings: a ruleset `master` (a pull request required, merges by rebase only, no required check), secret scanning with push protection, Dependabot, a read-only Actions token, no Actions secrets, and since 2026-11-30 private vulnerability reporting | **Exists,** in force since 2026-11-27 (private vulnerability reporting: 2026-11-30) | spec E-03, "GitHub settings" |
-| The workflow `.github/workflows/ci.yml` with the jobs `check` and `compat` | `check`: **Exists** (#37). It runs for every pull request into `master` and every push to `master` since 2026-11-29, when the workflow reached `master`; the pull request that added it got no run. `compat`: **Exists** (#55). It runs `make build test` on `macos-26` with Xcode 26.6, the default of the image; both jobs keep the result bundles of a failed run | specs E-03 and E-01, "Checks on GitHub: the second line" |
+| The workflow `.github/workflows/ci.yml` with the job `check` | `check`: **Exists** (#37). It runs for every pull request into `master` and every push to `master` since 2026-11-29. The workflow reached `master` on that day, and the pull request that added it got no run. It keeps the result bundles of a failed run. The job `compat` (#55) is gone since #98, on kyukhin's decision of 2026-12-08 (spec E-09, "Decisions") | specs E-03 and E-01, "Checks on GitHub: the second line" |
 | The review of every pull request by CodeRabbit | **Exists** since 2026-11-29 (#43), with the settings of `.coderabbit.yaml`. The bot starts by itself, 11 to 13 seconds after a pull request is opened, and a review takes 6 to 8 minutes. One review an hour is included: the push to #50, 4 minutes after its review, got "Review rate limited" | ADR-0005; spec E-03, "On a pull request" and C10; the steps are in CLAUDE.md, "Review of a pull request" |
 
-The jobs and the review are a second line, and neither is required for a
+The job and the review are a second line, and neither is required for a
 merge. The checks on kyukhin's Mac decide whether a task is done, and
 kyukhin's "yes" merges.
 

@@ -380,9 +380,10 @@ No background mode, no entitlement and no usage description is added.
   player to play (in C9, C10, C11 and C13) are skipped on GitHub by a
   condition that names the reason, and still run on the Mac; that change is a
   line in "History".
-- **Xcode 26.6.** That the declarations compile in the `compat` job of E-01
-  (its T4; ADR-0003, A2). The first run of that job on a ticket of this epic
-  answers it.
+- **Xcode 26.6.** Answered: the declarations compiled in the `compat` job of
+  E-01 (its T4) on 2026-12-03 (ADR-0003, A2). kyukhin had that job removed
+  on 2026-12-08 (spec E-09, "Decisions"), so no later change is built with
+  Xcode 26.6.
 
 ### Not in E-02
 
@@ -748,3 +749,7 @@ about the texts of the stub. Question 4 builds no screen at all.
   - Step 4: "airplane mode changes nothing".
   - Step 5: "yes, when you minimize the app, the playing stops".
   - Steps 6 to 9: "yes" for each.
+- 2026-12-08: T4 of E-09 (#98) rewrote the item "Xcode 26.6" of "Not
+  verified yet". The `compat` job answered it on 2026-12-03, and kyukhin had
+  the job removed on 2026-12-08 (spec E-09, "Decisions"). The other mentions
+  of `compat` in this spec are records. The status stays `implemented`.
