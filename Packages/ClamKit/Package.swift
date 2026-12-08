@@ -21,6 +21,7 @@ let package = Package(
     .library(name: "SourceFake", targets: ["SourceFake"]),
     .library(name: "PlayerCore", targets: ["PlayerCore"]),
     .library(name: "FeatureSoundCheck", targets: ["FeatureSoundCheck"]),
+    .library(name: "CarPlayUI", targets: ["CarPlayUI"]),
   ],
   targets: [
     .target(
@@ -107,6 +108,19 @@ let package = Package(
     .testTarget(
       name: "FeatureSoundCheckTests",
       dependencies: ["FeatureSoundCheck", "PlayerCore", "SourceAPI", "SourceFake"],
+      swiftSettings: strictSettings
+    ),
+    // The car scene, the stub of stage 1: the list of books and the tap that plays one, as CarPlay
+    // templates. It imports no source; its tests use the fake source (ADR-0002, rule 1). Spec:
+    // docs/specs/E-09-car-screen-probe.md, "Modules" and "The car scene".
+    .target(
+      name: "CarPlayUI",
+      dependencies: ["PlayerCore", "SourceAPI", "Localization"],
+      swiftSettings: strictSettings
+    ),
+    .testTarget(
+      name: "CarPlayUITests",
+      dependencies: ["CarPlayUI", "PlayerCore", "SourceAPI", "SourceFake"],
       swiftSettings: strictSettings
     ),
   ],

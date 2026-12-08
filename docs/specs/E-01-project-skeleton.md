@@ -125,8 +125,12 @@ K7) and #42 (K8).
   create one. It stays in the login keychain and is not exported to a file. On
   developer.apple.com → Profiles create a profile of the type "App Store
   Connect" for the App ID, named `Clam App Store`, download it and open it:
-  Xcode installs it. Both expire after one year; renewing them is this step
-  again.
+  Xcode installs it. The first delivery keeps this name. Since E-09 the profile
+  of the project is `Clam App Store CarPlay` (CP2 of the spec of E-09). The
+  certificate and the profile expire after one year. To renew the certificate,
+  do this step again. To renew the profile, make the profile
+  `Clam App Store CarPlay` with the CarPlay audio entitlement, as CP2 says.
+  CP3 then names it.
 - **K5. The API key and the local settings.** App Store Connect → Users and
   Access → Integrations → App Store Connect API → a team key with the access
   Developer. Download the `.p8` file (possible only once) and move it to
@@ -855,7 +859,7 @@ key. That change is a line in "History".
 | What | Where it lives | How the delivery finds it | In git |
 |---|---|---|---|
 | "Apple Distribution" certificate and its private key | The login keychain of kyukhin's Mac. Xcode creates it there; it is never exported to a file | `xcodebuild` picks the identity "Apple Distribution" of the team `CLAM_TEAM_ID` | Never |
-| Provisioning profile `Clam App Store` | `~/Library/Developer/Xcode/UserData/Provisioning Profiles/`, where Xcode installs profiles | By the name in `CLAM_RELEASE_PROFILE` | Never |
+| Provisioning profile `Clam App Store CarPlay` (since E-09) | `~/Library/Developer/Xcode/UserData/Provisioning Profiles/`, where Xcode installs profiles | By the name in `CLAM_RELEASE_PROFILE` | Never |
 | App Store Connect API key `.p8` | `~/.appstoreconnect/private_keys/`, mode 600 | By the path built from `CLAM_ASC_KEY_ID`. Only `xcodebuild` opens the file: our scripts never read, copy or print it, and it does not enter the clean copy | Never |
 | Team id, profile name, key id, issuer id | `Config/Local.xcconfig` in the working tree, ignored by git. None of them is a secret by itself | The delivery reads the file and passes the values on | Never |
 | Bundle id `com.kyukhin.clam` | `Config/Base.xcconfig` | | Yes: it is public in the store anyway |
@@ -1483,3 +1487,11 @@ Question 5 is closed with option (a), by kyukhin's "yes" of 2026-11-27:
   the Xcode 26.6 rule and what depends on it belong to T5 of E-09, after
   ADR-0007. The status stays `implemented`: no decision of this spec changes
   what the user sees.
+- 2026-12-08: T1 of E-09 (#95) changed K4 and the table of "Secrets and
+  signing material". Since E-09 the profile of the project is
+  `Clam App Store CarPlay` (CP2 of the spec of E-09), and the example file
+  names it. A renewal of the profile makes that profile. "Project settings" and C13 describe the app as E-01 left it: they
+  say that the app has no entitlements file. The spec of E-09 owns the
+  entitlements file and the scene keys of the app from this ticket on. The
+  status stays `implemented`: nothing of what this spec decided for the user
+  changes.
