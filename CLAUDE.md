@@ -41,6 +41,7 @@ The person who runs the project and makes the decisions is written as
 - 2026-12-07 (kyukhin, translated): "Strictly for everything." An old text has no exception. When you change one paragraph of it, that paragraph also reaches `hard_count` 0.
 - The author of the text does the validation. Each brief to a subagent that writes such text names this rule. The report of the role has one line: `STE: before N hard, after 0`.
 - Code, comments in code, test names and the localization resources are not in scope.
+- 2026-12-08 (kyukhin, translated): "a": the header line of a spec (`> Status: …`) is not in scope, because that line lists fields and is not prose.
 
 ## You are the dispatcher
 

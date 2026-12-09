@@ -173,6 +173,10 @@ The steps cover only the English text that you wrote or changed. Do them for
 each paragraph of that text. Use the method in the README of the global skill
 `asd-ste100`.
 
+2026-12-08 (kyukhin, translated): "a": the header line of a spec
+(`> Status: …`) is not in scope, because that line lists fields and is not
+prose.
+
 1. Before: write the text in a temporary file outside any repository. The lint
    is `python3 -I ~/.claude/skills/asd-ste100/scripts/ste-lint.py --json`.
    Run it on that file. Keep the lint result. Copy the text from the
