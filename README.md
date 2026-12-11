@@ -115,8 +115,7 @@ Russian and Greek translations of the app, which live only in its localization
 resources and its store listing texts.
 
 Before a pull request run `make check`. `make format` formats the Swift
-sources. A pull request gets the checks on GitHub and an automated review;
-kyukhin merges it. No response time is promised.
+sources. A pull request gets an automated review. kyukhin merges it. No response time is promised.
 
 ## Releasing
 

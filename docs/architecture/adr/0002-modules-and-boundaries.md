@@ -153,14 +153,13 @@ What each module is for:
    closure, so such an import does not compile.
 2. **The boundary check,** a command-line tool in the repository. It is part
    of the check command that the developer, QA and the committer run on
-   kyukhin's Mac for every task; that run decides. As a second line the
-   pull-request workflow on GitHub runs the same command; it blocks no merge
-   (E-01). The check:
+   kyukhin's Mac for every task. That run decides: no job runs on GitHub
+   (spec E-03, "Decisions", 2026-12-10). The check:
    - reads the manifests (`swift package dump-package`), computes the closure
-     of every target and fails on rules 1, 2 and 7;
+     of every target and fails on rules 1, 2 and 7.
    - reads every `import` line of every source file and fails on an import
-     that the layer table does not allow, which covers L2 and rules 3, 5 and 6;
-   - keeps the layer table as data in one file next to the tool;
+     that the layer table does not allow. That covers L2 and rules 3, 5 and 6.
+   - keeps the layer table as data in one file next to the tool.
    - has its own tests: a fixture package for each kind of violation has to
      fail, a clean one has to pass.
 3. **Review.** QA checks the change scope of every task, as the process
@@ -231,3 +230,8 @@ What appears:
 - 2026-12-11: E-09 created `CarPlayUI` (#95), as "What appears" says.
   ADR-0007, proposed on this day, records what the probe of E-09 found on a
   car screen. No rule of this ADR changes.
+- 2026-12-11 (kyukhin): "yes" to option (a), rewording in place (#135). "How
+  violations are caught", item 2, says that no job runs on GitHub: all
+  testing runs on kyukhin's Mac (spec E-03, "Decisions", 2026-12-10). The
+  modules, the rules and the check are unchanged, and the status stays
+  `accepted`.

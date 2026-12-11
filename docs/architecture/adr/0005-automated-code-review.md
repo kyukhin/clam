@@ -150,9 +150,7 @@ kyukhin's choice, against the architect's recommendation.**
      docs give for small repositories (V2).
    - "Review rate limited": item 5.
 
-   This works whichever way `clam` is treated (A1). The dispatcher does not
-   wait for the `check` job of GitHub Actions: E-01 decided that it does not
-   wait for a run.
+   This works whichever way `clam` is treated (A1).
 5. **Waiting.** Up to 15 minutes for the `CodeRabbit` check to end; in
    LibreDict a review was published 3 to 11 minutes after the PR was opened,
    pushed to or asked (L6).
@@ -193,19 +191,19 @@ kyukhin's choice, against the architect's recommendation.**
    only, a defect goes to the role that owns the document.
 8. **One task, one commit.** `2026-11-27 (kyukhin)`: "we squash into one
    commit and force-push the branch". A fix commit does not reach `master` as
-   a commit of its own, and since 2026-11-28 it does not reach GitHub either:
+   a commit of its own. Since 2026-11-28 it does not reach GitHub either.
    kyukhin answered "3 yes" to "Do I fold a fix into the task's commit before
    pushing it, not before the report?". Before the push the dispatcher folds
-   the commits of the branch into the task's commit, checks that the fold
-   changed no file and pushes the branch with `--force-with-lease`. A round
-   of fixes is one push, and the review and the `check` job run on the commit
-   that will be merged. The fold is not the committer's: its agent definition
-   forbids `rebase` and a force push. Its report on a fix commit says whether
-   the message of the task's commit still describes the result. The fold
-   changes no file, so it needs no new QA. A fix after kyukhin's own comments
-   on a PR is folded the same way. The steps are in CLAUDE.md, "One task, one
-   commit"; the options that were weighed are under "Merging by rebase only"
-   below.
+   the commits of the branch into the task's commit and checks that the fold
+   changed no file. Then the dispatcher pushes the branch with
+   `--force-with-lease`. A round of fixes is one push, and the review runs on
+   the commit that will be merged. The fold is not the committer's: its agent
+   definition forbids `rebase` and a force push. Its report on a fix commit
+   says whether the message of the task's commit still describes the result.
+   The fold changes no file, so it needs no new QA. A fix after kyukhin's own
+   comments on a PR is folded the same way. The steps are in CLAUDE.md, "One
+   task, one commit". The options that were weighed are under "Merging by
+   rebase only" below.
 9. **No code changes outside the pipeline.** Nobody applies a suggestion of the
    bot on the GitHub page, ticks a box in its comments (L7), or gives it a
    command that changes code (V5) or `@coderabbitai approve`. Every change
@@ -217,9 +215,8 @@ kyukhin's choice, against the architect's recommendation.**
     (item 8). One or two sentences, in English, with no mention of Claude or
     AI: the answers appear under kyukhin's name. The dispatcher does not
     continue an exchange with the bot.
-11. **The report** gets two lines: "Review" with the counts by class, and
-    "GitHub check" with the state of the job as it is when the report is
-    written. A red job is named there, and kyukhin decides (E-01).
+11. **The report** gets one line: "Review" with the counts by class. No job
+    runs on GitHub (spec E-03, "Decisions", 2026-12-10).
 12. **Commenting in kyukhin's name is a standing permission,** given by
     kyukhin on 2026-11-27 ("2 yes") for the review only: asking the bot for a
     review it did not start, answering its threads and resolving them. Items
@@ -305,13 +302,13 @@ Harder, and what we risk:
   What a fix round changed is not a commit on `master`: it is read on the PR
   page, in the threads, in their answers and in the comparison GitHub keeps
   for a force push.
-- **A fix round is one force push,** of the folded commit (item 8). The
-  `check` job and the bot see the commit that will be merged, and no push
-  follows the dispatcher's answers. The bot can answer the push with a
-  review (L11): the dispatcher looks for it once, before the report (item
-  7), and it can use the one review of the hour (L5), which the next PR then
-  lacks. Until 2026-11-28 the fold was a second push, after the answers;
-  that is the hole kyukhin's decision of that day closed.
+- **A fix round is one force push,** of the folded commit (item 8). The bot
+  sees the commit that will be merged, and no push follows the dispatcher's
+  answers. The bot can answer the push with a review (L11). The dispatcher
+  looks for it once, before the report (item 7). That review can use the one
+  review of the hour (L5), which the next PR then lacks. Until 2026-11-28
+  the fold was a second push, after the answers. That is the hole kyukhin's
+  decision of that day closed.
 - **The dispatcher judges findings.** What bounds it: every "kept as is"
   carries a public reason, doubt means defect, design questions go to the
   architect.
@@ -382,7 +379,7 @@ recommendation, and it is also the standing permission M2 needs; CLAUDE.md,
 |---|---|---|
 | `CLAUDE.md` | "The main principle"; "The dispatcher loop" | The review and the fold in the diagram and in the typical task cycle |
 | `CLAUDE.md` | "When to stop and wait for kyukhin", items 8 and 9 | The two stops: a secret in the branch; a defect in the fix |
-| `CLAUDE.md` | "Report after a task" | The lines "Review" and "GitHub check" (item 11) |
+| `CLAUDE.md` | "Report after a task" | The line "Review" (item 11) |
 | `CLAUDE.md` | "Git and GitHub": "PR.", "One task, one commit", "Merging", "kyukhin's comments on a PR" | Items 3 and 8 |
 | `CLAUDE.md` | "Review of a pull request", steps 1 to 6 | Items 4 to 7, 10 and 11 |
 | `CLAUDE.md` | "Standing permissions of kyukhin" | Commenting for the review (item 12); folding and force-pushing a task branch (item 8) |
@@ -405,10 +402,9 @@ The proposal was written for M1 and before kyukhin's answers.
 3. The fold is in the typical task cycle and in "Review of a pull request".
    As applied on 2026-11-27 it came last: the cycle ended with "fold into one
    commit" before the report, and step 6 was "Fold and report". Since
-   2026-11-28 it comes before the push: the fix round of the cycle ends with
-   "fold → push", step 4 folds, pushes and looks once for the review of the
-   pushed commit, and step 6 is "Report". The dispatcher does not wait for
-   the `check` job.
+   2026-11-28 it comes before the push. The fix round of the cycle ends with
+   "fold → push". Step 4 folds, pushes and looks once for the review of the
+   pushed commit, and step 6 is "Report".
 4. An answer and the line "Review" of the report name no commit: `Fixed:
    <what changed>.` and "A fixed". The proposal had "Fixed in <hash>" in both.
 5. "kyukhin's comments on a PR": the new commit is folded before it is
@@ -517,3 +513,9 @@ developer's skill.
   differs from the proposal" names as unchanged, left the README; the sentence
   about one branch and one commit is in CLAUDE.md, "Git and GitHub". No
   decision changes; the status stays `accepted`.
+- 2026-12-11: aligned with CLAUDE.md (#135): no job runs on GitHub (spec
+  E-03, "Decisions", 2026-12-10). The `check` job left items 4, 8 and 11,
+  the consequence about the force push and point 3 of the list of
+  differences. The line "GitHub check" left item 11 and the table "Where the
+  text in force is". No decision about the review changes, and the status
+  stays `accepted`.

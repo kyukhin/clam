@@ -1,6 +1,6 @@
 # E-03: Automated code review and the first checks
 
-> Status: implemented (approved by kyukhin 2026-11-27) · Milestone: v0.1.0 · Epic: #8 · Tickets: #35 (T1), #36 (T2), #37 (T3), #38 (T4) · Updated: 2026-11-30
+> Status: implemented (approved by kyukhin 2026-11-27) · Milestone: v0.1.0 · Epic: #8 · Tickets: #35 (T1), #36 (T2), #37 (T3), #38 (T4) · Updated: 2026-12-11
 
 Read first: `docs/architecture/OVERVIEW.md`, ADR-0005 (the review and its
 place in the pipeline; accepted 2026-11-27), ADR-0001 (the toolchain and the
@@ -31,11 +31,11 @@ E-03 goes first in stage 1 of `v0.1.0`, before there is any Swift project.
 
 | | Was | Now |
 |---|---|---|
-| Checks on the PR page | None | Two: `check` (GitHub Actions) and `CodeRabbit` (the bot's own). Neither is required: the merge button works whatever they show |
+| Checks on the PR page | None | One: `CodeRabbit` (the bot's own). It is not required: the merge button works whatever it shows. No job runs on GitHub ("Decisions", 2026-12-10) |
 | Review | Nobody reads the PR before kyukhin | A comment of `coderabbitai` with a walkthrough, and inline threads in "Files changed". When kyukhin is asked to merge, every thread has an answer and is resolved |
-| Commits of a task | One | One, on the PR page when kyukhin is asked to merge and on `master` after the merge. A fix made after the PR was opened is a `fix` commit first; the dispatcher folds it into the task's commit before it is pushed, so a round of fixes is one force push, and the review and the `check` job run on the commit that will be merged (kyukhin, 2026-11-27 and 2026-11-28; ADR-0005, item 8). The PR page keeps the force push in its timeline |
+| Commits of a task | One | One, on the PR page when kyukhin is asked to merge and on `master` after the merge. A fix made after the PR was opened is a `fix` commit first. The dispatcher folds it into the task's commit before it pushes it. So a round of fixes is one force push. The review runs on the commit that will be merged (kyukhin, 2026-11-27 and 2026-11-28, ADR-0005, item 8). The PR page keeps the force push in its timeline |
 | Title and description | The committer's text | The same. The bot edits neither, never approves, never requests changes, never commits |
-| Report in the chat | The line "QA" | Two more lines: "Review" and "GitHub check" (ADR-0005) |
+| Report in the chat | The line "QA" | One more line: "Review" (ADR-0005) |
 | Checking a change on the Mac | Commands copied from the skills | `make check` |
 
 The bot starts by itself on `clam`, as it does in LibreDict and against its
@@ -57,8 +57,6 @@ What the PR shows in each state:
 | Findings | "Finished" | Sorted by ADR-0005: fixed in a new commit that is folded into the task's commit before it is pushed, recorded as a follow-up, or answered as kept as is |
 | The one review of the hour is used | "Review rate limited" | Asked once more if the next review is available within 30 minutes; otherwise the report says "Review: not done: rate limit" |
 | Bot silent, service down, or the App does not cover the repository | Absent, or "Review failed" | Asked once more; then the report says "Review: not done" with the reason |
-| `check` red | Unaffected | The report names the red job, and kyukhin decides (E-01) |
-| GitHub Actions down | Unaffected | The report says "GitHub check: not finished"; `make check` on the Mac has passed anyway |
 
 No state stops work by itself, except a secret found in the branch.
 
@@ -214,6 +212,11 @@ was edited, and no finding came from SwiftLint.
     `tracked-files` matches a name without case, and its exception for
     `.env.example` takes back that one name only (`docs/qa/0038.md`, F1 and
     F2). See "Follow-up T5".
+- 2026-12-10 (kyukhin, translated): all testing runs on kyukhin's Mac,
+  otherwise "we will wait for a GitHub runner forever". kyukhin chose to
+  remove the job `check`, and said "yes" to the ticket, #135, on 2026-12-11.
+  It removed the workflow `ci.yml`: no job runs on GitHub. A pull request
+  shows one check, `CodeRabbit`, and the checks on the Mac decide, as before.
 
 ## Design
 
@@ -224,7 +227,6 @@ was edited, and no finding came from SwiftLint.
 .gitignore                 rewritten
 Makefile                   lint, test-tools, check
 Tools/ClamChecks/          the check tool: a Swift package for macOS, with tests
-.github/workflows/ci.yml   the job `check`
 ```
 
 ### Commands
@@ -237,18 +239,16 @@ Tools/ClamChecks/          the check tool: a Swift package for macOS, with tests
 
 `make check` is the main line: it decides whether a task is done. It needs
 macOS, git and the Swift of the selected Xcode, and nothing else. It makes no
-network request. It first prints the version of the Swift it runs with, and a
-compiler warning in the tool fails it: a green run, on the Mac or in the job
-on GitHub, shows which toolchain built the tool and that it built without a
-warning.
+network request. It first prints the version of the Swift it runs with. A compiler
+warning in the tool fails it. So a green run shows which toolchain built the
+tool and that it built without a warning.
 
 ### The check tool
 
 `Tools/ClamChecks` is a Swift package with one executable, `clam-checks`, and
 no dependencies. Swift language mode 6. It builds without warnings with Xcode
 27.x, the toolchain of ADR-0001: the selected Xcode of the Mac (27.2, Swift
-6.4.2, on 2026-11-29) and the default Xcode of the `xcode-27` image (Swift
-6.4). Until 2026-11-29 the Mac had Xcode 26.4 (Swift 6.3), and T2 and T3 were
+6.4.2, on 2026-11-29). Until 2026-11-29 the Mac had Xcode 26.4 (Swift 6.3), and T2 and T3 were
 proved with it there. No check builds the tool with Xcode 26 any more (E-01,
 "Checks on GitHub: the second line").
 
@@ -257,10 +257,10 @@ proved with it there. No check builds the tool with Xcode 26 any more (E-01,
   repository, as it decides the checked set, and the tool hands git the
   environment it was started with. A caller that sets git's own variables
   for the place of a repository (`GIT_DIR`, `GIT_WORK_TREE`,
-  `GIT_INDEX_FILE`) gets the repository they name, as from any git command;
-  a git hook sets them to the repository it runs in. The repository has no
-  git hook and the `check` job sets none of them; `make clean-check`, as
-  E-01 designs it, runs the checks with an environment that holds none.
+  `GIT_INDEX_FILE`) gets the repository they name, as from any git command.
+  A git hook sets them to the repository it runs in. The repository has no
+  git hook. `make clean-check`, as E-01 designs it, runs the checks with an
+  environment that holds none.
 - **The checked set:** every tracked file with its current content, and every
   untracked file that `.gitignore` does not exclude. This is what a commit of
   the working tree would hold, and the same set as the clean copy of E-01.
@@ -272,14 +272,14 @@ proved with it there. No check builds the tool with Xcode 26 any more (E-01,
 - **A tree that changes during a run:** not supported. The tool asks git for
   the list once and looks at each path when its turn comes. A path that is
   gone by then is not in the set, like a deleted file. `language`,
-  `whitespace` and `secrets` then open the file. For them a file that was
-  there and cannot be opened or read a moment later (it vanished, its folder
-  became a link, its permissions changed) is a file of the set that cannot
-  be read: exit status 2, and the run is repeated. A path that becomes a
-  pipe in that moment makes the run wait; the job on GitHub has its time
-  limit. `tracked-files` opens no file: it judges a path by its name and by
-  the size it had when the tool looked at it, so a file that vanishes
-  afterwards changes nothing there. Only a process that rewrites the tree
+  `whitespace` and `secrets` then open the file. For them, a file that was
+  there and cannot be opened or read a moment later is an unreadable file
+  of the set. It vanished, its folder became a link, or its
+  permissions changed. The exit status is 2, and the run is repeated. A path
+  that becomes a pipe in that moment makes the run wait. `tracked-files`
+  opens no file. It judges a path by its name and by the size it had when
+  the tool looked at it. So a file that vanishes afterwards changes nothing
+  there. Only a process that rewrites the tree
   while the tool runs gets there, and such a process can change the
   `Makefile` as well.
 - **Text and binary:** a file with a NUL byte is binary. Its name and size are
@@ -413,8 +413,9 @@ of 32, and 11 decimal digits in a row are not a run of 5 to 10.
 
 Each rule is reported once for a line, at the column where the value or the
 header starts. The message names the kind of secret and never repeats the
-matched text: the log of the GitHub job is public. A line that only names
-`api_id` or `api_hash` passes; the documents are full of such lines. Example
+matched text, because a message can reach a public QA report or pull
+request. A line that only names `api_id` or `api_hash` passes. The documents
+are full of such lines. Example
 files use placeholders that do not match: `0` and `<api_hash>`.
 
 The check is not a general scanner. It covers what GitHub's scanner does not
@@ -455,43 +456,10 @@ on the machine or on git's configuration.
 
 ### Checks on GitHub: the second line
 
-`.github/workflows/ci.yml`, on every pull request into `master` and on every
-push to `master`, has one job:
-
-- `check`, on the runner `xcode-27`: `make check`. The job uses the default
-  Xcode of the image; the first line of `make check` in its log names the
-  Swift it ran with (Swift 6.4 on 2026-11-29, on the image `xcode-27-arm64`
-  20261123.0387.2).
-
-The workflow holds no logic of its own. Its constraints:
-
-- `permissions` at the top level: `contents: read`, nothing else.
-- It names no secret; the repository has none. The trigger is `pull_request`,
-  never `pull_request_target`.
-- It uses one action, GitHub's own `actions/checkout`, pinned to a full commit
-  hash, with credentials not persisted.
-- A newer run for the same pull request cancels the older one. A run for a
-  push to `master` shares its concurrency group with no other run, so no
-  later run cancels it or replaces it while it waits: every push to `master`
-  gets its own result. The group is `ci-<the number of the pull request>`
-  for a pull request and `ci-<the id of the run>` for a push, with
-  `cancel-in-progress` on. The job has a time limit of 15 minutes.
-- No cache and no artifact in E-03.
-
-A pull request from a fork runs it with a read-only token and no secrets, and
-GitHub asks kyukhin to approve the first run of a first-time contributor. The
-runner is free for a public repository (GitHub Docs, read on 2026-11-27: "Use
-of the standard GitHub-hosted runners is free and unlimited on public
-repositories"; `xcode-27` is in the table of standard runners).
-
-A pull request runs the workflow file with its own changes. One that
-rewrites the file, from a fork too, can name any concurrency group: groups
-are shared by the whole repository, and the id of a run is public. So it can
-cancel the run of another pull request or a run on `master`. Nothing written
-in the file prevents that. The cost is a cancelled run that only informs: it
-is run again by hand, and such a pull request shows a change under
-`.github/workflows/`. Read from GitHub's documentation, not observed
-(`docs/qa/TASK-003.md`, check 2, N4).
+No job runs on GitHub. The workflow `.github/workflows/ci.yml` ran the job
+`check` from 2026-11-29 and is gone ("Decisions", 2026-12-10, #135). The
+history of git holds its design. The checks on the Mac decide. The only check
+on a pull request is `CodeRabbit`, and no merge requires it.
 
 While `master` held no workflow file, GitHub started no `pull_request` run
 in `kyukhin/clam`. So the pull request that added the workflow, #49, got
@@ -500,14 +468,13 @@ seconds after its merge, and the run on the next pull request, #50, created
 3 seconds after that one was opened (the comments of #37). GitHub's
 documentation does not say so.
 
-The job is not required for a merge, and nobody waits for a run (E-01).
-
 ### GitHub settings
 
 kyukhin decided them on 2026-11-27: "yes. everything as in LibreDict". The
 dispatcher copied them from `kyukhin/dict-app` the same day. This is the state
 read through the GitHub API after the copy. E-03 changes none of it and reads
-it back (C8).
+it back (C8). No job runs on GitHub, so its Actions settings have no effect
+today ("Decisions", 2026-12-10).
 
 | Setting | Value |
 |---|---|
@@ -540,8 +507,7 @@ What follows from these values:
   commit"). The ruleset forbids a force push to `master` only, so a task
   branch can be force-pushed.
 - **The repository does not demand GitHub's own, pinned actions.** The
-  workflow of this epic meets that rule by its own constraints; QA and the
-  review read every later change of it.
+  repository holds no workflow, so no action runs.
 - **Dependabot can open pull requests** once a dependency with a known hole
   exists; none exists before stage 3 of `v0.1.0`, "Telegram reads". Such a
   pull request is no task: the dispatcher shows it to kyukhin and does not
@@ -592,9 +558,9 @@ default.
 | `knowledge_base.learnings.scope`, `knowledge_base.issues.scope`, `knowledge_base.pull_requests.scope` | `local` | What the bot learns from answers in Clam stays in Clam, and LibreDict's stays out |
 
 `reviews.path_instructions` has one entry, for all paths. Its glob is a brace
-pattern and not a plain `**`: the bot matches by Minimatch rules, and with
-Minimatch's `dot` option off `**` skips dot-files and dot-directories, the
-workflow among them. The pattern matches a path with up to four dot segments
+pattern and not a plain `**`. The bot matches by Minimatch rules. With
+Minimatch's `dot` option off, `**` skips dot-files and dot-directories, such
+as `.github`. The pattern matches a path with up to four dot segments
 whether the option is on or off (`docs/qa/TASK-001.md`, check 2). The reply
 to `@coderabbitai configuration` lists the entry with this glob and no
 warning (C9). How the bot sets the option is not known, so the glob stays.
@@ -676,19 +642,24 @@ Three things that the E-01 spec took over on 2026-11-27:
 - **A red job.** The dispatcher names a red job to kyukhin, who decides
   (E-01, "Decisions" and C9; ADR-0005).
 
-`actions/checkout` runs only on GitHub's runner and never in a build on the
-Mac. It gets no line in `Config/allowed-dependencies.txt`, which E-01 creates
+`actions/checkout` ran only on GitHub's runner and never in a build on the
+Mac. It got no line in `Config/allowed-dependencies.txt`, which E-01 creates
 for the dependencies of packages and of the Xcode project.
 
 ### Not in E-03
 
-The build, the tests, `swift format`, the boundary and dependency checks, the
-clean copy and the delivery (E-01); the README and the security policy
-(E-04); the example file for the keys, which E-01 makes and the README of
-E-04 names; a check of commit messages and PR texts (language, no
-attribution lines), which stays with the committer's skill; a mode that
-fixes whitespace; a review before the commit with CodeRabbit's command-line
-tool (ADR-0005, option B); any change of the GitHub settings.
+- The build, the tests, `swift format`, the boundary and dependency checks,
+  the clean copy and the delivery (E-01).
+- The README and the security policy (E-04).
+- The example file for the keys, which E-01 makes and the README of E-04
+  names.
+- A check of commit messages and PR texts (language, no attribution lines).
+  It stays with the committer's skill.
+- A mode that fixes whitespace.
+- A review before the commit with CodeRabbit's command-line tool (ADR-0005,
+  option B).
+- A job on GitHub ("Decisions", 2026-12-10).
+- Any change of the GitHub settings.
 
 ## Test plan
 
@@ -721,8 +692,8 @@ proves that `make lint` runs all four checks, with Xcode 27.2 on the Mac.
 | C3 | `tracked-files` fails for a file of every pattern of the table when the file is tracked, and when it is untracked and not ignored; passes when git ignores it; fails on a file larger than 1 MiB; fails when `.gitignore` does not ignore a sample of a pattern. `.gitignore` holds the patterns of the table and no Android or Flutter line. The check passes on the repository | T4 | tool tests on temporary git repositories; QA reads `.gitignore`. Tests (`TrackedFilesTests`, `GitIgnorePatternTests`; each `arguments:` test runs once for every row of the table): part 1: `anUntrackedFileThatIsNotIgnoredFails`, `aTrackedFileFailsWhetherOrNotGitIgnoresIt`, `everyPatternPassesWhenGitIgnoresIt`, `aPatternPassesWhenOnlyTheLocalExcludeFileIgnoresIt`, `theExampleOfTheLocalEnvironmentFilePasses`, `theExampleOfTheLocalEnvironmentFilePassesWhenTracked`, `theUnanchoredPatternsMatchAtAnyDepth`, `thePatternsWithAFolderMatchFromTheRootOnly`, `namesThatOnlyResembleAPatternPass`, `aFileNamedLikeAFolderPatternPasses`, `theMatchIsCaseSensitive`, `aFileThatMatchesTwoPatternsHasALineForEach`, `aFileOfExactlyOneMebibytePasses`, `oneByteMoreFailsAndTheMessageSaysHowLarge`, `aTrackedFileThatIsTooLargeFails`, `aLargeFileThatGitIgnoresPasses`; part 2: `aLineRemovedFromTheGitignoreFails`, `aLineRemovedFromTheGitignoreFailsAlsoWhenAGlobalExcludesFileIgnoresTheSample`, `aLineRemovedFromTheGitignoreFailsAlsoWhenTheLocalExcludeFileIgnoresTheSample`, `aCompleteGitignorePassesEvenWithoutAGlobalExcludesFile`, `aCompleteGitignorePassesWhenAGlobalExcludesFileExistsToo`, `withoutAGitignoreEverySampleFails`, `aGitignoreInAFolderDoesNotCount`, `aLineThatTakesTheSampleBackFails`, `theGitignoreIsReadEvenWhenTheSamplesAreTracked`; the matcher against git: `theMatcherAgreesWithGitForTheRow`, `theWholeTableTogetherAgreesWithGit`, `theBuiltInSyntaxOfGit`; the table and the file: `theGitignoreOfTheRepositoryHoldsExactlyTheLinesOfTheTable`, `theTableHasNoDuplicateAndEverySampleIsAMatchOfItsOwnRow`; `make lint` on the repository |
 | C4 | `secrets` fails on S1, S2 and S3; its output does not contain the matched value; it passes on lines that name `api_id` and `api_hash` without a value, and on the repository | T4 | tool tests, values built at run time; one test asserts the value is absent from the output. Tests (`SecretsCheckTests`): S1: `s1EverySpellingOfTheNameFailsWithAValue` (13 spellings), `s1TheColumnIsTheStartOfTheValue`, `s1UppercaseAndMixedHexDigitsFail`, `s1ADecimalRunOfThirtyTwoDigitsIsAlsoAHexRun`, `s1TheValueMayComeBeforeTheName`, `s1TheNameMayBeInsideAWord`, `s1ARunNextToAnOtherLetterIsStillARunOfTheHexDigits`, `s1ARunOfThirtyOneOrThirtyThreeDigitsPasses`, `s1TwoRunsThatAreNotThirtyTwoEachPass`, `s1ANameWithoutAValuePasses`, `s1ThePlaceholdersPass`, `s1AValueWithoutTheNamePasses`, `s1TheNameAndTheValueOnDifferentLinesPass`, `s1OnlyOneSeparatorIsAllowedBetweenTheWords`; S2: `s2EverySpellingOfTheNameFailsWithAValue` (13 spellings), `s2FiveAndTenDigitsFail`, `s2FourOrElevenDigitsPass`, `s2TheColumnIsTheStartOfTheValue`, `s2ANameWithoutAValueAndThePlaceholderPass`, `s2ANumberWithoutTheNamePasses`, `s2ARunBetweenLettersIsARunOfDigits`; S3: `s3EveryHeaderOfAPrivateKeyBlockFails` (7 cases), `s3TheHeaderMayStandInTheMiddleOfALine`, `s3ThePublicPartsAndOtherHeadersPass`; the output: `s1TheOutputDoesNotContainTheValue`, `s2TheOutputDoesNotContainTheValue`, `s3TheOutputDoesNotContainTheMatchedHeader`; lines and files: `oneViolationForEachRuleAndLine`, `theLastLineWithoutALineFeedIsChecked`, `aCarriageReturnAtTheEndOfTheLineIsNoPartOfTheValue`, `aFileThatIsNotUTF8IsStillRead`, `aBinaryFileIsNotRead`, `aLinkIsNeverOpened`, `aFileThatGitIgnoresIsNotChecked`, `aTrackedFileIsCheckedWithTheContentItHasOnDiskNow`, `theExampleFilePlaceholdersPass`; `make lint` on the repository |
 | C5 | The checked set is every tracked file and every untracked file that git does not ignore. An ignored file with a violation passes. A binary file is checked by name and size only. A symbolic link, a dangling one included, is not opened. Output lines have the form `path:line:column: check: message`. The exit status is 0, 1 or 2 as designed | T2, T4 | tool tests on temporary git repositories. T2 (`CheckedSetTests`, `OutputAndExitStatusTests`): the set: `aTrackedFileIsCheckedWithTheContentItHasOnDiskNow`, `aTrackedFileThatIsCleanOnDiskPassesWhateverTheIndexHolds`, `anUntrackedFileThatGitDoesNotIgnoreIsChecked`, `aFileThatGitIgnoresIsNotChecked`, `theIgnoreFileItselfIsChecked`, `aFileThatIsTrackedAndIgnoredIsStillChecked`, `gitInfoExcludeIsHonored`, `theGlobalExcludesFileIsHonoredBecauseGitDecides`, `aTrackedFileDeletedFromTheWorkingTreeIsSkippedWithoutAnError`, `aTrackedFileInADeletedFolderIsSkippedToo`, `aTrackedFolderReplacedByAFileIsSkippedWithoutAnError`, `aTrackedFolderReplacedByALinkToAFolderOutsideTheRepositoryIsSkipped`, `aTrackedFolderReplacedByALinkToAFolderInsideTheRepositoryReportsTheFileOnce`, `aLinkInTheMiddleOfALongerPathIsSkipped` (the link at three depths), `aTrackedFolderReplacedByADanglingLinkIsSkipped`, `aPathWithASpaceAQuoteAndANonAsciiLetterIsReportedExactly`, `theSameNameIsReportedExactlyWhenTheFileIsTracked`, `runInASubdirectoryChecksTheWholeRepository`; binary files and links: `aFileWithANulByteIsBinaryAndItsContentIsNotChecked`, `aNulByteAtTheVeryEndStillMakesTheFileBinary`, `aLinkToAFileWithViolationsOutsideTheCheckedSetPasses`, `aDanglingLinkPasses`, `aLinkToADirectoryPasses`, `aLinkIsNeverFollowedEvenWhenItsTargetIsChecked`, `aNestedRepositoryIsNotOpenedAsAFile`; output: `aViolationInALineIsPathLineColumnCheckMessage`, `aViolationOfAWholeFileHasNoLineAndNoColumn`, `lineAndColumnStartAtOne`, `theColumnCountsBytesAndNotCharacters`, `theFormattedLineOfAViolationHasBothForms`, `thePathIsRelativeToTheRootNotToTheCurrentDirectory`, `linesAreSortedByPathAndThenByLine`, `aViolationOfAWholeFileSortsBeforeTheLinesOfItsFile`, `theOrderOfPathsIsByBytesNotByLocale`, `violationsGoToStandardOutputAndNothingGoesToStandardError`, `everyOtherMessageGoesToStandardErrorAndNothingToStandardOutput`; exit statuses: `exitStatusIsZeroWithNoViolation`, `exitStatusIsZeroForARepositoryWithoutFiles`, `exitStatusIsOneWithViolations`, `exitStatusIsTwoForAnUnknownCommand`, `exitStatusIsTwoForNoCommand`, `exitStatusIsTwoForMoreThanOneArgument`, `exitStatusIsTwoOutsideAGitRepository`, `exitStatusIsTwoForADirectoryThatDoesNotExist`, `exitStatusIsTwoForAFileThatCannotBeRead`. T4 (`TrackedFilesTests`), by name and size: `aBinaryFileIsCheckedByItsSize`, `aBinaryFileIsCheckedByItsName`, `aFileThatIsTooLargeAndHasAForbiddenNameHasBothLines`, `aLinkWithAForbiddenNameFails`, `aLinkToAFileLargerThanOneMebibytePasses`, `aLinkToAFolderWithAForbiddenNameFailsByItsOwnName`, `outsideAGitRepositoryTheExitStatusIsTwo`; the same set, links and binary files for the other new commands: `LanguageCheckTests` (`aBinaryFileIsCheckedByItsNameAndNotByItsContent`, `aLinkIsNeverOpened`, `aFileThatGitIgnoresIsNotChecked`, `aTrackedFileIsCheckedWithTheContentItHasOnDiskNow`) and `SecretsCheckTests` (`aBinaryFileIsNotRead`, `aLinkIsNeverOpened`, `aFileThatGitIgnoresIsNotChecked`, `aTrackedFileIsCheckedWithTheContentItHasOnDiskNow`) |
-| C6 | `make lint` runs all four checks, prints the violations of all of them and exits with an error if any failed. `make check` runs `lint` and `test-tools` and passes on the repository with Xcode 27.x, on the Mac and in the `check` job, with no compiler warning. No stored file of the tool breaks a check | T2, T3, T4 | by hand by QA on the Mac: add one violation of each check, see four groups of lines and the error exit, remove them. Mutation: QA breaks one rule of each check and sees its test fail. Xcode 27: the `check` job, whose log shows the Swift version in the first line of `make check` and no compiler warning. T3: no run started on its pull request, #49 (see "Checks on GitHub: the second line"), so the job was read on the push run 46240101302 on `master` after the merge and on run 46240128438 of pull request #50: both green on the image `xcode-27-arm64`, Apple Swift 6.4, no line with `warning:`, 77 tests in 3 suites (the comments of #37). After T4: run 46251206683 of pull request #51 and the push run 46300356303 on `master`, both green, Apple Swift 6.4, 177 tests in 8 suites. T2: `make check`, `make lint` and `make test-tools` on the repository with Xcode 26.4, the Xcode of the Mac until 2026-11-29; by hand, a file with a trailing space makes `make lint` print its line and fail, and an unused variable in the tool makes `make check` fail (`-Xswiftc -warnings-as-errors`); every fixture is built at run time by `TemporaryRepository` and removed with it. T4 (`LintCommandTests`): `theToolHasTheCommandsOfTheSpec`, `theMakefileRunsEveryCommandOfTheToolButTheReleaseGuard`, `theUsageMessageListsTheCommands`, `aCheckOnlyReportsItsOwnViolations`. By hand, with Xcode 27.2, the Xcode of the Mac since 2026-11-29 (#40; Xcode 26.4 is no longer on it, so C6 is proved with the Xcode that is there and with the `xcode-27` image of the job): one violation of each of the four checks in four untracked files, written by commands and not stored, makes `make lint` print the line of each check, with the secret named and not repeated, and exit with an error; after the files are removed it passes; `make check` passes with no compiler warning (`-Xswiftc -warnings-as-errors`). No stored file of the tool breaks a check: `make lint` on the repository, which holds the tool, and no fixture is stored |
-| C7 | `.github/workflows/ci.yml` runs the job `check` with the single command `make check` on `xcode-27`, for a pull request into `master` and a push to `master`. It meets every constraint of "Checks on GitHub" | T3 | QA reads the workflow. The `check` job is green: not on the pull request of the task, #49, where GitHub started no run (see "Checks on GitHub: the second line"), but on the push run on `master` after its merge and on the run of the next pull request, #50; the comments of #37 list both against `docs/qa/TASK-003.md`. T3: the file is valid against GitHub's workflow schema (`check-jsonschema --builtin-schema vendor.github-workflows`, 0.39.0) and loads as YAML with `ruby -ryaml -rjson`; the pin is `actions/checkout` v7.0.1, the latest release on 2026-11-28, whose tag points straight at commit `3d3c42e5aac5ba805825da76410c181273ba90b1` (`gh api repos/actions/checkout/commits/<hash> --jq .sha` prints it); `runs-on: xcode-27` is in the runner table of `actions/runner-images`; `make check` is green on the Mac with the file in the tree; the concurrency group is read against GitHub's documentation of `concurrency` (a `pending` run is replaced by a newer one in the same group, so a push to `master` gets a group of its own, its run id). The push runs on `master` after merges are read by the dispatcher: the three of 2026-11-29, one for each merge since the workflow is on `master` (#49, #50, #51), are green and none was cancelled |
+| C6 | `make lint` runs all four checks, prints the violations of all of them and exits with an error if any failed. `make check` runs `lint` and `test-tools` and passes on the repository with Xcode 27.x, on the Mac and in the `check` job, with no compiler warning. No stored file of the tool breaks a check. The job `check` is gone ("Decisions", 2026-12-10). | T2, T3, T4 | by hand by QA on the Mac: add one violation of each check. See four groups of lines and the error exit. Remove them. Mutation: QA breaks one rule of each check and sees its test fail. Xcode 27: the `check` job, whose log shows the Swift version in the first line of `make check` and no compiler warning. T3: no run started on its pull request, #49 (see "Checks on GitHub: the second line"). So the job was read on the push run 46240101302 on `master` after the merge and on run 46240128438 of pull request #50. Both were green on the image `xcode-27-arm64`, Apple Swift 6.4, with no line with `warning:` and 77 tests in 3 suites (the comments of #37). After T4: run 46251206683 of pull request #51 and the push run 46300356303 on `master` were green. Both had Apple Swift 6.4 and 177 tests in 8 suites. T2: `make check`, `make lint` and `make test-tools` on the repository with Xcode 26.4, the Xcode of the Mac until 2026-11-29. By hand, a file with a trailing space makes `make lint` print its line and fail, and an unused variable in the tool makes `make check` fail (`-Xswiftc -warnings-as-errors`). Every fixture is built at run time by `TemporaryRepository` and removed with it. T4 (`LintCommandTests`): `theToolHasTheCommandsOfTheSpec`, `theMakefileRunsEveryCommandOfTheToolButTheReleaseGuard`, `theUsageMessageListsTheCommands`, `aCheckOnlyReportsItsOwnViolations`. By hand, with Xcode 27.2, the Xcode of the Mac since 2026-11-29 (#40). Xcode 26.4 is no longer on it, so C6 is proved with the Xcode that is there and with the `xcode-27` image of the job. One violation of each of the four checks in four untracked files, written by commands and not stored, makes `make lint` print the line of each check. The secret is named and not repeated. The command exits with an error. After the files are removed it passes. `make check` passes with no compiler warning (`-Xswiftc -warnings-as-errors`). No stored file of the tool breaks a check: `make lint` on the repository, which holds the tool, and no fixture is stored |
+| C7 | `.github/workflows/ci.yml` runs the job `check` with the single command `make check` on `xcode-27`, for a pull request into `master` and a push to `master`. It meets every constraint of "Checks on GitHub". The workflow is gone ("Decisions", 2026-12-10). | T3, #135 | QA reads the workflow. The `check` job is green. It is not green on the pull request of the task, #49, where GitHub started no run (see "Checks on GitHub: the second line"). It is green on the push run on `master` after its merge and on the run of the next pull request, #50. The comments of #37 list both against `docs/qa/TASK-003.md`. T3: the file is valid against GitHub's workflow schema (`check-jsonschema --builtin-schema vendor.github-workflows`, 0.39.0) and loads as YAML with `ruby -ryaml -rjson`. The pin is `actions/checkout` v7.0.1, the latest release on 2026-11-28, whose tag points straight at commit `3d3c42e5aac5ba805825da76410c181273ba90b1` (`gh api repos/actions/checkout/commits/<hash> --jq .sha` prints it). `runs-on: xcode-27` is in the runner table of `actions/runner-images`. `make check` is green on the Mac with the file in the tree. The concurrency group is read against GitHub's documentation of `concurrency`. A `pending` run is replaced by a newer one in the same group, so a push to `master` gets a group of its own, its run id. The dispatcher reads the push runs on `master` after merges. The three of 2026-11-29, one for each merge since the workflow is on `master` (#49, #50, #51), are green and none was cancelled. #135: QA runs `git ls-files .github` and it prints nothing |
 | C8 | The repository settings are as the table of "GitHub settings" says, and this epic changed none | T3 | QA reads each back with `gh api` and lists the values in its report. T3 changes no setting: the only files it adds or edits are the workflow and documents |
 | C9 | `.coderabbit.yaml` is in the root and holds the five values and the four instructions, and nothing else. The bot reads it without a warning | T1 | QA reads the file against the table. Checks, run on the file: `ruby -ryaml -rjson` prints it as data, every key looked up in `schema.v2.json` with `jq` (type and enum values), `git diff --check`, the language command of the QA skill, `tail -c1 .coderabbit.yaml \| xxd -p` prints `0a`, and the glob of the entry read out of the file and matched with Minimatch 10.1.1, `dot` on and off, against 20 named paths and all 254 paths of depth 1 to 7 made of `a` and `.b` (the developer's notes, in #35). By hand, on the PR of the task: `@coderabbitai configuration` shows these values as coming from the file. Done on pull request #5 on 2026-11-29, after its merge (the comment of 05:42:56 UTC; the bot answered 7 seconds later): the reply names the entry file `.coderabbit.yaml` and one layer, the repository; it marks `language`, `high_level_summary_in_walkthrough`, `auto_approvals.enabled`, `tools.swiftlint.enabled`, the three `scope` keys and the entry of `path_instructions` with "Source: Repository YAML (base)" and every other value with "Source: defaults", and it shows no warning. The reviews of #48, #50 and #51 name "Layers: Repository YAML", no parsing warning and no unrecognized property |
 | C10 | The first review. On a pull request whose branch holds `.coderabbit.yaml`, after H1, a review runs, by itself or on the comment, and the `CodeRabbit` check reaches "Finished" | no developer task; planned on the pull request of T1, #5, which was merged before H1; ran on #48, of T2 | by hand, kyukhin and the dispatcher, steps below. Read through the GitHub API on 2026-11-29. On #48 the comment `@coderabbitai review` of 05:24:41 UTC, before H1, got no answer; the same comment at 05:32:42 UTC was answered 7 seconds later, and the `CodeRabbit` check of the head commit ended as "Finished" at 05:40:36 UTC, 8 minutes after the comment. The bot's own comment holds its summary, "Summary by CodeRabbit", in English; the description is the committer's text; the bot's only review is a comment review with 4 threads, each answered from kyukhin's account and resolved; the one commit is kyukhin's; no finding comes from SwiftLint. The bot's comment says: "Your plan provides up to 1 included review per hour; 0 remain after this review." On the next pull requests the bot started by itself: its check appeared 11 seconds after #49 was opened, 12 seconds after #50 and 13 seconds after #51, and ended "Finished" 6 to 7 minutes later. The one force push of #50, 4 minutes after its review ended, got "Review rate limited" |
@@ -1003,3 +974,9 @@ list.
   C6 names as `theMakefileRunsEveryCommandOfTheTool` is now
   `theMakefileRunsEveryCommandOfTheToolButTheReleaseGuard`, and the cell
   follows. Nothing else changed; the status stays `implemented`.
+- 2026-12-11: #135 removed the workflow `ci.yml`, as the entry of 2026-12-10 in
+  "Decisions" says. "On a pull request", "Layout", "Commands" and "The check
+  tool" now say that no job runs on GitHub. So do "The four checks", "Checks
+  on GitHub: the second line", "GitHub settings" and "Not in E-03". C6 and
+  C7 gain one sentence each, and "Proved by" of C7 gains the proof of #135.
+  Records stay as they are. The status stays `implemented`.
