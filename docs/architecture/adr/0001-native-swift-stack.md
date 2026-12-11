@@ -144,7 +144,7 @@ What the decision fixes:
 | Dependencies | SwiftPM only. No CocoaPods, no Carthage |
 | Tests | Swift Testing for unit tests, XCUITest for the phone interface. Car screen: unit tests of the code that builds templates, plus checks by hand (A5) |
 | Lint | `swift format lint --strict` from the toolchain, plus our own checks (ADR-0002, E-01) |
-| CI and delivery | The main line: one command runs every check on kyukhin's Mac, also on a clean copy of the repository. The second line: GitHub Actions repeats the checks for pull requests on the free `xcode-27` runner (V11); it holds no secret and blocks no merge. Delivery: to TestFlight from the Mac, with `xcodebuild` and an App Store Connect API key; the signing material and the key stay on the Mac. Release builds are signed manually, because CarPlay requires a hand-made profile (V3). Details: E-01 |
+| CI and delivery | One command runs every check on kyukhin's Mac, also on a clean copy of the repository. That run decides: no job runs on GitHub (spec E-03, "Decisions", 2026-12-10). Delivery: to TestFlight from the Mac, with `xcodebuild` and an App Store Connect API key. The signing material and the key stay on the Mac. Release builds are signed manually, because CarPlay requires a hand-made profile (V3). Details: E-01 |
 
 Third-party code in the app:
 
@@ -189,10 +189,10 @@ Harder, and what we risk:
   task (L1). It needs no Xcode 26, and it may move to macOS 27 (ADR-0007).
   Met on 2026-11-29: macOS 26.7.3 and Xcode 27.2.
 - **One Mac decides.** The checks that count and every TestFlight build run on
-  kyukhin's Mac. The hosted runner only informs, so no clean machine stands
-  between a change and `master`; a clean copy of the repository stands in for
-  it. The signing key and the App Store Connect key can be used by any process
-  that runs as kyukhin on that Mac. Every delivery needs the Mac and kyukhin's
+  kyukhin's Mac. No job runs on GitHub, so no clean machine stands between a
+  change and `master`. A clean copy of the repository stands in for it. The
+  signing key and the App Store Connect key can be used by any process that
+  runs as kyukhin on that Mac. Every delivery needs the Mac and kyukhin's
   word (E-01, "What the Mac does not prove").
 - Car screen texts cannot say "open Clam on your iPhone" (V2). An empty library
   on the car screen needs a neutral message (E-19).
@@ -282,3 +282,7 @@ What appears:
   the Xcode 26.6 rule. The row "Minimum iOS" loses its third reason. A4 to
   A6 have answers. Two items of "Consequences" and the line about E-09
   follow. No other decision changes.
+- 2026-12-11 (kyukhin): "yes" to option (a), rewording in place (#135), for
+  the row "CI and delivery" and the consequence "One Mac decides". No job
+  runs on GitHub: all testing runs on kyukhin's Mac (spec E-03, "Decisions",
+  2026-12-10). V11 stays as a record, and the status stays `accepted`.

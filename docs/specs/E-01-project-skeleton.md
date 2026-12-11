@@ -54,12 +54,11 @@ English until E-06.
 | | Was | Now |
 |---|---|---|
 | Checking a change | `make check` runs the four checks of E-03 and the tests of the check tool | On kyukhin's Mac `make check` runs every check: those of E-03, the formatting, the boundaries, the dependencies, the build, the tests and the Release archive. `make clean-check` runs the same on a clean copy of the repository. These two decide whether a task is done |
-| A pull request into `master` | One job, `check`, with the checks of E-03. Also the review of ADR-0005 | GitHub starts one job by itself: `check` (Xcode 27). It runs the grown `make check`. It is a second, independent line, as the review is. kyukhin sees its result on the pull request page and in the line "GitHub check" of the report after a task. It does not block the merge. The job `compat` (Xcode 26.6) is gone (spec E-09, "Decisions", 2026-12-08) |
+| A pull request into `master` | One job, `check`, with the checks of E-03. Also the review of ADR-0005 | No job runs on GitHub (spec E-03, "Decisions", 2026-12-10). The jobs `check` and `compat` are gone (specs E-03 and E-09, "Decisions"). The review of ADR-0005 is the only check on the page. It does not block the merge |
 | A build on the phone | Not possible | `make testflight`, run on the Mac on kyukhin's word, puts a build of the tree it is run in into TestFlight |
 | The repository | Documents, the kit and, from E-03, a Makefile, a check tool, one workflow and the settings of the review bot | Also an Xcode project, one Swift package, `Config/` and the scripts behind `make` |
 
-If the GitHub job is unavailable, slow or removed, no work stops: the checks
-on the Mac decide.
+No job runs on GitHub: the checks on the Mac decide.
 
 ### Getting a build into TestFlight
 
@@ -368,7 +367,6 @@ From E-03, and what this epic does to each:
 ```
 Makefile                   gets new targets and steps (see "Commands")
 Tools/ClamChecks/          gets three commands (see "Checks")
-.github/workflows/ci.yml   has one job, check (see "Checks on GitHub")
 .gitignore                 unchanged
 .coderabbit.yaml           unchanged
 ```
@@ -418,20 +416,20 @@ shows every command as it is when this epic is implemented.
 | `make testflight CONFIRM=<id>` | E-01 | The delivery (below): guards, clean copy, checks, archive, manual signing, upload |
 
 The simulator is picked by a script from the ones installed: an iPhone on the
-newest iOS runtime. No device name is written into the Makefile or the
-workflow. The script, `scripts/pick-simulator.sh`, takes an iPhone by the
-product family of the device type and not by the name, prefers a simulator
+newest iOS runtime. No device name is written into the Makefile. The script, `scripts/pick-simulator.sh`, takes an iPhone by the
+product family of the device type and not by the name. It prefers a simulator
 with the stock name of its device type to a renamed one, and then the first by
-name; it creates no simulator and downloads no runtime, and with none it fails.
-`make test` runs `scripts/test.sh`: `xcodebuild test` in `Packages/ClamKit`
-with the scheme `ClamKit-Package`, which SwiftPM makes for the whole package. The Xcode is the one `xcode-select` points to, or `DEVELOPER_DIR`:
-on the Mac that is Xcode 27.2 since 2026-11-29 (K1).
+name. It creates no simulator and downloads no runtime, and with none it
+fails. `make test` runs `scripts/test.sh`. That is `xcodebuild test` in
+`Packages/ClamKit` with the scheme `ClamKit-Package`, which SwiftPM makes for
+the whole package. The Xcode is the one `xcode-select` points to, or
+`DEVELOPER_DIR`. On the Mac that is Xcode 27.2 since 2026-11-29 (K1).
 
 `make build`, `make test`, `make ui-test` and `make archive` first print the
 version of the Xcode they run with, as `make check` prints the version of
-Swift (E-03): the log of a job names its Xcode. They write their build
+Swift (E-03). So the log names its Xcode. They write their build
 output, the test results and the unsigned archive included, under
-`DerivedData/` in the root of the tree they run in; the tool builds under
+`DerivedData/` in the root of the tree they run in. The tool builds under
 `Tools/ClamChecks/.build/`. git ignores both, so the output of a clean copy
 is inside the copy.
 
@@ -533,10 +531,9 @@ opening it; a refusal that is about no file of the repository is a line
    holds" below.
 2. **`dependencies`:** every dependency declared by the Xcode project or by
    the `Package.swift` of a package that the build reads is listed in
-   `Config/allowed-dependencies.txt`; see "What `dependencies` counts" and
+   `Config/allowed-dependencies.txt`. See "What `dependencies` counts" and
    "Which manifests `dependencies` reads" below. The file is empty in E-01.
-   GitHub's own actions in the workflow run only on GitHub's runner and get
-   no line (E-03).
+   No workflow holds an action, so none gets a line (E-03).
 3. **`release-guard`:** the conditions of a delivery; see "TestFlight delivery".
 
 On the repository `dependencies` reads the Xcode project, the packages under
@@ -682,40 +679,12 @@ gets an exception.
 
 ### Checks on GitHub: the second line
 
-`.github/workflows/ci.yml` comes from E-03 with these parts: the triggers
-(every pull request into `master`, every push to `master`), the job `check`
-and the read-only permissions. It also has `actions/checkout` pinned to a
-commit and the cancelling of an older run (E-03, "Checks on GitHub: the second
-line"). Every constraint written there still holds. This epic changes two
-things:
-
-- `check`, on the runner `xcode-27`, still runs the single command
-  `make check`, which now holds every check. Its time limit grows from 15 to
-  30 minutes.
-- `check` keeps the test results of a failed run with
-  `actions/upload-artifact`, GitHub's own action, pinned to a full commit
-  hash.
-
-This epic also added a second job, `compat`, on the runner `macos-26` with
-Xcode 26.6. kyukhin decided on 2026-12-08 to remove it (spec E-09,
-"Decisions"). The workflow now has one job, `check`. No check builds the code
-with Xcode 26.6.
-
-The time limit is a first number. The task that sees the first runs corrects
-it, with a line in "History".
-
-The workflow calls the same `make` targets as the Mac and holds no logic of
-its own. It reads no secrets: the repository has none. The runner is free for
-a public repository (ADR-0001, V11).
-
-A pull request from a fork can rewrite the workflow it runs. With no secret
-and a read-only token such a run can take nothing; it can only use the runner.
-GitHub asks kyukhin to approve only the first run of a first-time contributor
-(E-03, "GitHub settings").
-
-The job `check` is not required for a merge, and no task waits for a run. The
-report after a task gives the state of the job as it is. The report names a
-red job to kyukhin, who decides (see "Decisions").
+No job runs on GitHub. kyukhin decided on 2026-12-10 to remove the workflow
+`ci.yml` and its job `check` (spec E-03, "Decisions"). This epic had grown
+the job. `make check` held every check. The time limit went from 15 to 30
+minutes. `actions/upload-artifact` kept the test results of a failed run. The
+epic had also added the job `compat`, which kyukhin removed on 2026-12-08
+(spec E-09, "Decisions"). The checks on the Mac decide.
 
 ### What the Mac does not prove
 
@@ -725,12 +694,12 @@ the Mac decides and builds.
 
 | Lost | What stands in its place |
 |---|---|
-| A red check on a clean machine blocks the merge | The GitHub job `check` still runs on a clean machine, but it only informs. What decides is `make clean-check`, run by QA and by the committer before the commit, and kyukhin's word for the merge. `make clean-check` proves that nothing outside git, no tool outside macOS and Xcode and no old build output is needed. It does not prove independence of this Mac: Xcode, the simulators, `~/Library` and macOS are the same in every run |
+| A red check on a clean machine blocks the merge | No job runs on GitHub. What decides is `make clean-check`, run by QA and by the committer before the commit, and kyukhin's word for the merge. `make clean-check` proves that nothing outside git, no tool outside macOS and Xcode and no old build output is needed. It does not prove independence of this Mac: Xcode, the simulators, `~/Library` and macOS are the same in every run |
 | TestFlight builds come from a machine that holds nothing of kyukhin's, and their log is public | The delivery builds from a clean copy after every check has passed on it. The log stays on the Mac |
 | GitHub asks kyukhin to approve every delivery and hands out the signing material only then | The key of the certificate and the API key can be used by any process that runs as kyukhin on the Mac, an agent session included. The rule, `CONFIRM` and the permission question of K8 guard against a mistake, not against such a process. A wrong upload reaches the internal TestFlight group, which is kyukhin, and nothing further: the builds of E-01 are marked internal-only |
-| Every pull request, a fork's included, is checked without touching kyukhin's Mac | The GitHub job `check`, as long as it exists. A pull request from a fork is not built or run on the Mac before kyukhin has read its diff. `make check` runs the Makefile, the scripts and the tests of the tree with kyukhin's rights, next to the signing key |
+| Every pull request, a fork's included, is checked without touching kyukhin's Mac | Nothing: no job runs on GitHub. A pull request from a fork is not built or run on the Mac before kyukhin has read its diff. `make check` runs the Makefile, the scripts and the tests of the tree with kyukhin's rights, next to the signing key |
 
-If the workflow is removed, no clean machine sees a change and nothing checks a
+No workflow exists, so no clean machine sees a change and nothing checks a
 fork automatically. No task waits for that.
 
 ### TestFlight delivery
@@ -925,7 +894,7 @@ which manifests the check reads and its three refusals.
 | C6 | Moved to E-03 whole: the `language` check is C1 there. Nothing is checked under this number in E-01 | — | E-03, C1 |
 | C7 | The dependency check fails on a dependency that is not in `Config/allowed-dependencies.txt`, also when a package of the repository that is named by a path declares it. It fails on a package named by a path inside the repository that has no `Package.swift` in the checked set, on a version-specific manifest next to a manifest it reads, and on a manifest or a project file that is a symbolic link. The file is empty and the app links no third-party code | T5, T11 | tool tests on fixtures; the check on the repository. `DependenciesCheckTests`: `everyKindOfDependencyOfAManifestFailsWhenNoListExists`, `theMessageNamesTheDependencyAsItIsDeclared`, `aPackageByAURLInTheProjectFileFails`, `aMissingListIsAListWithoutAnEntry` (AC1); `aDependencyPassesWhenTheListHoldsItsLine`, `theWholeListPassesAndTheOrderAndTheCommentsDoNotMatter`, `anEmptyLineAndACommentAreNoEntries`, `aLineThatDiffersFromTheDeclarationDoesNotAllowIt`, `aListedPackageByAURLInTheProjectFilePasses`, `aBinaryTargetWhoseNameStartsWithAHashIsNotAllowedByACommentLine` (AC2); `aPackageNamedByAPathThatLeadsOutsideFailsAndCannotBeListed`, `theLocalPackageOfTheProjectThatLeadsOutsideFailsEvenWhenListed`, `aDependencyNamedByARelativeURLThatLeadsOutsideFails`, `aPackageNamedByAnAbsolutePathIsShownAsDeclared`, `aPackageNamedByAPathInsideTheRepositoryIsNoDependency` (AC3); `theManifestOfTheToolAndEveryPackageUnderPackagesAreRead`, `theFixturesUnderTheTestsOfTheToolAndOtherFilesAreNotRead`, `aRepositoryWithoutAProjectFileAndWithoutPackagesHasNothingToReport`, `theListOfTheRepositoryHasNoEntry`, `theRepositoryPasses` (AC4); `aManifestThatCannotBeEvaluatedGivesStatus2AndTheOtherFilesAreStillChecked`, `aProjectFileThatIsNoPropertyListGivesStatus2`, `theCheckWritesNothingIntoTheTree`, `theScratchFolderIsMadeUnderTheTemporaryFolderOfTheCallerAndRemoved` (AC5); `LexicalPathTests` for the path rules; `LintCommandTests` for the registration. The fixtures are stored under `Tools/ClamChecks/Tests/ClamChecksCoreTests/Fixtures/Dependencies`. By hand (AC4): a package by a URL added to `Packages/ClamKit/Package.swift` makes `make lint` print its line and fail, with no `Package.resolved` and no checkout; with its URL in the list `make lint` passes. T11's part, `DependenciesCheckTests`: `aPackageOfTheRepositoryThatAManifestNamesByAPathIsReadToo`, `aChainOfThreePackagesIsFollowedToItsEnd`, `aPackageThatOnlyTheProjectFileNamesByAPathIsRead`, `aPackageThatTheProjectAndAFolderOfPackagesBothNameIsReadOnce`, `aPackageAtTheRootOfTheRepositoryThatTheProjectNamesIsRead`, `aNamedPackageThatCannotBeEvaluatedGivesStatus2AndTheOthersAreStillRead` (AC1); `packagesThatNameEachOtherAndAPackageThatNamesItselfAreEachReadOnce`, `aWalkThatPassesTheCapOnEvaluationsStopsWithAProblem`, `aPathThatLeavesTheRepositoryFailsAsBeforeAndIsNotFollowed`, `aManifestThatNothingNamesIsNotRead`, and `theFixturesUnderTheTestsOfTheToolAndOtherFilesAreNotRead` of T5 (AC2); `aPackageNamedByAManifestThatHasNoManifestInTheCheckedSetFailsOnTheManifest`, `aPackageNamedByTheProjectFileThatHasNoManifestInTheCheckedSetFailsOnTheProjectFile`, `aPackageNamedTwiceThatHasNoManifestIsOneViolationOnEachFileThatNamesIt` (AC3); `aVersionSpecificManifestFailsInEveryPlacement`, `aVersionSpecificManifestFailsInEveryFolderThatIsRead`, `aNameThatIsNoVersionSpecificManifestNextToAReadManifestPasses`, `aVersionSpecificManifestInAFolderThatIsNotReadPasses`, `everyVersionSpecificManifestOfAFolderIsReported`, `aVersionSpecificManifestIsAllThatIsSaidAboutAFolderWhoseManifestIsALink` (AC4); `aLinkInsteadOfAManifestOrAProjectFileFailsOnTheLink`, `aLinkThatPointsToNothingFailsToo` (AC5); `aManifestWhoseNameDiffersOnlyByCaseIsReadAsTheManifest`, `aNameWithAnotherLetterThatFoldsToTheSameLowerCaseIsNoManifest`, `theRepositoryReadsClamKitOnceAndTheRunLeavesNothingBehind` (AC6); `ManifestNameTests` for the names (AC4, AC6). By hand: the probes of `docs/qa/0056.md`, N2 and N3, fail; a `Package@swift-6.swift` put next to `Packages/ClamKit/Package.swift` makes `make lint` print its line and fail |
 | C8 | Moved to E-03 whole: the `tracked-files` check and `.gitignore` are C3 there, with a wider list of patterns and a size limit. Nothing is checked under this number in E-01 | — | E-03, C3 |
-| C9 | When this epic is implemented, `.github/workflows/ci.yml` runs one job, `check`, on a pull request into `master` and on a push to `master`. The job runs the single command `make check`, which now holds every check, on `xcode-27`. `actions/upload-artifact` is GitHub's own action, pinned to a full commit hash. Every constraint of E-03, "Checks on GitHub", still holds for the file. The permissions, the secrets, the pinned checkout and the repository settings moved to E-03: C7 and C8 there. The job `compat` that this epic added is gone (spec E-09, "Decisions", 2026-12-08). | T3, T4 | QA reads the workflow against this spec and against E-03, "Checks on GitHub". After the pull request of the task is opened: both jobs green on it prove the row. The dispatcher reads their state when it writes the report. It does not wait for a run. The report names a job that is red or not finished in the line "GitHub check". kyukhin decides whether the task goes back to the developer. T4: the file is valid against GitHub's workflow schema (`check-jsonschema --builtin-schema vendor.github-workflows`, 0.39.0) and loads as YAML with `ruby -ryaml -rjson`. The new pin is `actions/upload-artifact` v7.0.2, the latest release on 2026-11-30. Its tag points straight at commit `cf430e030ddbb5b0abf93d22962f4752f3646cd9` (`gh api repos/actions/upload-artifact/commits/<hash> --jq .sha` prints it). The readme of the `macos-26` image (20261123.0526.1) lists Xcode 26.6 as its default, so the job selects nothing. `make check` is green on the Mac with the file in the tree. Each job uploads `DerivedData/*.xcresult` after `failure()` only, with `if-no-files-found: ignore`, so a failed run with no bundle gets no second failure. The dispatcher reads the two jobs on the pull request of T4 after it is open. They must be green, with Xcode 26.6 in the log of `compat` and an Xcode 27 in the log of `check`. On 2026-12-08 T4 of E-09 (#98) proved the state with one job. The file is valid against GitHub's workflow schema and loads as YAML with one job, `check`. `git diff master` of it removes the job `compat` and its comment and replaces the header comment, with no other change |
+| C9 | When this epic is implemented, `.github/workflows/ci.yml` runs one job, `check`, on a pull request into `master` and on a push to `master`. The job runs the single command `make check`, which now holds every check, on `xcode-27`. `actions/upload-artifact` is GitHub's own action, pinned to a full commit hash. Every constraint of E-03, "Checks on GitHub", still holds for the file. The permissions, the secrets, the pinned checkout and the repository settings moved to E-03: C7 and C8 there. The job `compat` that this epic added is gone (spec E-09, "Decisions", 2026-12-08). The workflow is gone (spec E-03, "Decisions", 2026-12-10). | T3, T4, #135 | QA reads the workflow against this spec and against E-03, "Checks on GitHub". After the pull request of the task is opened: both jobs green on it prove the row. The dispatcher reads their state when it writes the report. It does not wait for a run. The report names a job that is red or not finished in the line "GitHub check". kyukhin decides whether the task goes back to the developer. T4: the file is valid against GitHub's workflow schema (`check-jsonschema --builtin-schema vendor.github-workflows`, 0.39.0) and loads as YAML with `ruby -ryaml -rjson`. The new pin is `actions/upload-artifact` v7.0.2, the latest release on 2026-11-30. Its tag points straight at commit `cf430e030ddbb5b0abf93d22962f4752f3646cd9` (`gh api repos/actions/upload-artifact/commits/<hash> --jq .sha` prints it). The readme of the `macos-26` image (20261123.0526.1) lists Xcode 26.6 as its default, so the job selects nothing. `make check` is green on the Mac with the file in the tree. Each job uploads `DerivedData/*.xcresult` after `failure()` only, with `if-no-files-found: ignore`, so a failed run with no bundle gets no second failure. The dispatcher reads the two jobs on the pull request of T4 after it is open. They must be green, with Xcode 26.6 in the log of `compat` and an Xcode 27 in the log of `check`. On 2026-12-08 T4 of E-09 (#98) proved the state with one job. The file is valid against GitHub's workflow schema and loads as YAML with one job, `check`. `git diff master` of it removes the job `compat` and its comment and replaces the header comment, with no other change. #135: QA runs `git ls-files .github` and it prints nothing |
 | C10 | `make testflight` without `CONFIRM` prints the plan and the snapshot id and builds and uploads nothing. With `CONFIRM` it refuses, before anything is built, and names the reason in each case of "TestFlight delivery", step 1. Otherwise it makes a clean copy, stops if a check fails in it, archives Release with the UTC time as the build number, signs manually, uploads and removes the copy. The scripts do not read, copy or print the key file, and `Config/Local.xcconfig` does not enter the copy | T8, T9 | tool tests on temporary git repositories: one per refusal, one clean case, the same id for the same files and another id after a change; by hand by QA: `make testflight` prints the plan and leaves no archive; QA reads the scripts. QA does not run the command with `CONFIRM`. T8, the snapshot id (`SnapshotIDTests`): `theSameFilesGiveTheSameIdInRepositoriesWithDifferentHistories`, `theIdChangesWithTheContentOfATrackedFile`, `theIdChangesWithANewFileThatGitDoesNotIgnore`, `theIdChangesWithADeletedTrackedFile`, `theIdChangesWithTheExecutableBit`, `anIgnoredFileDoesNotChangeTheId`, `whatIsStagedDoesNotChangeTheId`, `theCommandLeavesTheWorkingTreeTheIndexAndGitAsTheyWere`, `theIdIsTheIdOfTheCleanCopy` and `theIdIsTheIdOfTheCleanCopyInARepositoryWithoutACommit` (both run `scripts/clean-copy.sh` on the same tree), `aNestedRepositoryGivesStatus2InBothForms`, `outsideARepositoryTheGuardGivesStatus2`, `theScratchFolderIsMadeUnderTheTemporaryFolderOfTheCallerAndRemoved`. T8, the two forms and the refusals (`ReleaseGuardTests`): `theReportPrintsTheIdAndThreeLinesThatHold`, `theReportSaysWhyAConditionDoesNotHoldAndStillExitsWithZero`, `withAllFourConditionsTheGuardPrintsNothingAndExitsWithZero`, `onlyTheReleaseGuardTakesAnArgument`; the id: `anIdThatIsNotTheIdOfTheTreeIsRefused`, `aPrefixOfTheIdIsRefused`, `theIdWithAnythingMoreOrInCapitalLettersOrEmptyIsRefused`, `theRightIdAfterAFileChangedIsRefused`; the Xcode: `anXcodeThatIsNot27IsRefused`, `everyXcode27IsAccepted`, `anXcodebuildThatFailsOrPrintsNothingIsRefused`, `anXcodebuildThatCannotBeRunGivesStatus2`; the settings: `noSettingsFileIsRefusedAndTheKeyFileWithIt`, `aSettingsFileThatIsAFolderIsRefused`, `aSettingsFileThatIsASymbolicLinkIsRefusedAndNotOpened`, `aKeyThatIsMissingIsRefused`, `aKeyWithoutAValueIsRefused`, `aKeyWrittenTwiceIsRefused`, `aKeyWithAConditionIsRefused`, `aKeyWithAReferenceIsRefused`, `aKeyThatIsNoPlainLineIsRefused` (each for the four keys), `commentsEmptyLinesAndOtherKeysDoNotMatter`, `theValuesAreReadAsTheScriptReadsThem`, `theExampleFileIsRefusedForEachOfTheFourKeys`; the key file: `noKeyFileIsRefused`, `aKeyFileThatTheGroupCanUseIsRefused`, `aKeyFileThatOthersCanUseIsRefused`, `aKeyFileThatIsASymbolicLinkIsRefused`, `aKeyFileThatItsOwnerCannotReadIsRefused`, `aKeyFileThatIsAFolderIsRefused`, `aKeyFileThatOnlyItsOwnerCanReadPasses`, `theKeyFileIsLookedForInTheHomeOfTheCaller`, `aKeyIDWithASlashIsRefused`; `severalReasonsAreAllPrinted`; `noOutputHoldsAValueOfTheSettingsFileOrOfTheKeyFile`. `LintCommandTests`: `theToolHasTheCommandsOfTheSpec`, `theMakefileRunsEveryCommandOfTheToolButTheReleaseGuard`. A key file that belongs to another user has no test: a test cannot make one. By hand by QA: on the repository the id of the report form is the id that `make clean-check` prints, the command leaves `git status` and `git count-objects -v` as they were, and the id follows a new file and goes back when it is removed; QA reads the code: the path of the key file goes only into `lstat`, and no message is made from a value of the settings file. T9, by hand by QA: the steps of the ticket (`make testflight` prints the plan with the id of `make clean-check`, exits with 0, leaves `git status`, `~/Library/Developer/Xcode/Archives/` and `$TMPDIR` as they were, and lists a new file with another id); QA reads `scripts/testflight.sh` against the five steps, "Secrets and signing material" and the export options, and the recipe of the `Makefile`. T9, `scripts/testflight-tests.sh`, run by hand, on a stand-in repository with a fake `swift`, a fake `xcodebuild` that uploads nothing, a stand-in home and key file, and the real `clam-checks` or a fake guard: the plan, `thePlanPrintsTheBranchTheCommitTheFilesTheIdAndTheThreeConditions`, `thePlanOfACleanTreeSaysNoneAndADetachedHeadSaysSo`, `thePlanIdIsTheIdOfTheCleanCopyAndFollowsAChange`, `thePlanBuildsNothingAndLeavesTheTreeTheIndexAndTmpdirAsTheyWere`, `thePlanSaysWhenAConditionDoesNotHoldAndStillExitsWithZero`, `thePlanExitsWith2WhenTheGuardCannotTell`, `thePlanAndTheCopyIgnoreTheGitVariablesOfTheCaller`, `aSecondArgumentIsRefused`; step 1, `aWrongIdStopsAtTheGuardBeforeAnythingIsBuilt`, `anEmptyIdIsRefusedByTheGuard`, `aGuardThatPassesWithOutputStopsTheDelivery`, `aGuardThatCannotTellStopsTheDeliveryWithItsStatus`, `aToolThatDoesNotBuildStopsTheDelivery`, `theScriptRefusesAKeyThatIsMissing`, `theScriptRefusesAKeyWrittenTwice`, `theScriptRefusesAKeyWithoutAValue`, `theScriptRefusesAKeyWithACondition`, `theScriptRefusesAKeyThatIsNoPlainLine`, `theScriptRefusesAReferenceWithParentheses`, `theScriptRefusesAReferenceWithBraces`, `theScriptRefusesACommentAfterTheValue`, `theScriptRefusesAControlCharacter`, `theScriptRefusesAKeyIDWithASlash`, `theScriptRefusesABundleIDWrittenTwice`, `theScriptRefusesABundleIDWithAReference`, `theScriptRefusesASettingsFileThatIsASymbolicLink`, `theScriptRefusesASettingsFileWithANulByte`, `theScriptReadsTheLinesTheGuardAccepts`, `theKeyFileMustStillBeAFileOfItsOwn`; step 2, `aCopyWhoseIdIsNotTheConfirmedIdStopsAndIsKept`, `aSettingsFileThatGitDoesNotIgnoreStopsTheDeliveryBeforeTheChecks`, `aFailedCheckInTheCopyStopsBeforeTheArchiveAndKeepsTheCopy`, `makeCheckRunsInTheCopyWithTheReducedEnvironment`; step 3, `theArchiveIsReleaseForADeviceFromTheCopyWithTheUTCTimeAndTheValues`, `aValueWithADollarReachesTheBuildAsItIsWritten`, `aFailedArchiveStopsBeforeTheUploadAndKeepsTheCopy`, `anArchiveWithAnotherBuildNumberIsNotUploaded`; step 4, `theUploadGetsTheKeyByItsPathAndTheOptionsOfTheSpec`, `aFailedUploadKeepsTheCopyAndPrintsItsPath`; step 5 and the whole run, `aSuccessPrintsTheBuildNumberTheCommitAndTheIdAndRemovesTheCopy`, `noProcessOfTheDeliveryReadsTheKeyFile` (the plan and the delivery under `sandbox-exec`, which kills a process that reads the stand-in key file; the test finds in the output no notice of bash for a process killed by SIGKILL (`<pid> Killed: 9`) and no `(exit 137)` of a failed step, both matched whole so that no id, path or build number with the digits 137 matches, and no denial that names the key file in the kernel's sandbox lines of the unified log, where a control file denied by the same profile shows up), `theMakefilePassesConfirmAsItsOneArgumentAndNothingElse`, `nothingElseCallsTheDeliveryAndTheScriptDoesNotTrace`. Nobody runs the delivery itself before C11 |
 | C11 | A delivery puts a build into TestFlight; Clam installs from there and shows its screen | T9 | by hand, kyukhin and the dispatcher, see below. T9: the four steps on the working tree of T9 before its commit; the result is the section "Check by kyukhin on device" of `docs/qa/0059.md` |
 | C12 | The clean copy holds every tracked file and every new file git does not ignore, with their current content, and no ignored file. `make clean-check` leaves the working tree and its index as they were. When a check fails in the copy, it exits with an error, keeps the copy and prints its path | T7 | by hand by QA: with an ignored file and a new unformatted Swift file in the tree, run the command, look into the kept copy and compare `git status` before and after. Details: the copy is made from git's own list (a temporary index and a temporary object folder, the working tree and its index untouched), holds a tracked file that `.gitignore` also matches, no deleted file, a link as a link and an executable file as executable, and its tree is the printed snapshot id; a failed check exits with an error, keeps the copy and prints its path last (after it `make` adds its own error line). Read the scripts: each removes only the folder it made, and a failing step stops it |
@@ -1492,3 +1461,11 @@ Question 5 is closed with option (a), by kyukhin's "yes" of 2026-11-27:
   Xcode 26.x, and lets the Mac move to macOS 27. The sentence about #40 above
   K1 and the sentence of "Layout" about the project format follow. The records
   stay. The status stays `implemented`: nothing the user sees changes.
+- 2026-12-11: #135 removed the workflow `ci.yml`, on kyukhin's decision of
+  2026-12-10 (spec E-03, "Decisions"). Some sentences said that a job runs on
+  GitHub. They now say that none does. These are the row "A pull request into
+  `master`", the sentence under that table, "Layout", "Commands" and "Checks".
+  They are also the section "Checks on GitHub: the second line" and the table
+  of "What the Mac does not prove" with its last paragraph. C9 gains one
+  sentence, and its "Proved by" gains the proof of #135. The records stay. The
+  status stays `implemented`.

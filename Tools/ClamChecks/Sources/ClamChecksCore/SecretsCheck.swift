@@ -1,7 +1,7 @@
 /// The check `secrets`: the rules S1 to S3 of the spec of E-03, in a text file. It is no general
 /// scanner: it covers what GitHub's scanner does not know, a Telegram key pasted next to its name
 /// and a private key block. A message names the kind of secret and never repeats the matched
-/// text, because the log of the job on GitHub is public.
+/// text, because a message can reach a public QA report or pull request.
 struct SecretsCheck: Check {
   let name = "secrets"
 

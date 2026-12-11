@@ -1,6 +1,6 @@
 # E-04: Open-source basics
 
-> Status: implemented (approved by kyukhin 2026-11-30) · Milestone: v0.1.0 · Epic: #9 · Tickets: #66 (T1), #67 (T2), #68 (T3); the step of kyukhin (H1, H2): #65 · Updated: 2026-12-07
+> Status: implemented (approved by kyukhin 2026-11-30) · Milestone: v0.1.0 · Epic: #9 · Tickets: #66 (T1), #67 (T2), #68 (T3); the step of kyukhin (H1, H2): #65 · Updated: 2026-12-11
 
 Read first: `docs/architecture/OVERVIEW.md`; `docs/product/PRD.md` §3 (the
 promises) and §9 ("The app's own keys"); `docs/specs/E-01-project-skeleton.md`
@@ -75,7 +75,7 @@ show before E-05 and nothing to link to before E-15.
 | R3 | `## The promises` | Four items in the order of the line, each with the explanation of PRD §3 and nothing more. Then two sentences: Clam has no server, account or cloud of ours, and it ships no content | PRD §3 |
 | R4 | `## Building Clam` | What the Mac needs: Xcode 27, which runs on macOS 26.6 or later, started once, with an iOS simulator runtime of iOS 26.0 or later. Nothing else: no package manager, no Git LFS, no account, no key. One block of commands: `git clone https://github.com/kyukhin/clam.git`, `cd clam`, `make build`. To see the app: open `Clam.xcodeproj` in Xcode, choose an iPhone simulator, run. To check a change: `make check`. The other commands: a link to the OVERVIEW | spec E-01, "Commands" and K1; ADR-0001, row "Toolchain" |
 | R5 | `## Your own keys` | The six things of "Your own keys" below | PRD §9. Spec E-01, "Project settings" and "Secrets and signing material" |
-| R6 | `## Contributing` | Development is spec-first: start with `docs/specs/README.md` and `docs/architecture/OVERVIEW.md`. The plan is the milestones and the issues; a bug or an idea is an issue. A pull request that changes the app follows an issue that kyukhin agreed to; without one it may be closed. Everything in the repository and on GitHub is English. `make check` passes before a pull request, and `make format` formats the Swift sources. A pull request gets the checks on GitHub and an automated review; kyukhin merges. No response time is promised | CLAUDE.md, "The main principle" and "Language"; PRD §12; ADR-0005 |
+| R6 | `## Contributing` | Development is spec-first: start with `docs/specs/README.md` and `docs/architecture/OVERVIEW.md`. The plan is the milestones and the issues. A bug or an idea is an issue. A pull request that changes the app follows an issue that kyukhin agreed to. Without one it may be closed. Everything in the repository and on GitHub is English. `make check` passes before a pull request, and `make format` formats the Swift sources. A pull request gets an automated review. kyukhin merges. No response time is promised | CLAUDE.md, "The main principle" and "Language", PRD §12 and ADR-0005 |
 | R9 | `## Releasing`, between R6 and R7 | How a release is made, in short: the version and its milestone, the changelog cut, the annotated tag, the next version, the build from the tag, the GitHub Release, patch releases from a `release/X.Y` branch; which steps are pull requests and which wait for kyukhin's word. No role and no command of the kit | CLAUDE.md, "Release"; kyukhin, 2026-12-02 (#88) |
 | R7 | `## Security` | One sentence: a vulnerability is reported privately, and how is in `SECURITY.md`, with a link | "SECURITY.md" below |
 | R8 | `## License` | The code of Clam is under the MIT License, with a link to `LICENSE`. The repository holds no third-party code and no third-party asset | ADR-0001, the table of third-party code |
@@ -321,10 +321,11 @@ two parts name: #54 (`make build`, the project, the example file), #57
 
 ### The line to E-03
 
-`.gitignore`, the check tool and the workflow are E-03's and do not change.
-The exception of `tracked-files` for `.env.example` stays unused: the
+`.gitignore` and the check tool are E-03's and do not change. The workflow
+was E-03's and is gone (spec E-03, "Decisions", 2026-12-10).
+The exception of `tracked-files` for `.env.example` stays unused. The
 repository has no such file. The table "GitHub settings" of that spec is the
-record of the settings of the repository; H1 changes one row of it, and the
+record of the settings of the repository. H1 changes one row of it, and the
 task that follows H1 writes the new value there.
 
 ### What proves "from a clean clone by the README"
@@ -334,19 +335,17 @@ task that follows H1 writes the new value there.
 2. The commands of R4 are `make build` and `make check`. `make check` holds
    `make build`, and `make clean-check` runs it in a clean copy, without
    `Config/Local.xcconfig` and with Xcode as the only tool outside macOS
-   (E-01, C1). QA and the committer run `make clean-check` in every task, and
-   the `check` job runs `make check` on a fresh clone on a fresh machine for
-   every pull request.
+   (E-01, C1). QA and the committer run `make clean-check` in every task.
 3. So R4 stays true as long as C1 of E-01 holds, with no check of its own.
    When a later epic makes a build need something new, `make clean-check`
    fails before the README is wrong.
 4. This epic changes no file that builds (C6). What builds in a clone of
    `master` before a task of this epic builds the same way after it.
 
-Not proved by a command: that a Mac which never had Xcode needs nothing but
-what R4 names, and that the app runs from the window of Xcode. The Mac of the
-project and the runner of GitHub both have more installed than R4 asks for.
-The second is C10, by hand.
+Not proved by a command: first, that a Mac which never had Xcode needs
+nothing but what R4 names. Second, that the app runs from the window of Xcode.
+The Mac of the project has more installed than R4 asks for. The second is C10,
+by hand.
 
 ### What later epics owe the README
 
@@ -528,3 +527,8 @@ a pull request that changes the app follows an issue that kyukhin agreed to.
 - 2026-12-11: T5 of E-09 (#127) changed the row "K1, the Mac" of the table of
   what E-01 made. K1 needs no Xcode 26 now (ADR-0007). No other change. The
   status stays `implemented`.
+- 2026-12-11: #135 removed the workflow `ci.yml` (spec E-03, "Decisions",
+  2026-12-10). R6 says that a pull request gets an automated review, and no
+  longer says that it gets the checks on GitHub. "The line to E-03" says that
+  the workflow is gone. "What proves 'from a clean clone by the README'" no
+  longer names the job `check`. The status stays `implemented`.

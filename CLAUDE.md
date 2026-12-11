@@ -229,7 +229,6 @@ What changed: 1–3 lines in plain language.
 How to try it: if it is already possible, what to run and what to see; otherwise "nothing yet".
 QA: PASS on the first try / after N returns (the gist).
 Review: N findings: A fixed, B recorded as follow-ups, C kept as is / no findings / not done: the reason.
-GitHub check: green / red: what failed / not finished.
 Spec: unchanged / changed: what and why.
 Notes for later: follow-ups, if any appeared, with their issues.
 Next: #K <title> (link; role). Merge the PR and continue?
@@ -274,14 +273,14 @@ Everything below you do yourself.
 - **One task, one commit.** A fix after the PR was opened is first a new
   commit by the committer in the same branch. Fold it before you push it:
   `git reset --soft <base>` and one commit with the message of the task's
-  commit (the committer's report on a fix says whether that message changes).
+  commit. The committer's report on a fix says whether that message changes.
   `<base>` is the commit the branch was cut from: the tip of `master` then, or
   of the branch the committer named as the base. Check that no file changed
   (`git diff --quiet <the committer's tip> HEAD`), then
   `git push --force-with-lease`. So there is one push for a round of fixes,
-  and the review and the jobs run on the commit that will be merged. A branch
-  with one commit is not folded and not force-pushed. The fold changes no
-  file, so it needs no new QA.
+  and the review runs on the commit that will be merged. A branch with one
+  commit is not folded and not force-pushed. The fold changes no file, so it
+  needs no new QA.
 - **Merging** happens after kyukhin's "yes": `gh pr merge --rebase --delete-branch`,
   then bring the local `master` up to date (`git fetch origin master:master`,
   or `git switch master` and `git pull --rebase`). The ruleset of `master`
@@ -306,8 +305,8 @@ Everything below you do yourself.
 ### Review of a pull request
 
 Every PR you open is reviewed by CodeRabbit before you report (ADR-0005). The
-review is a second line, like the jobs of GitHub Actions: none of them is
-required for a merge. QA on kyukhin's Mac decides, and kyukhin's "yes" merges.
+review is a second line and the only check on the PR page. No merge requires
+it. QA on kyukhin's Mac decides, and kyukhin's "yes" merges.
 
 1. **See whether the review started.** Two minutes after opening the PR, or
    after a push to it, look at the `CodeRabbit` check of the head commit. A
@@ -346,9 +345,8 @@ required for a merge. QA on kyukhin's Mac decides, and kyukhin's "yes" merges.
    sentences, with no mention of Claude or AI: `Fixed: <what changed>.`,
    `Kept as is: <reason and reference>.` or `Recorded as a follow-up.` Do not
    continue the exchange.
-6. **Report,** with the lines "Review" and "GitHub check". Do not wait for the
-   jobs of GitHub Actions (`check`, and `compat` once it exists): give their
-   state as it is. A red job is named to kyukhin, who decides (spec E-01).
+6. **Report,** with the line "Review". No job runs on GitHub (spec E-03,
+   "Decisions", 2026-12-10).
 
 ### Standing permissions of kyukhin
 
@@ -539,13 +537,12 @@ answers:
   ruleset `master` (no deletion, no force-push, a pull request, rebase
   only), set when the first `release/X.Y` is cut. Until kyukhin answers, no
   `release/X.Y` is pushed.
-- **The GitHub checks and the review on `release/*`.** `ci.yml` runs only
-  for pull requests into `master`, and the review bot starts by itself only
-  on pull requests into the default branch. Recommended: with the first
-  patch release, a ticket adds `release/**` to the triggers of `ci.yml` and
-  to the branches the bot reviews by itself in `.coderabbit.yaml`. Until
-  then a backport may get neither: the review is asked for as in "Review of
-  a pull request", step 1, and the checks on the Mac decide, as always.
+- **The review on `release/*`.** The review bot starts by itself only on
+  pull requests into the default branch. Recommended: with the first patch
+  release, a ticket adds `release/**` to the branches the bot reviews by
+  itself in `.coderabbit.yaml`. Until then the bot may not start on a
+  backport: ask for the review as in "Review of a pull request", step 1. The
+  checks on the Mac decide, as always.
 
 ## How to brief a subagent
 

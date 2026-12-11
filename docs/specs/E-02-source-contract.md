@@ -1,6 +1,6 @@
 # E-02: Source contract and fake source
 
-> Status: implemented (approved by kyukhin 2026-12-02) · Milestone: v0.1.0 · Epic: #7 · Tickets: none yet · Updated: 2026-12-07
+> Status: implemented (approved by kyukhin 2026-12-02) · Milestone: v0.1.0 · Epic: #7 · Tickets: none yet · Updated: 2026-12-11
 
 Read first: `docs/architecture/OVERVIEW.md`; `docs/architecture/CONTRACTS.md`
 with ADR-0003 (the source contract) and ADR-0004 (track identity and
@@ -375,11 +375,8 @@ No background mode, no entitlement and no usage description is added.
   since this spec was approved, A3 of ADR-0001 names E-02 for those two and
   E-08 for the seek on the phone and for the background, with a line in its
   "History".
-- **Sound on the GitHub runner.** Whether a simulator there reaches
-  "playing" without an audio device. If it does not, the tests that need the
-  player to play (in C9, C10, C11 and C13) are skipped on GitHub by a
-  condition that names the reason, and still run on the Mac; that change is a
-  line in "History".
+- **Sound on the GitHub runner.** No longer asked: no job runs on GitHub
+  (spec E-03, "Decisions", 2026-12-10).
 - **Xcode 26.6.** Answered: the declarations compiled in the `compat` job of
   E-01 (its T4) on 2026-12-03 (ADR-0003, A2). kyukhin had that job removed
   on 2026-12-08 (spec E-09, "Decisions"), so no later change is built with
@@ -753,3 +750,6 @@ about the texts of the stub. Question 4 builds no screen at all.
   verified yet". The `compat` job answered it on 2026-12-03, and kyukhin had
   the job removed on 2026-12-08 (spec E-09, "Decisions"). The other mentions
   of `compat` in this spec are records. The status stays `implemented`.
+- 2026-12-11: #135 rewrote the item "Sound on the GitHub runner" of "Not
+  verified yet". No job runs on GitHub (spec E-03, "Decisions", 2026-12-10), so
+  the question is gone. The status stays `implemented`.

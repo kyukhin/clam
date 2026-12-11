@@ -300,7 +300,7 @@ holds the proof of its rows: `docs/qa/0098.md` (T4), `docs/qa/0095.md` (T1),
 | C9 | In CarPlay Simulator, with a TestFlight build, Clam shows the list and plays. It opens Now Playing and answers play and pause, also with the phone locked. | T2 | By hand on the device, kyukhin and the dispatcher |
 | C10 | In kyukhin's car, with the phone locked, the same. | T2 | By hand in the car, kyukhin |
 | C11 | ADR-0007 holds R1 to R8 as the QA report of T2 records them, and names nothing of the car beyond wired or wireless CarPlay | T3 | QA reads `docs/architecture/adr/0007-car-screen-probe-results.md` against the section "Check by kyukhin on device" of `docs/qa/0096.md`. QA also searches the ADR for a name of the car or of the account. kyukhin accepts the ADR |
-| C12 | `.github/workflows/ci.yml` has the job `check` only. The spec of E-01 and the OVERVIEW say so. ADR-0001 says that the code no longer has to build with Xcode 26.6 | T4, T5 | QA reads the files. The workflow is valid against GitHub's schema. The job `check` runs on the pull request. T5 (#127): the search of "How to verify" in the ticket finds only records and sentences that say the Mac needs no Xcode 26. `make clean-check` exits with 0 |
+| C12 | `.github/workflows/ci.yml` has the job `check` only. The spec of E-01 and the OVERVIEW say so. ADR-0001 says that the code no longer has to build with Xcode 26.6. The workflow is gone (spec E-03, "Decisions", 2026-12-10). | T4, T5 | QA reads the files. The workflow is valid against GitHub's schema. The job `check` runs on the pull request. T5 (#127): the search of "How to verify" in the ticket finds only records and sentences that say the Mac needs no Xcode 26. `make clean-check` exits with 0 |
 
 **The device check, C9 and C10.** `docs/qa/0096.md` holds the steps, what each
 step expects and kyukhin's answers. C9 has 11 steps in CarPlay Simulator, with
@@ -350,3 +350,6 @@ None. kyukhin closed the five questions of the draft on 2026-12-02
 - 2026-12-11: T5 (#127) applied ADR-0007 to ADR-0001, the spec of E-01, the
   OVERVIEW and the spec of E-04. #94 and #95 to #98 are closed, and #127 is
   the last work ticket. So the status moves to `implemented`.
+- 2026-12-11: #135 removed the workflow `ci.yml` (spec E-03, "Decisions",
+  2026-12-10). C12 gains one sentence at the end of its criterion. The status
+  stays `implemented`.
