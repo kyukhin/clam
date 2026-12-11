@@ -228,3 +228,6 @@ What appears:
   `Packages/SourceTelegram` depends on `ClamKit` for `ContractSuite` as
   well. Nothing of ADR-0004 is in the table yet. Nothing else changes, and
   the status stays `accepted`.
+- 2026-12-11: E-09 created `CarPlayUI` (#95), as "What appears" says.
+  ADR-0007, proposed on this day, records what the probe of E-09 found on a
+  car screen. No rule of this ADR changes.
