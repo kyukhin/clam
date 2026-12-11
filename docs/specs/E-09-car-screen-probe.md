@@ -1,6 +1,6 @@
 # E-09: Car screen probe
 
-> Status: approved by kyukhin 2026-12-02 · Milestone: v0.1.0 · Epic: #14 · Tickets: #98 (T4), #94 (kyukhin's step), #95 (T1), #96 (T2), #97 (T3), #127 (T5) · Updated: 2026-12-11
+> Status: implemented (approved by kyukhin 2026-12-02) · Milestone: v0.1.0 · Epic: #14 · Tickets: #98 (T4), #94 (kyukhin's step), #95 (T1), #96 (T2), #97 (T3), #127 (T5) · Updated: 2026-12-11
 
 Read first: `docs/architecture/OVERVIEW.md`. ADR-0001: facts V1 to V4 and V10,
 assumptions A4 to A6, the rows "Toolchain" and "Car screen". ADR-0002: the
@@ -300,7 +300,7 @@ holds the proof of its rows: `docs/qa/0098.md` (T4), `docs/qa/0095.md` (T1),
 | C9 | In CarPlay Simulator, with a TestFlight build, Clam shows the list and plays. It opens Now Playing and answers play and pause, also with the phone locked. | T2 | By hand on the device, kyukhin and the dispatcher |
 | C10 | In kyukhin's car, with the phone locked, the same. | T2 | By hand in the car, kyukhin |
 | C11 | ADR-0007 holds R1 to R8 as the QA report of T2 records them, and names nothing of the car beyond wired or wireless CarPlay | T3 | QA reads `docs/architecture/adr/0007-car-screen-probe-results.md` against the section "Check by kyukhin on device" of `docs/qa/0096.md`. QA also searches the ADR for a name of the car or of the account. kyukhin accepts the ADR |
-| C12 | `.github/workflows/ci.yml` has the job `check` only. The spec of E-01 and the OVERVIEW say so. ADR-0001 says that the code no longer has to build with Xcode 26.6 | T4, T5 | QA reads the files. The workflow is valid against GitHub's schema. The job `check` runs on the pull request |
+| C12 | `.github/workflows/ci.yml` has the job `check` only. The spec of E-01 and the OVERVIEW say so. ADR-0001 says that the code no longer has to build with Xcode 26.6 | T4, T5 | QA reads the files. The workflow is valid against GitHub's schema. The job `check` runs on the pull request. T5 (#127): the search of "How to verify" in the ticket finds only records and sentences that say the Mac needs no Xcode 26. `make clean-check` exits with 0 |
 
 **The device check, C9 and C10.** `docs/qa/0096.md` holds the steps, what each
 step expects and kyukhin's answers. C9 has 11 steps in CarPlay Simulator, with
@@ -347,3 +347,6 @@ None. kyukhin closed the five questions of the draft on 2026-12-02
   at commit `8d3c439`.
 - 2026-12-11: T3 (#97). ADR-0007, `proposed`, records R1 to R8. "Not verified
   yet" names it, and the cell "Proved by" of C11 names its proof.
+- 2026-12-11: T5 (#127) applied ADR-0007 to ADR-0001, the spec of E-01, the
+  OVERVIEW and the spec of E-04. #94 and #95 to #98 are closed, and #127 is
+  the last work ticket. So the status moves to `implemented`.

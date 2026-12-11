@@ -69,9 +69,9 @@ Assumed, not verified:
 | A1 | The size TDLib adds to the installed app is acceptable. Nothing official states it; it is not measured. | The ADR before E-10 |
 | A2 | App Review accepts an app that links TDLib. Nothing found for or against. One developer reports a rejection under guideline 4.3(a) for an unofficial Telegram client built from Telegram's own iOS sources; that is about being a copy of Telegram, not about TDLib. | The ADR before E-10, then the first submission (the release `v0.1.0`, in its stage 6) |
 | A3 | `AVPlayer` fed through the resource loader plays and seeks MP3, a 12-hour file included, within the numbers of PRD §10, also in the background. The API is documented (V9); the behavior is not measured. | On the fake source: E-02 for playing on the phone and for the seek in a 12-hour file on the simulator, E-08 for the seek on the phone and for the background (spec E-02, "Not verified yet"). E-12 on Telegram |
-| A4 | The Simulator of Xcode 26.x shows an app in its CarPlay window when the entitlement is only in the entitlements file and Apple has not granted it. | E-09 |
-| A5 | XCUITest cannot drive the car screen. | E-09 |
-| A6 | An app with the SwiftUI life cycle can declare the CarPlay scene in its Info.plist. | E-09 |
+| A4 | The entitlement is only in the entitlements file, and Apple has not granted it. The Simulator of Xcode 26.x then shows the app in its CarPlay window. | Closed without a test on 2026-12-11 (ADR-0007, R4): Apple granted the entitlement, and Xcode 26 is not kept |
+| A5 | XCUITest cannot drive the car screen. | Stands, without a direct test (ADR-0007, R4): no XCUITest drove it, and the iOS Simulator of Xcode 27 has no CarPlay (V4). Unit tests and checks by hand cover it |
+| A6 | An app with the SwiftUI life cycle can declare the CarPlay scene in its Info.plist. | True (ADR-0007, R4): CarPlay Simulator and a car show that scene |
 | A7 | kyukhin's iPhone is an iPhone 11 or later and runs iOS 26 or later. | Answered on 2026-11-27 (kyukhin): the phone is "a 16, it seems, with a fresh OS" (E-01, "Decisions"). An iPhone 16 is later than the iPhone 11, and "a fresh OS" is read as iOS 26 or later: the minimum iOS 26.0 stands. Both are seen on the phone itself when the first TestFlight build installs (E-01, C11) |
 | A8 | What is said below about Flutter, React Native and Kotlin Multiplatform beyond V14 to V16 comes from general knowledge of these stacks, not from a check made today. | Not needed unless the choice changes |
 
@@ -131,8 +131,8 @@ What the decision fixes:
 | Area | Choice |
 |---|---|
 | Language | Swift, language mode 6 (data-race checks on) in every module |
-| Toolchain | Xcode 27.x (Swift 6.4, iOS 27 SDK) for the checks and for every build that goes to TestFlight or the App Store. Until the ADR of E-09 says otherwise, the code also builds with Xcode 26.6: Xcode 26 is the last major version whose Simulator has the CarPlay window (V4, L2, A4) |
-| Minimum iOS | 26.0, iPhone only. Reasons: `BGContinuedProcessingTask` (V8) is available without a second code path; iOS 26 and iOS 27 run on the same iPhones; an iOS 26 simulator is needed for the CarPlay window of Xcode 26 |
+| Toolchain | Xcode 27.x (Swift 6.4, iOS 27 SDK) runs the commands and every build, TestFlight and App Store builds included. The code no longer has to build with Xcode 26.6 (ADR-0007) |
+| Minimum iOS | 26.0, iPhone only. Reasons: `BGContinuedProcessingTask` (V8) is available without a second code path. iOS 26 and iOS 27 run on the same iPhones |
 | Phone interface | SwiftUI; UIKit only where SwiftUI has no API. The look comes from our own UI kit and a skin (ADR-0002) |
 | Audio | `AVPlayer` fed through `AVAssetResourceLoaderDelegate` from the source stream; `AVAudioSession`, `MPRemoteCommandCenter`, `MPNowPlayingInfoCenter`. If A3 fails, the fallback is our own decoding on `AVAudioEngine`, by a new ADR |
 | Car screen | The CarPlay framework, templates only, entitlement `com.apple.developer.carplay-audio` |
@@ -173,12 +173,10 @@ Harder, and what we risk:
   written again. The core modules are kept free of Apple UI frameworks
   (ADR-0002), which leaves the Swift SDK for Android (V13) as a possibility,
   not as a plan.
-- **The car screen cannot be seen without Apple's entitlement on the current
-  toolchain** (V3, V4). PRD §11 and §12 and the roadmap (E-09 in M1, M7) rely
-  on a simulator that works without it; with Xcode 27 that is not so. The
-  request to Apple is the critical path of everything about the car screen.
-  The fallback, the Simulator of Xcode 26, rests on assumption A4, and Xcode 26
-  is not supported on macOS 27.
+- **The car screen needs Apple's entitlement** (V3, V4). Apple granted it on
+  2026-12-01 (#39). CarPlay Simulator of Xcode 27 and a car show the scene of
+  a TestFlight build (ADR-0007, R1, R2). No check on the Mac or on GitHub
+  shows it (A5).
 - **The TDLib build is ours to maintain:** a build script, a pinned commit, a
   privacy manifest, a signature. Its size is unknown (A1).
 - **Streaming through the resource loader is unproven** for a 12-hour file
@@ -187,11 +185,9 @@ Harder, and what we risk:
   Lowering it later means a second download path without V8.
 - **`BGContinuedProcessingTask` can be refused or ended by the system.** The
   download has to resume correctly in every case (E-18).
-- **kyukhin's Mac needs macOS 26.6 or a later 26.x and Xcode 27** before the
-  first task (L1). Staying on macOS 26.x, not 27, keeps Xcode 26 usable until
-  E-09 is done. Met on 2026-11-29: macOS 26.7.3 and Xcode 27.2. Since that
-  day the Mac has no Xcode 26; the copy that E-09 needs is installed again
-  from the `.xip` (spec E-01, K1; #40).
+- **kyukhin's Mac needs macOS 26.6 or later and Xcode 27** before the first
+  task (L1). It needs no Xcode 26, and it may move to macOS 27 (ADR-0007).
+  Met on 2026-11-29: macOS 26.7.3 and Xcode 27.2.
 - **One Mac decides.** The checks that count and every TestFlight build run on
   kyukhin's Mac. The hosted runner only informs, so no clean machine stands
   between a change and `master`; a clean copy of the repository stands in for
@@ -204,7 +200,7 @@ Harder, and what we risk:
 What appears:
 - The spec `docs/specs/E-01-project-skeleton.md`.
 - ADR-0002 (modules) builds on this ADR.
-- E-09 has to answer A4, A5 and A6 and decide whether the Xcode 26 build is kept.
+- E-09 answered A4 to A6 and ended the Xcode 26.6 rule: ADR-0007.
 - The ADR before E-10: TDLib packaging and wrapper, A1, A2, the Telegram API
   terms, the way App Review signs in, the export compliance answer.
 
@@ -282,3 +278,7 @@ What appears:
   of the rule of the row "Toolchain" that the code also builds with Xcode
   26.6. Only this line is new here. After kyukhin accepts ADR-0007, T5 of
   E-09 (#127) applies it to this ADR.
+- 2026-12-11: T5 of E-09 (#127) applied ADR-0007. The row "Toolchain" ends
+  the Xcode 26.6 rule. The row "Minimum iOS" loses its third reason. A4 to
+  A6 have answers. Two items of "Consequences" and the line about E-09
+  follow. No other decision changes.

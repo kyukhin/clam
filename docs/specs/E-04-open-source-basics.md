@@ -307,7 +307,7 @@ next to it.
 | `Config/Base.xcconfig`: the default bundle id, the optional include of the local file | #54 | Points: R5 says that the bundle id is the project's and that a builder sets their own |
 | `make build`, `make check`, `make format` | E-03 and #52 to #54 | R4 and R6 name them. The table of every command stays in the OVERVIEW and in the spec of E-01 |
 | The clean copy, `make clean-check` | #57, C1 and C12 | Uses it: it is the proof of "from a clean clone" |
-| K1, the Mac | "What kyukhin does by hand, once" | R4 says the same for a reader: Xcode 27 and a simulator runtime. The second part of K1, Xcode 26, is no reader's step |
+| K1, the Mac | "What kyukhin does by hand, once" | R4 says the same for a reader: Xcode 27 and a simulator runtime. K1 needs no Xcode 26 (ADR-0007) |
 | K2 to K5 and K7, the steps on Apple's side | The same section | R5 links to them and does not retell them. K6 and K8 are no builder's steps |
 | `make testflight`, the delivery | #58, #59, C10 and C11 | R5 names the form that prints the plan and links to "Getting a build into TestFlight" |
 | Where the signing material and the local values live | "Secrets and signing material" | Points |
@@ -525,3 +525,6 @@ a pull request that changes the app follows an issue that kyukhin agreed to.
   grants per account. R5 in the table of parts and the criterion C5 say six
   things where they said five. The README is 150 lines. The status stays
   `implemented`.
+- 2026-12-11: T5 of E-09 (#127) changed the row "K1, the Mac" of the table of
+  what E-01 made. K1 needs no Xcode 26 now (ADR-0007). No other change. The
+  status stays `implemented`.
