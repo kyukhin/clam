@@ -1,7 +1,7 @@
 # PRD: Clam
 
 Status: approved (2026-11-27)
-Version: 1.4
+Version: 1.5
 
 ## 1. Problem
 
@@ -315,12 +315,10 @@ Everything in this section is a CPO decision unless a date and kyukhin are named
 - In those 2 weeks the position is not lost once (a rollback of no more than
   5 seconds).
 - Scenarios S1–S10 are passed by hand on kyukhin's iPhone and in kyukhin's car.
-- S7 needs Apple's CarPlay entitlement. Without it the car screen cannot be
-  shown at all with the current Xcode, not even in a simulator (ADR-0001, V3
-  and V4); the one possible exception, the Simulator of Xcode 26, is tested in
-  E-09. Until the entitlement arrives M10 cannot be accepted; the other
-  criteria and the two weeks of listening do not wait for it (a CPO decision).
-  The MVP is complete only after S7 passes in the car.
+- S7 needs Apple's CarPlay entitlement. Apple assigned it on 2026-12-07. The
+  car scene connects in CarPlay Simulator (checked on 2026-12-09) and in a real
+  car (checked on 2026-12-10). The MVP is complete only after S7 passes in the
+  car.
 - A downloaded book plays through to the end in airplane mode.
 - 8 hours of background listening without spontaneous stops or crashes.
 - The build contains a test source connected without edits to the player, the
@@ -349,7 +347,7 @@ Everything in this section is a CPO decision unless a date and kyukhin are named
 | Flood limits when downloading whole books (gigabytes) | medium | medium | A download queue, pauses and retries, resuming from where it stopped |
 | Seeking over the network inside a big file turns out slow | medium | high | Checked first thing in the streaming milestone; the fallback is downloading (M9) |
 | iOS stops the background download of big files | high | medium | The architect decides; the minimum is that the download runs while the app is open or playing |
-| Apple does not grant the CarPlay entitlement or delays it | medium | high | kyukhin applies right away: the request is the critical path of M10, because without the entitlement the car screen cannot be shown even in a simulator with the current Xcode (ADR-0001). E-09 tests the one possible exception, the Simulator of Xcode 26. Meanwhile the car works over Bluetooth (M5) |
+| Apple does not grant the CarPlay entitlement or delays it | closed | - | Closed 2026-12-10. Apple assigned the entitlement. The car scene connects in CarPlay Simulator and in a real car |
 | Somebody else's channel is deleted or its files are removed | medium | medium | Downloaded files stay, the position and the bookmarks are kept, the book is marked |
 | Other people's channels are messy: several books, duplicates, non-audio | medium | low | The order switch (M3); several books in a channel come after the MVP |
 | A look copied from Winamp draws a copyright or trademark claim, or App Review rejects Clam as a copy | medium | high | Our own artwork and our own name; no original Winamp graphics, logo or name (see Q9) |
@@ -361,13 +359,12 @@ Everything in this section is a CPO decision unless a date and kyukhin are named
 ## 13. Open questions
 
 - **Q1. The car screen in the MVP.** Closed `2026-11-27 (kyukhin)`: the CarPlay
-  app is in the MVP (M10) and kyukhin applies to Apple for the entitlement
-  right away. Not verified yet: what the car screen shows for Clam before the
-  entitlement arrives. Public sources disagree on whether the system
-  "Now Playing" screen works for an app without it; E-09 checks this on a
-  device. Found by the architect on 2026-11-27 (ADR-0001): Apple's
-  documentation says the system does not show an app in CarPlay without the
-  entitlement, and the iOS Simulator of Xcode 27 does not support CarPlay.
+  app is in the MVP (M10). Apple assigned the entitlement on 2026-12-07. The
+  car scene connects in CarPlay Simulator and in a real car (E-09, checked on
+  2026-12-09 and 2026-12-10). On 2026-11-27 the architect found two facts
+  (ADR-0001). Apple's documentation says the system does not show an app in
+  CarPlay without the entitlement. The iOS Simulator of Xcode 27 does not
+  support CarPlay.
 - **Q2. How a book gets into the library.** Closed `2026-11-27 (kyukhin)`: "a
   link to the channel with the book is given". Accepted by default with the
   approval of the PRD: one channel is one book in other people's channels
@@ -473,3 +470,4 @@ Everything in this section is a CPO decision unless a date and kyukhin are named
 | 2026-11-27 | 1.3 | Back to draft. The car screen cannot be shown without Apple's entitlement, not even in a simulator: the readiness criterion about S7, the CarPlay risk and Q1 corrected | The architect's finding in ADR-0001; the earlier text rested on an assumption the PRD had marked "the architect confirms" |
 | 2026-11-27 | 1.3 | Approved | kyukhin: "I am ok with the PRD" |
 | 2026-11-30 | 1.4 | The mockups of the MVP look are drawn by the designer, not by the architect; every design change goes through the designer and kyukhin; a mockup is an HTML page in the repository. No change of what the app does or shows; the status stays `approved` | kyukhin's instruction: "all design changes go only through me and the designer"; "We keep git + HTML" |
+| 2026-12-11 | 1.5 | S7, the CarPlay risk row and Q1 are updated. Apple assigned the entitlement. The car scene connects in CarPlay Simulator and in a real car | kyukhin approved the change on 2026-12-11 ("approved") |
