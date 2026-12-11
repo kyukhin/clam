@@ -277,3 +277,8 @@ What appears:
   ADR-0003, which announces this edit ("Consequences"), on that day. The
   assumption, the decision and its fallback do not change; the status stays
   `accepted`.
+- 2026-12-11: the architect proposed ADR-0007. It records what the car screen
+  probe of E-09 found, and it answers or closes A4 to A6. It proposes the end
+  of the rule of the row "Toolchain" that the code also builds with Xcode
+  26.6. Only this line is new here. After kyukhin accepts ADR-0007, T5 of
+  E-09 (#127) applies it to this ADR.
