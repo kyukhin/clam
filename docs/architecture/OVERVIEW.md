@@ -1,6 +1,6 @@
 # Overview
 
-> As of 2026-12-08. **The first checks and the review of pull requests exist,
+> As of 2026-12-11. **The first checks and the review of pull requests exist,
 > and so does the app. It builds, runs on a simulator and on kyukhin's phone,
 > and shows its one screen: its name, its version and its build number. Under
 > them the screen has the button of the sound check, which plays a test sound
@@ -102,10 +102,9 @@ which arrives in stage 3 of `v0.1.0`, "Telegram reads". The reference is the
 table under "What the decision fixes" in ADR-0001.
 
 kyukhin's Mac on 2026-11-29: macOS 26.7.3 with Xcode 27.2 (Swift 6.4.2) as
-the selected and only Xcode; simulator runtimes iOS 26.4 and iOS 17.5.
-`make check` runs with it, and E-01 needs no other Xcode. An Xcode 26.x,
-from the `.xip` of developer.apple.com, is needed before E-09 (spec E-01,
-K1; #40).
+the selected and only Xcode. Its simulator runtimes are iOS 26.4 and iOS 17.5.
+`make check` runs with it. The Mac needs no Xcode 26. It may move to macOS 27
+(ADR-0007, spec E-01, K1).
 
 ## Modules
 

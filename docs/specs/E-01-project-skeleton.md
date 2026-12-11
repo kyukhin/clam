@@ -1,6 +1,6 @@
 # E-01: Stack and project skeleton
 
-> Status: implemented (approved by kyukhin 2026-11-27) · Milestone: v0.1.0 · Epic: #6 · Tickets: #52 (T1), #53 (T2), #54 (T3), #73 (T10), #55 (T4), #56 (T5), #75 (T6), #57 (T7), #58 (T8), #84 (T11), #59 (T9) · Updated: 2026-12-08
+> Status: implemented (approved by kyukhin 2026-11-27) · Milestone: v0.1.0 · Epic: #6 · Tickets: #52 (T1), #53 (T2), #54 (T3), #73 (T10), #55 (T4), #56 (T5), #75 (T6), #57 (T7), #58 (T8), #84 (T11), #59 (T9) · Updated: 2026-12-11
 
 Read first: `docs/architecture/OVERVIEW.md`; ADR-0001 (stack), ADR-0002
 (modules) and ADR-0005 (the review of every pull request), all accepted on
@@ -95,24 +95,17 @@ it.
 
 Nobody else can do K1 to K5, K7 and K8. K6 is done, and so is the first part
 of K1. Whether the others are done is the state of their issues on GitHub,
-assigned to kyukhin: #40 (K1; open for its second part), #41 (K2 to K5 and
-K7) and #42 (K8).
+assigned to kyukhin: #41 (K2 to K5 and K7) and #42 (K8). #40 (K1) is closed
+as not needed.
 
 - **K1. The Mac.** Two parts.
-  1. macOS 26.6 or a later 26.x, and Xcode 27.x as the Xcode that
+  1. macOS 26.6 or later, and Xcode 27.x as the Xcode that
      `xcode-select` points to, before the first task of this epic. Done: on
      2026-11-29 the Mac runs macOS 26.7.3, and Xcode 27.2 is
      `/Applications/Xcode.app` and is selected.
-  2. An Xcode 26.x next to it, as `/Applications/Xcode-26.app`, before E-09
-     (#14), whose probe needs its Simulator. No task of this epic needs it.
-     Not done: since 2026-11-29 the Mac has no Xcode 26. The copy has to be
-     the `.xip` from developer.apple.com: it carries no App Store receipt, so
-     the App Store does not update it. Renaming a copy that the App Store
-     installed does not protect it: on 2026-11-29 the App Store updated the
-     renamed copy in place, from 26.4 to 27.2 (#40).
+  2. Dropped: an Xcode 26.x next to it. The Mac needs none (ADR-0007).
 
-  Do not move to macOS 27 before E-09 is done: Xcode 26, the only Xcode with
-  the CarPlay window in its Simulator, is not supported there (ADR-0001).
+  The Mac may move to macOS 27 (ADR-0007).
 - **K2. The App ID.** developer.apple.com → Certificates, Identifiers &
   Profiles → Identifiers → new App ID, explicit, bundle id `com.kyukhin.clam`,
   no capabilities.
@@ -380,9 +373,9 @@ Tools/ClamChecks/          gets three commands (see "Checks")
 .coderabbit.yaml           unchanged
 ```
 
-- The Xcode project is checked in and kept by hand; no generator is needed to
-  build. It stays in the format Xcode 26 reads. Source folders are synchronized
-  with the file system: a new source file needs no project edit.
+- The Xcode project is checked in and kept by hand. No generator is needed to
+  build. It need not stay in the format Xcode 26 reads (ADR-0007). Source folders
+  are synchronized with the file system: a new source file needs no project edit.
 - Of the modules of ADR-0002, E-01 creates two in `Packages/ClamKit`:
   `Localization` (the String Catalog at the path fixed by ADR-0001, English
   only) and `FeatureAbout` (the version model and the one screen; E-14 grows
@@ -1495,3 +1488,7 @@ Question 5 is closed with option (a), by kyukhin's "yes" of 2026-11-27:
   entitlements file and the scene keys of the app from this ticket on. The
   status stays `implemented`: nothing of what this spec decided for the user
   changes.
+- 2026-12-11: T5 of E-09 (#127) applied ADR-0007. K1 drops its second part, an
+  Xcode 26.x, and lets the Mac move to macOS 27. The sentence about #40 above
+  K1 and the sentence of "Layout" about the project format follow. The records
+  stay. The status stays `implemented`: nothing the user sees changes.
