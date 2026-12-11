@@ -1,4 +1,5 @@
 import CarPlay
+import MediaPlayer
 import PlayerCore
 import SourceAPI
 import SourceFake
@@ -8,21 +9,24 @@ import Testing
 
 /// A tap on a row of the car scene on the fake source, with the real minimal player at volume 0
 /// and a stand-in for the interface controller: what plays, when Now Playing is pushed, the
-/// alert, and the completion of the row. Spec E-09, C4. The gate of the fake source holds the
-/// loading states, and the tests run one at a time: they share the audio session of the process.
+/// alert, the completion of the row, and the titles that go to Now Playing. Spec E-09, C4 and C7.
+/// The gate of the fake source holds the loading states, and the tests run one at a time: they
+/// share the audio session, the system's Now Playing and its command center of the process.
 @MainActor
 @Suite(.serialized, .timeLimit(.minutes(2))) struct CarTapTests {
   typealias Support = CarTestSupport
 
-  /// A screen over `fake` with its own player of volume 0, its stand-in and its loaded list.
+  /// A screen over `fake` with its own player of volume 0, its stand-in and its loaded list. The
+  /// player has the now-playing part only when the test asks for it.
   @MainActor private struct Scene {
     let fake: FakeSource
     let interface = RecordingInterface()
-    let player = MinimalPlayer(volume: 0)
+    let player: MinimalPlayer
     let screen: CarScreen
 
-    init(_ fake: FakeSource) async {
+    init(_ fake: FakeSource, publishesNowPlaying: Bool = false) async {
       self.fake = fake
+      player = MinimalPlayer(volume: 0, publishesNowPlaying: publishesNowPlaying)
       screen = CarScreen(interface: interface, source: fake, player: player)
       let player = self.player
       interface.probe = { player.state }
@@ -81,6 +85,24 @@ import Testing
     #expect(
       scene.fake.reads.contains { $0.track == TrackRef(rawValue: "twelve-hours/twelve-hours") })
     scene.finish()
+  }
+
+  /// The tap hands the title of the chapter and the title of the book to the player: with the
+  /// now-playing part on, the system's Now Playing holds "Rising scale" and "Sound check" while it
+  /// plays (spec E-09, C7; ticket T2, AC3). The stop at the end takes them off.
+  @Test func aTapHandsTheTitlesOfTheChapterAndOfTheBookToNowPlaying() async throws {
+    let center = MPNowPlayingInfoCenter.default()
+    #expect(center.nowPlayingInfo == nil)
+    let scene = await Scene(Support.fakeSource(), publishesNowPlaying: true)
+
+    try await scene.tap("Sound check")
+
+    #expect(scene.player.state == .playing)
+    let info = try #require(center.nowPlayingInfo)
+    #expect(info[MPMediaItemPropertyTitle] as? String == "Rising scale")
+    #expect(info[MPMediaItemPropertyAlbumTitle] as? String == "Sound check")
+    scene.finish()
+    #expect(center.nowPlayingInfo == nil)
   }
 
   // MARK: - While a row loads

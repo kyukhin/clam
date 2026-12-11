@@ -135,7 +135,8 @@ public final class CarScreen {
       failed(CarWords.word(of: .notFound))
       return
     }
-    player.play(track, of: source)
+    // The titles of the chapter and of the book go to Now Playing (spec E-09, T2).
+    player.play(track, of: source, bookTitle: book.title)
     // `play` leads the player to `loading` at once, so the stream starts there.
     for await state in player.states() {
       switch state {
