@@ -219,27 +219,31 @@ Test targets    LocalizationTests       ──► Localization
   it and uses none of its controls. Spec E-02, "Modules" and "The test sound".
 - `PlayerCore` (layer "Core"): the stream adapter, which feeds `AVPlayer`
   from a `MediaStream` through the resource loader of an asset, and the
-  minimal player. `StreamAsset`, an `AVURLAsset`, holds the adapter;
+  minimal player. `StreamAsset`, an `AVURLAsset`, holds the adapter.
   `StreamLoader` answers the content information and feeds each range with
-  reads of at most 256 KiB; `StreamFailure` is what the owner of the asset
+  reads of at most 256 KiB. `StreamFailure` is what the owner of the asset
   learns when a stream fails. `MinimalPlayer`, on the main actor, plays one
   track of any source from a given time and stops. Its states are idle,
   loading, playing and failed with a `StreamFailure`, read and followed
   through `states()`. It sets the category `playback` of the audio session
-  when it plays, and its volume is set when it is made. At a stop, a new
-  play, the end, a failure and a pause it did not ask for it takes the item
-  out of its system player and closes the adapter, which then reads nothing
-  more. Each player has a system player of its own; nothing is shared but
-  the audio session. Of the project it imports `SourceAPI` only, besides
-  Foundation, AVFoundation and UniformTypeIdentifiers; its tests use
-  `SourceFake`. The app target links it and makes the minimal player. Spec
+  when it plays, and its volume is set when it is made. Five events end a
+  play: a stop, a new play, the end, a failure and a pause it did not ask for.
+  At each of them it takes the item out of its system player. It also closes
+  the adapter, which then reads nothing more. Each player has a system player of its own. Nothing is shared but the
+  audio session. The now-playing part, `NowPlayingPart`, is off by default.
+  With the part on, the system's Now Playing shows the chapter, the book and
+  the time of the player. The remote commands play, pause and toggle play and
+  pause then control the player. Spec E-09, "The now-playing part of
+  `PlayerCore`". Of the project the module imports `SourceAPI` only, besides
+  Foundation, AVFoundation, MediaPlayer and UniformTypeIdentifiers. Its tests
+  use `SourceFake`. The app target links it and makes the minimal player. Spec
   E-02, "Modules" and "The first part of the player".
 - The app target `Clam` (layer "Assembly"), in `App/`. `Assembly` makes the
   objects once per process, before any scene connects. They are `FakeSource`
   (the `SourceID` `fake`, the standard catalog), a `MinimalPlayer`, the
   `SoundCheckModel` over the two, and a second `MinimalPlayer` for the car
-  scene. The entry point `ClamApp`, with the SwiftUI life cycle, reads the sound
-  check from it. The output volume of both players is the launch argument
+  scene. Only the car's player has the now-playing part on. The entry point
+  `ClamApp`, with the SwiftUI life cycle, reads the sound check from it. The output volume of both players is the launch argument
   `-ClamOutputVolume` (0 to 1, and 1 without it). A value that is no number is
   0, and the player cuts a number outside 0 to 1 to that range. `UserDefaults`
   reads a negative value written as `-1`, and the form `-ClamOutputVolume=0`,
@@ -260,7 +264,9 @@ Test targets    LocalizationTests       ──► Localization
   no usage description. It also declares the car scene:
   `UIApplicationSupportsMultipleScenes` is `true`, and one configuration is for
   the role `CPTemplateApplicationSceneSessionRoleApplication`, with
-  `CarSceneDelegate`. There is no background mode yet (spec E-09, T2).
+  `CarSceneDelegate`. `UIBackgroundModes` holds `audio`, so that the car's
+  player plays on with the phone locked (spec E-09, "The now-playing part of
+  `PlayerCore`" and "The car scene").
   `App/Clam.entitlements` holds the one key `com.apple.developer.carplay-audio`.
   `Config/Base.xcconfig` sets `CODE_SIGN_ENTITLEMENTS` to that file when the
   bundle id is `com.kyukhin.clam`, and to nothing for any other bundle id. Spec

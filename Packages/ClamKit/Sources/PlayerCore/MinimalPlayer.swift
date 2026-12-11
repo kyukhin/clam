@@ -7,12 +7,12 @@ import SourceAPI
 /// player and may replace all of it except the adapter; the car probe of E-09 makes a second one
 /// next to the one of the sound check, so nothing of it is shared but the system's audio session.
 ///
-/// - `play(_:of:from:)` opens the track, makes its `StreamAsset` and an item of it, and leads to
-///   `loading` at once. When the item is ready to play, a start time other than 0 is a seek of the
-///   system player, without precise timing (ADR-0003, V3); then the audio session gets the
-///   category `playback`, with no mode and no option, so the sound plays in silent mode, and the
-///   system player plays. The state is `playing` when the system player reports that it plays
-///   (`timeControlStatus`), not when it was asked to.
+/// - `play(_:of:from:bookTitle:)` opens the track, makes its `StreamAsset` and an item of it,
+///   and leads to `loading` at once. When the item is ready to play, a start time other than 0 is
+///   a seek of the system player, without precise timing (ADR-0003, V3); then the audio session
+///   gets the category `playback`, with no mode and no option, so the sound plays in silent mode,
+///   and the system player plays. The state is `playing` when the system player reports that it
+///   plays (`timeControlStatus`), not when it was asked to.
 /// - A new play replaces what plays, and `stop()` leads to `idle`. Either way the item that played
 ///   is taken out of the system player, its adapter is closed, so no read of it starts any more
 ///   (`StreamAdapter.close()`), and nothing more of it reaches the states.
@@ -29,6 +29,10 @@ import SourceAPI
 ///
 /// The output volume of the system player is set when the player is made and never changes.
 ///
+/// The now-playing part (`NowPlayingPart`, spec E-09) is off unless the player is made with it:
+/// then the system's Now Playing shows what the player plays, and the remote commands play, pause
+/// and toggle play and pause drive it.
+///
 /// The player lives on the main actor, as `AVPlayer` does. What the system player and the adapter
 /// report comes to it on the main queue, and is taken only while the play it belongs to is the
 /// current one.
@@ -39,7 +43,7 @@ public final class MinimalPlayer {
     /// Nothing plays: before the first play, after `stop()`, at the end of the track and after a
     /// pause the player did not ask for.
     case idle
-    /// From `play(_:of:from:)` until the system player plays.
+    /// From `play(_:of:from:bookTitle:)` until the system player plays.
     case loading
     /// The system player plays the track.
     case playing
@@ -54,22 +58,26 @@ public final class MinimalPlayer {
   /// The system player under the player. Internal, so that a test can pause it from outside as
   /// the system does at an interruption (spec E-02, C13).
   let player: AVPlayer
-  /// The current play, from `play(_:of:from:)` until it ends; nil while idle or failed.
+  /// The current play, from `play(_:of:from:bookTitle:)` until it ends; nil while idle or
+  /// failed.
   private(set) var session: Session?
+  /// The now-playing part, nil while it is off.
+  private(set) var nowPlaying: NowPlayingPart?
   /// The continuations of the streams of `states()`, by an id of their own.
   private var subscribers: [Int: AsyncStream<State>.Continuation] = [:]
   private var lastSubscriberID = 0
 
   /// A player whose output volume is `volume`, from 0 (silent) to 1. A value below 0 is 0, a value
-  /// above 1 is 1, and a value that is not a number is 0.
-  public convenience init(volume: Float) {
-    self.init(volume: volume, player: AVPlayer())
+  /// above 1 is 1, and a value that is not a number is 0. With `publishesNowPlaying` the player has
+  /// the now-playing part; a process has at most one player with it (`NowPlayingPart`).
+  public convenience init(volume: Float, publishesNowPlaying: Bool = false) {
+    self.init(volume: volume, player: AVPlayer(), publishesNowPlaying: publishesNowPlaying)
   }
 
   /// A player over `player`, a system player of its own that nothing else uses. Internal, so that
   /// a test can give a system player that the system stops in the moment it is asked to play
   /// (spec E-02, C13).
-  init(volume: Float, player: AVPlayer) {
+  init(volume: Float, player: AVPlayer, publishesNowPlaying: Bool = false) {
     self.volume = volume.isNaN ? 0 : min(max(volume, 0), 1)
     self.player = player
     player.volume = self.volume
@@ -80,12 +88,16 @@ public final class MinimalPlayer {
     // The end of the item pauses the system player (the default, stated here because the player
     // relies on it): the player takes that pause, as any it did not ask for, to idle.
     player.actionAtItemEnd = .pause
+    if publishesNowPlaying {
+      nowPlaying = NowPlayingPart(player: self)
+    }
   }
 
   isolated deinit {
     if let session {
       tearDown(session)
     }
+    nowPlaying?.detach()
     for continuation in subscribers.values {
       continuation.finish()
     }
@@ -94,8 +106,15 @@ public final class MinimalPlayer {
   // MARK: - Commands
 
   /// Plays `track` of `source` from `start`, which is cut to 0 when it is less. Replaces what
-  /// plays or loads now, and leads to `loading` at once.
-  public func play(_ track: MediaTrack, of source: any MediaSource, from start: Duration = .zero) {
+  /// plays or loads now, and leads to `loading` at once. `bookTitle` is the title of the book of
+  /// the track, for the now-playing part; the title of the chapter is the one of `track`.
+  public func play(
+    _ track: MediaTrack, of source: any MediaSource, from start: Duration = .zero,
+    bookTitle: String? = nil
+  ) {
+    nowPlaying?.willPlay(
+      NowPlayingPart.Chapter(track: track, source: source, bookTitle: bookTitle),
+      replacingAt: state == .playing ? player.currentTime().seconds : nil)
     endSession()
     let session = Session(track: track, start: Self.time(of: start))
     self.session = session
@@ -112,8 +131,20 @@ public final class MinimalPlayer {
     }
   }
 
-  /// Stops what plays or loads, and leads to `idle`.
+  /// Stops what plays or loads, and leads to `idle`. The chapter goes off Now Playing.
   public func stop() {
+    endSession()
+    set(.idle)
+    nowPlaying?.wentOff()
+  }
+
+  /// The pause command of the now-playing part: stops what plays or loads and leads to `idle`, as
+  /// `stop()` does, but the chapter stays on Now Playing, at the time where it stopped if it
+  /// played.
+  func pauseForNowPlaying() {
+    if state == .playing {
+      nowPlaying?.stopped(at: player.currentTime().seconds)
+    }
     endSession()
     set(.idle)
   }
@@ -221,6 +252,8 @@ public final class MinimalPlayer {
       switch player.timeControlStatus {
       case .playing:
         session.phase = .playing
+        // Published first, so that whoever reacts to `playing` finds the chapter on Now Playing.
+        nowPlaying?.playing(at: player.currentTime().seconds, duration: duration(of: session))
         set(.playing)
       case .paused where player.rate == 0:
         // Asked to play, the system player stopped before it played: a pause the player did not
@@ -266,6 +299,7 @@ public final class MinimalPlayer {
     tearDown(session)
     self.session = nil
     set(state)
+    nowPlaying?.wentOff()
   }
 
   /// Ends the current play, if there is one, without a change of the state.
@@ -308,6 +342,19 @@ public final class MinimalPlayer {
     for continuation in subscribers.values {
       continuation.yield(state)
     }
+  }
+
+  /// The length of the track of `session` in seconds: the duration of its item when the system
+  /// knows it, else the one the source gave, else nil.
+  private func duration(of session: Session) -> Double? {
+    if let item = session.item, item.duration.isNumeric, item.duration.seconds > 0 {
+      return item.duration.seconds
+    }
+    guard let duration = session.track.duration else {
+      return nil
+    }
+    let (seconds, attoseconds) = duration.components
+    return Double(seconds) + Double(attoseconds) / 1e18
   }
 
   /// `duration` as a time of the system player, 0 when it is less than 0.

@@ -6,7 +6,9 @@ import SourceFake
 
 /// The objects of the app, made once per process, before any scene connects (ADR-0002, rule 3):
 /// the fake source with the standard catalog, the minimal player and the model of the sound check
-/// over the two, and the car's own minimal player, which has nothing to do with the first.
+/// over the two, and the car's own minimal player, which has nothing to do with the first. Only the
+/// car's player has the now-playing part (spec E-09, "The now-playing part of `PlayerCore`"), so
+/// the sound check publishes nothing to the system's Now Playing and answers no remote command.
 /// `ClamApp` reads the sound check from here, and the delegate of the car scene reaches the source
 /// and the car's player here. The type holds no text for the user and no logic beyond making
 /// these objects (ADR-0002, rule 5), and it uses none of the controls of the fake source. Spec
@@ -30,7 +32,8 @@ final class Assembly {
 
   let source: any MediaSource
   let soundCheck: SoundCheckModel
-  /// The player of the car scene, a second instance of the minimal player.
+  /// The player of the car scene, a second instance of the minimal player, with the now-playing
+  /// part on.
   let carPlayer: MinimalPlayer
 
   private init() {
@@ -38,7 +41,7 @@ final class Assembly {
     let volume = Self.outputVolume()
     self.source = source
     soundCheck = SoundCheckModel(source: source, player: MinimalPlayer(volume: volume))
-    carPlayer = MinimalPlayer(volume: volume)
+    carPlayer = MinimalPlayer(volume: volume, publishesNowPlaying: true)
   }
 
   /// The volume of the launch argument, or 1 when there is none.
