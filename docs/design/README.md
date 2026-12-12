@@ -9,11 +9,13 @@ changes nothing of it (CLAUDE.md, "Design").
 1. **Read first.** Before a screen is specified, built or checked, read the
    page of that screen and `skin.md`.
 2. **A mockup is an HTML page,** one file per screen:
-   `docs/design/screens/<screen>.html`. The page holds its styles and its
-   graphics in itself (CSS and inline SVG) and has a `<title>` that names the
-   screen. It loads nothing from the network, and it needs no script to be
-   seen. It opens in a browser straight from the disk: that is how kyukhin
-   looks at it, and it is published nowhere (CLAUDE.md, "Design").
+   `docs/design/screens/<screen>.html`. The main screen has two pages, one
+   for each of its parts: `library.html` and `player.html`. A page holds its
+   styles and its graphics in itself (CSS and inline SVG) and has a `<title>`
+   that names the screen. It loads nothing from the network, and it needs no
+   script to be seen. It opens in a browser straight from the disk: that is
+   how kyukhin looks at it, and it is published nowhere (CLAUDE.md,
+   "Design").
 3. **What a page shows.** The screen in the size of the reference phone, in
    points. Which phone that is, is no matter of look: the spec of E-05 names
    it, and `skin.md` repeats it. Every state that the spec of the epic or the
@@ -38,13 +40,15 @@ changes nothing of it (CLAUDE.md, "Design").
    else (PRD, Q9), and no file brought in from outside.
 8. **Fonts and other files of others.** A page uses a system font, or a font
    file that is already in the repository with its license recorded by the
-   architect. The designer adds no third-party file: it names the font the
-   look needs, the architect checks its license and records it, and kyukhin
-   approves the font with the page that uses it.
+   architect. The designer adds no third-party file. It names the font that
+   the look needs. The architect checks its license and records it, and
+   kyukhin approves the font with the page that uses it.
 9. **Texts** in a page are English, as everywhere outside the localization
-   resources (CLAUDE.md, "Language"). Samples in Russian and in Greek, which
-   the display font and the long strings need, wait for an exception to that
-   rule and to the `language` check; the spec of E-05 decides it.
+   resources (CLAUDE.md, "Language"). The language rule has no exception for
+   a page (spec of E-05, "Decisions"). A page has no Russian or Greek word.
+   `kit.html` draws the Russian and Greek letters as pictures: each letter
+   is a bitmap of ours. So no file holds a Russian or Greek letter, and the
+   `language` check passes.
 10. **kyukhin's decisions** are recorded in "History" with the date and the
     words: `2026-12-01 (kyukhin): …`.
 11. **Not here:** the plan and the state of the work (they are on GitHub),
@@ -61,8 +65,25 @@ are stubs only, and none of them is in a build that goes to the App Store
 
 | File | Status | Screen and epic |
 |---|---|---|
+| `skin.md` | approved | The skin as named values. E-05 (#10) |
+| `screens/kit.html` | approved | The kit: its 11 pieces, the letters, and the equalizer window of a later release. E-05 (#10) |
+| `screens/library.html` | approved | The main screen, list window. E-05 (#10) draws it, E-07 builds it |
+| `screens/player.html` | approved | The main screen, main window. E-05 (#10) draws it, E-08 builds it |
+| `screens/sign-in.html` | approved | The sign-in window. E-05 (#10) draws it, E-10 builds it |
+| `screens/add-book.html` | approved | The add-a-book window. E-05 (#10) draws it, E-11 builds it |
+| `screens/about.html` | approved | The About window. E-05 (#10) draws it, E-14 and E-10 build it |
+| `screens/lock-screen.html` | approved | The picture of a book on the lock screen. E-05 (#10) draws it, E-08 builds it |
+| `screens/app-icon.html` | approved | The app icon and the screen before the first frame. E-05 (#10) |
+| `screens/player-demo.html` | approved | A study of the look: a player, an equalizer and a list. E-05 (#10) |
 
-No page yet. `skin.md` and the first pages come with E-05 (#10).
+`screens/player-demo.html` is a study of the look, not a mockup of a screen.
+It has a player, an equalizer and a list with sample content, and nothing is
+built from it. Its small script moves the bars of the spectrum. The page
+shows its first frame without the script.
+
+The graphics of these pages are the SVG files under `graphics/`. Each letter
+of these pages is a bitmap of ours, and the repository has no font file. The
+reference pictures of kyukhin are not in the repository.
 
 ## History
 
@@ -75,3 +96,102 @@ No page yet. `skin.md` and the first pages come with E-05 (#10).
   claude.ai: a page is opened from the disk on the Mac and is published
   nowhere. And about the placeholder icon of E-01: "Only a stub; it must not
   get into any of the variants on the App Store."
+- 2026-12-11: `skin.md`, the four pages of E-05 (#10) and their graphics, as
+  drafts. Rules 2, 8 and 9 follow the draft spec of E-05.
+- 2026-12-11 (kyukhin, translated), on the first drafts: "I do not like the
+  kit. I need it to be practically indistinguishable from" the picture of a
+  player that kyukhin gave as the reference. Every graphic and every letter
+  shape stays a drawing of ours (PRD, Q9). The designer drew `skin.md`,
+  `kit.html`, `library.html` and `player.html` again, and the icon got the
+  new colors.
+- 2026-12-11 (kyukhin, translated): "In portrait at the bottom, in landscape
+  on the right." And later that day: "I think we should start with portrait,
+  and we will do landscape in the next releases." The pages draw portrait
+  only, with the list under the player.
+- 2026-12-11 (kyukhin, translated), on the second drafts: "Not what I want.
+  Though this skin might be used in future. And in future we should be able
+  to change the skins from presets and maybe even from user files. I want it
+  to be vintage, more pixelery." kyukhin gave a second reference picture. The
+  designer drew the pages again as pixel art. One pixel of the look is 2
+  points, with hard edges, patterns and one font of square pixels.
+- 2026-12-11 (kyukhin, translated), on the pixel drafts: "not even close".
+  kyukhin named gradients, no moving bars, a wrong font and buttons with
+  shadows. kyukhin gave a third reference picture. The designer made
+  `screens/player-demo.html`, a study of the look at 275 by 348 pixels. It
+  has no gradient and no shadow, and each letter is a bitmap of ours. The
+  other pages do not change until kyukhin sees the study.
+- 2026-12-11 (kyukhin, translated), on the study: "Fire. I am happy with
+  both artifacts." The second artifact is a picture of the study next to the
+  reference, which is not in the repository. The designer drew `skin.md`,
+  `kit.html`, `library.html`, `player.html` and the icon again from the
+  study. One pixel of the study is 4 screen pixels of the reference phone.
+  The sample titles of these pages are books in the public domain. Each page
+  stays `draft`.
+- 2026-12-11 (kyukhin, translated), on that redraw: "This is not even close
+  to what I approved. Before showing me anything, compare it properly." The
+  redraw did not have each part of the study. The designer drew the pages
+  again. The main screen is the three windows of the study, one over the
+  other. Each window is the picture of the study, and a state changes only
+  its content.
+- 2026-12-11 (kyukhin, translated): "The equalizer is a feature of the next
+  releases." The pages draw the equalizer window as the study draws it. It
+  is decoration for now.
+- 2026-12-12 (kyukhin, translated): "Not CLAM PLAYLIST, but just PLAYLIST."
+  The title of the list window is "PLAYLIST", in `screens/player-demo.html`
+  and in each page. It stands in the middle, and each rail is longer, so the
+  space between the title and a rail did not change. The titles "CLAM" and
+  "CLAM EQUALIZER" did not change.
+- 2026-12-12 (kyukhin, translated): the equalizer window has the title
+  "EQUALIZER", "and this will be in the next versions, I said so." The main
+  screen is two windows: the main window and the list window. The equalizer
+  window is in `screens/player-demo.html` and in `screens/kit.html` only, as
+  a piece of a later release. The title "CLAM" of the main window did not
+  change.
+- 2026-12-12 (kyukhin, translated), answers to the designer's questions.
+  The previous and next buttons change chapters. The height of a row is
+  open, and the pages do not change it. The width of Play and the height of
+  the long slider are accepted under 44 points. kyukhin added: "and the
+  equalizer must be hidden behind the EQ button". The bit rate and the
+  frequency are on the screen, "all as in the original". The pages follow:
+  buttons 1 and 5 are previous chapter and next chapter, and the two numbers
+  have the values of the file that plays.
+- 2026-12-12 (kyukhin, translated), on the height of a row: "Yes, make it
+  larger of course. We must record that it can be set in the future." A row
+  stays 33 pixels: 44 points. `row-height` of `skin.md` is the one value for
+  it. A later release lets the user set it. The pages draw no compact list.
+- 2026-12-12 (kyukhin, translated), on the new icon: "For now yes, accept
+  it, later we will fantasize." The icon of `screens/app-icon.html`, the
+  gold shell over nine bars, is a placeholder for E-05. The final icon comes
+  later from kyukhin.
+- 2026-12-12 (kyukhin, translated): the words mono and stereo follow the
+  file: "yes, it depends on the track". The lit word gives the channels of
+  the file that plays, and no word is lit while no file plays. Back and
+  forward 30 seconds stay for later: the pages have no control for them.
+  kyukhin also accepted the volume and the balance at 40 points high.
+- 2026-12-12 (kyukhin, translated): the designer draws each phone screen of
+  `v0.1.0` now, and "No multilingual at all. In the first version we do only
+  English." The spec `E-05-screens.md` lists the screens. New pages, all
+  `draft`: `sign-in.html`, `add-book.html`, `about.html` and
+  `lock-screen.html`. `player.html` and `library.html` have new frames. They
+  are the ways to add a book and to About, and the last book after the app
+  opens. They are also a book that the source no longer has, and the end of
+  the session. On the volume and the balance kyukhin said: "Both work." Rule
+  9 and the paragraph under the index follow.
+- 2026-12-12 (kyukhin, translated), answers on the new pages. About opens
+  from the shell in the corner of the main window: yes. A task window stands
+  in the place of the list: yes. The square with the cross in the title of a
+  task window also closes it: yes. The button that leaves stays. The picture
+  of the lock screen is the same for each book "for a start". Later a cover
+  or an icon for each book comes from the internet. The notes of the pages
+  follow, and no picture changed.
+- 2026-12-12 (kyukhin, translated), on the whole set of E-05, the nine pages and
+  `skin.md`: "yes". The dispatcher sets each of them to `approved` in the index.
+  A change of an approved look goes back to `draft`.
+- 2026-12-12: after kyukhin's "yes", the status label of each page and the
+  header of `skin.md` say `approved`, as the index does.
+  `screens/player-demo.html` has that label now, under its pictures. No look
+  and no picture changed.
+- 2026-12-12: rule 8 has the text of `master` again, in shorter sentences.
+  The skin has no font file, and no page uses one. A note of
+  `screens/lock-screen.html` gives the buttons that iOS draws: play, pause,
+  back and forward 30 seconds (kyukhin's "yes" to PRD M5).

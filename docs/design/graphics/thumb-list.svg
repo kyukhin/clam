@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="8" height="18" viewBox="0 0 8 18" shape-rendering="crispEdges">
+<title>Clam: thumb-list</title>
+<path fill="#090202" d="M0 0h8v18h-8z"/>
+<path fill="#b0995e" d="M0 0h7v17h-7z"/>
+<path fill="#daca9c" d="M0 0h8v1h-8zM0 0h1v17h-1z"/>
+<path fill="#8d7138" d="M1 1h5v15h-5z"/>
+<path fill="#f4eac6" d="M2 2h4v13h-4z"/>
+<path fill="#755c22" d="M3 3h1v11h-1z"/>
+<path fill="#b0995e" d="M4 3h1v11h-1z"/>
+</svg>

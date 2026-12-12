@@ -1,0 +1,2085 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clam mockup: the main screen, main window</title>
+<style>
+:root {
+  --screen-back: #000000;
+  --frame-face: #292940;
+  --frame-light: #6a6a7a;
+  --frame-dark: #1d1d2d;
+  --display-back: #000000;
+  --display-edge-light: #717186;
+  --display-edge-dark: #222235;
+  --display-text: #00e200;
+  --display-text-dim: #00a000;
+  --display-text-marked: #ffffff;
+  --display-text-warn: #e8a81c;
+  --row-bar: #0000c6;
+  --time-text: #00f800;
+  --time-colon: #03f605;
+  --time-text-dim: #00a000;
+  --sign: #00e800;
+  --lamp-play-on: #00e800;
+  --lamp-play-off: #0a3c14;
+  --lamp-busy-on: #f02000;
+  --lamp-busy-off: #4e0f00;
+  --lamp-on: #00e800;
+  --lamp-off: #0a3c14;
+  --spectrum-peak: #969696;
+  --field-edge-focus: #00e200;
+  --button-face: #bdced6;
+  --button-face-pressed: #a9bac4;
+  --button-edge: #adb5c6;
+  --button-light: #efffff;
+  --button-shade: #7b8494;
+  --button-dark: #4a5a6b;
+  --button-corner: #8494a5;
+  --button-corner-dark: #526373;
+  --button-text: #2f374d;
+  --button-text-disabled: #7b8494;
+  --list-button-face: #bfcdd3;
+  --danger-face: #b03a28;
+  --danger-edge: #e08c7c;
+  --danger-light: #ffd0c4;
+  --danger-shade: #7c2416;
+  --danger-dark: #4c120a;
+  --danger-text: #ffffff;
+  --confirm-face: #31314d;
+  --confirm-edge-light: #6a6a7a;
+  --confirm-edge-dark: #0c0c18;
+  --confirm-title: #ffffff;
+  --confirm-text: #d4d4d9;
+  --scrim: #000000;
+}
+html { background: #ececef; color: #16181d; }
+body { margin: 24px; font: 14px/1.45 -apple-system, system-ui, "Helvetica Neue", Arial, sans-serif; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 17px; margin: 32px 0 8px; }
+p { margin: 6px 0; max-width: 78ch; }
+code { font: 12px/1.3 ui-monospace, Menlo, monospace; background: #dcdde3; padding: 1px 4px; border-radius: 3px; }
+.status { display: inline-block; font-weight: 600; background: #ffd666; padding: 1px 8px; border-radius: 3px; }
+.frames { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px 24px; margin: 16px 0; }
+figure { margin: 0; }
+figcaption { font-weight: 600; margin-bottom: 6px; max-width: 393px; }
+figcaption span { display: block; font-weight: 400; color: #4a4f5c; min-height: 4.4em; }
+table { border-collapse: collapse; margin: 8px 0 16px; max-width: 1100px; }
+th, td { border: 1px solid #b9bcc6; padding: 4px 8px; text-align: left; vertical-align: top; }
+th { background: #dcdde3; }
+svg.phone { display: block; background: var(--screen-back); }
+svg.phone image { image-rendering: pixelated; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<path id="led-2a" d="M2 1h1v1h-1zM0 2h5v1h-5zM1 3h3v1h-3zM1 4h1v1h-1zM3 4h1v1h-1z"/>
+<path id="led-2e" d="M0 5h2v1h-2z"/>
+<path id="led-30" d="M1 0h2v1h-2zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM0 3h2v1h-2zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM1 5h2v1h-2z"/>
+<path id="led-31" d="M2 0h1v1h-1zM1 1h2v1h-2zM2 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 5h1v1h-1z"/>
+<path id="led-32" d="M0 0h3v1h-3zM3 1h1v1h-1zM3 2h1v1h-1zM1 3h2v1h-2zM0 4h1v1h-1zM0 5h4v1h-4z"/>
+<path id="led-33" d="M0 0h4v1h-4zM3 1h1v1h-1zM1 2h2v1h-2zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM1 5h2v1h-2z"/>
+<path id="led-34" d="M2 0h1v1h-1zM1 1h2v1h-2zM0 2h1v1h-1zM2 2h1v1h-1zM0 3h4v1h-4zM2 4h1v1h-1zM2 5h1v1h-1z"/>
+<path id="led-35" d="M0 0h4v1h-4zM0 1h1v1h-1zM0 2h3v1h-3zM3 3h1v1h-1zM3 4h1v1h-1zM0 5h3v1h-3z"/>
+<path id="led-36" d="M1 0h2v1h-2zM0 1h1v1h-1zM0 2h3v1h-3zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM1 5h2v1h-2z"/>
+<path id="led-37" d="M0 0h4v1h-4zM3 1h1v1h-1zM2 2h1v1h-1zM2 3h1v1h-1zM1 4h1v1h-1zM1 5h1v1h-1z"/>
+<path id="led-38" d="M1 0h2v1h-2zM0 1h1v1h-1zM3 1h1v1h-1zM1 2h2v1h-2zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM1 5h2v1h-2z"/>
+<path id="led-3a" d="M1 2h2v1h-2zM1 4h2v1h-2z"/>
+<path id="led-3c" d="M3 1h1v1h-1zM2 2h1v1h-1zM2 3h1v1h-1zM3 4h1v1h-1z"/>
+<path id="led-3e" d="M0 1h1v1h-1zM1 2h1v1h-1zM1 3h1v1h-1zM0 4h1v1h-1z"/>
+<path id="led-41" d="M1 0h2v1h-2zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM0 3h4v1h-4zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1z"/>
+<path id="led-42" d="M0 0h3v1h-3zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h3v1h-3zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h3v1h-3z"/>
+<path id="led-43" d="M1 0h3v1h-3zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM1 5h3v1h-3z"/>
+<path id="led-44" d="M0 0h3v1h-3zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h3v1h-3z"/>
+<path id="led-45" d="M0 0h4v1h-4zM0 1h1v1h-1zM0 2h3v1h-3zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h4v1h-4z"/>
+<path id="led-46" d="M0 0h4v1h-4zM0 1h1v1h-1zM0 2h3v1h-3zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1z"/>
+<path id="led-47" d="M1 0h3v1h-3zM0 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM1 5h3v1h-3z"/>
+<path id="led-48" d="M0 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h4v1h-4zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1z"/>
+<path id="led-49" d="M0 0h3v1h-3zM1 1h1v1h-1zM1 2h1v1h-1zM1 3h1v1h-1zM1 4h1v1h-1zM0 5h3v1h-3z"/>
+<path id="led-4b" d="M0 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM0 2h2v1h-2zM0 3h2v1h-2zM0 4h1v1h-1zM2 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1z"/>
+<path id="led-4c" d="M0 0h1v1h-1zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h4v1h-4z"/>
+<path id="led-4d" d="M0 0h1v1h-1zM4 0h1v1h-1zM0 1h2v1h-2zM3 1h2v1h-2zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1z"/>
+<path id="led-4e" d="M0 0h1v1h-1zM3 0h1v1h-1zM0 1h2v1h-2zM3 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1z"/>
+<path id="led-4f" d="M1 0h2v1h-2zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM1 5h2v1h-2z"/>
+<path id="led-50" d="M0 0h3v1h-3zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM0 3h3v1h-3zM0 4h1v1h-1zM0 5h1v1h-1z"/>
+<path id="led-52" d="M0 0h3v1h-3zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM0 3h3v1h-3zM0 4h1v1h-1zM2 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1z"/>
+<path id="led-53" d="M1 0h3v1h-3zM0 1h1v1h-1zM1 2h2v1h-2zM3 3h1v1h-1zM3 4h1v1h-1zM0 5h3v1h-3z"/>
+<path id="led-54" d="M0 0h5v1h-5zM2 1h1v1h-1zM2 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 5h1v1h-1z"/>
+<path id="led-55" d="M0 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM1 5h2v1h-2z"/>
+<path id="led-57" d="M0 0h1v1h-1zM4 0h1v1h-1zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM0 4h2v1h-2zM3 4h2v1h-2zM0 5h1v1h-1zM4 5h1v1h-1z"/>
+<path id="led-59" d="M0 0h1v1h-1zM4 0h1v1h-1zM0 1h1v1h-1zM4 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 5h1v1h-1z"/>
+<path id="list-25" d="M0 0h2v1h-2zM4 0h1v1h-1zM0 1h2v1h-2zM4 1h1v1h-1zM3 2h1v1h-1zM2 3h1v1h-1zM1 4h1v1h-1zM0 5h1v1h-1zM3 5h2v1h-2zM0 6h1v1h-1zM3 6h2v1h-2z"/>
+<path id="list-28" d="M1 0h1v1h-1zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h1v1h-1z"/>
+<path id="list-2c" d="M1 6h1v1h-1zM0 7h1v1h-1z"/>
+<path id="list-2d" d="M0 4h3v1h-3z"/>
+<path id="list-2e" d="M0 6h1v1h-1z"/>
+<path id="list-30" d="M1 0h3v1h-3zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM1 6h3v1h-3z"/>
+<path id="list-31" d="M2 0h1v1h-1zM1 1h2v1h-2zM0 2h1v1h-1zM2 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 5h1v1h-1zM2 6h1v1h-1z"/>
+<path id="list-32" d="M1 0h3v1h-3zM0 1h1v1h-1zM4 1h1v1h-1zM4 2h1v1h-1zM3 3h1v1h-1zM2 4h1v1h-1zM1 5h1v1h-1zM0 6h5v1h-5z"/>
+<path id="list-33" d="M1 0h3v1h-3zM0 1h1v1h-1zM4 1h1v1h-1zM4 2h1v1h-1zM2 3h2v1h-2zM4 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM1 6h3v1h-3z"/>
+<path id="list-34" d="M3 0h1v1h-1zM2 1h2v1h-2zM1 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h5v1h-5zM3 5h1v1h-1zM3 6h1v1h-1z"/>
+<path id="list-35" d="M0 0h5v1h-5zM0 1h1v1h-1zM0 2h4v1h-4zM4 3h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM1 6h3v1h-3z"/>
+<path id="list-36" d="M1 0h3v1h-3zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h4v1h-4zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM1 6h3v1h-3z"/>
+<path id="list-37" d="M0 0h5v1h-5zM4 1h1v1h-1zM3 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM1 5h1v1h-1zM1 6h1v1h-1z"/>
+<path id="list-38" d="M1 0h3v1h-3zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM1 3h3v1h-3zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM1 6h3v1h-3z"/>
+<path id="list-39" d="M1 0h3v1h-3zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM1 3h4v1h-4zM4 4h1v1h-1zM4 5h1v1h-1zM1 6h3v1h-3z"/>
+<path id="list-3b" d="M1 2h1v1h-1zM1 6h1v1h-1zM0 7h1v1h-1z"/>
+<path id="list-41" d="M1 0h3v1h-3zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM0 3h5v1h-5zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1z"/>
+<path id="list-42" d="M0 0h4v1h-4zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM0 3h4v1h-4zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM0 6h4v1h-4z"/>
+<path id="list-43" d="M1 0h3v1h-3zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM1 6h3v1h-3z"/>
+<path id="list-44" d="M0 0h4v1h-4zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM0 6h4v1h-4z"/>
+<path id="list-46" d="M0 0h5v1h-5zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h4v1h-4zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1z"/>
+<path id="list-47" d="M1 0h3v1h-3zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM1 6h3v1h-3z"/>
+<path id="list-48" d="M0 0h1v1h-1zM4 0h1v1h-1zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM0 3h5v1h-5zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1z"/>
+<path id="list-49" d="M0 0h3v1h-3zM1 1h1v1h-1zM1 2h1v1h-1zM1 3h1v1h-1zM1 4h1v1h-1zM1 5h1v1h-1zM0 6h3v1h-3z"/>
+<path id="list-4a" d="M3 0h1v1h-1zM3 1h1v1h-1zM3 2h1v1h-1zM3 3h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM1 6h2v1h-2z"/>
+<path id="list-4b" d="M0 0h1v1h-1zM4 0h1v1h-1zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM0 3h2v1h-2zM0 4h1v1h-1zM2 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1z"/>
+<path id="list-4c" d="M0 0h1v1h-1zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h4v1h-4z"/>
+<path id="list-4d" d="M0 0h1v1h-1zM4 0h1v1h-1zM0 1h2v1h-2zM3 1h2v1h-2zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1z"/>
+<path id="list-4f" d="M1 0h3v1h-3zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM1 6h3v1h-3z"/>
+<path id="list-52" d="M0 0h4v1h-4zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM0 3h4v1h-4zM0 4h1v1h-1zM2 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1z"/>
+<path id="list-53" d="M1 0h3v1h-3zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM1 3h3v1h-3zM4 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM1 6h3v1h-3z"/>
+<path id="list-54" d="M0 0h5v1h-5zM2 1h1v1h-1zM2 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 5h1v1h-1zM2 6h1v1h-1z"/>
+<path id="list-55" d="M0 0h1v1h-1zM4 0h1v1h-1zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM1 6h3v1h-3z"/>
+<path id="list-56" d="M0 0h1v1h-1zM4 0h1v1h-1zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM2 6h1v1h-1z"/>
+<path id="list-57" d="M0 0h1v1h-1zM4 0h1v1h-1zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM0 5h2v1h-2zM3 5h2v1h-2zM0 6h1v1h-1zM4 6h1v1h-1z"/>
+<path id="list-61" d="M1 2h2v1h-2zM3 3h1v1h-1zM1 4h3v1h-3zM0 5h1v1h-1zM3 5h1v1h-1zM1 6h3v1h-3z"/>
+<path id="list-62" d="M0 0h1v1h-1zM0 1h1v1h-1zM0 2h3v1h-3zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM0 6h3v1h-3z"/>
+<path id="list-63" d="M1 2h3v1h-3zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h3v1h-3z"/>
+<path id="list-64" d="M3 0h1v1h-1zM3 1h1v1h-1zM1 2h3v1h-3zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM1 6h3v1h-3z"/>
+<path id="list-65" d="M1 2h2v1h-2zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h4v1h-4zM0 5h1v1h-1zM1 6h3v1h-3z"/>
+<path id="list-66" d="M1 0h2v1h-2zM0 1h1v1h-1zM0 2h3v1h-3zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1z"/>
+<path id="list-67" d="M1 2h3v1h-3zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM1 6h3v1h-3zM3 7h1v1h-1zM1 8h2v1h-2z"/>
+<path id="list-68" d="M0 0h1v1h-1zM0 1h1v1h-1zM0 2h3v1h-3zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1z"/>
+<path id="list-69" d="M0 0h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1z"/>
+<path id="list-6b" d="M0 0h1v1h-1zM0 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM0 4h2v1h-2zM0 5h1v1h-1zM2 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1z"/>
+<path id="list-6c" d="M0 0h1v1h-1zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1z"/>
+<path id="list-6d" d="M0 2h2v1h-2zM3 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1z"/>
+<path id="list-6e" d="M0 2h3v1h-3zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1z"/>
+<path id="list-6f" d="M1 2h2v1h-2zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM1 6h2v1h-2z"/>
+<path id="list-70" d="M0 2h3v1h-3zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM0 6h3v1h-3zM0 7h1v1h-1zM0 8h1v1h-1z"/>
+<path id="list-72" d="M0 2h1v1h-1zM2 2h1v1h-1zM0 3h2v1h-2zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1z"/>
+<path id="list-73" d="M1 2h2v1h-2zM0 3h1v1h-1zM1 4h1v1h-1zM2 5h1v1h-1zM0 6h2v1h-2z"/>
+<path id="list-74" d="M1 0h1v1h-1zM1 1h1v1h-1zM0 2h3v1h-3zM1 3h1v1h-1zM1 4h1v1h-1zM1 5h1v1h-1zM1 6h2v1h-2z"/>
+<path id="list-75" d="M0 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM1 6h3v1h-3z"/>
+<path id="list-76" d="M0 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM2 6h1v1h-1z"/>
+<path id="list-77" d="M0 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1z"/>
+<path id="list-79" d="M0 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM1 6h3v1h-3zM3 7h1v1h-1zM1 8h2v1h-2z"/>
+<g id="p-digit-0"><path d="M1 0h7v1h-7zM0 1h1v1h-1zM8 1h1v1h-1zM0 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM0 6h1v1h-1zM8 6h1v1h-1zM0 7h1v1h-1zM8 7h1v1h-1zM0 8h1v1h-1zM8 8h1v1h-1zM0 9h1v1h-1zM8 9h1v1h-1zM0 10h1v1h-1zM8 10h1v1h-1zM0 11h1v1h-1zM8 11h1v1h-1zM1 12h7v1h-7z"/></g>
+<g id="p-digit-1"><path d="M8 1h1v1h-1zM8 2h1v1h-1zM8 3h1v1h-1zM8 4h1v1h-1zM8 5h1v1h-1zM8 6h1v1h-1zM8 7h1v1h-1zM8 8h1v1h-1zM8 9h1v1h-1zM8 10h1v1h-1zM8 11h1v1h-1z"/></g>
+<g id="p-digit-2"><path d="M1 0h7v1h-7zM8 1h1v1h-1zM8 2h1v1h-1zM8 3h1v1h-1zM8 4h1v1h-1zM8 5h1v1h-1zM0 6h9v1h-9zM0 7h1v1h-1zM0 8h1v1h-1zM0 9h1v1h-1zM0 10h1v1h-1zM0 11h1v1h-1zM1 12h7v1h-7z"/></g>
+<g id="p-digit-3"><path d="M1 0h7v1h-7zM8 1h1v1h-1zM8 2h1v1h-1zM8 3h1v1h-1zM8 4h1v1h-1zM8 5h1v1h-1zM1 6h8v1h-8zM8 7h1v1h-1zM8 8h1v1h-1zM8 9h1v1h-1zM8 10h1v1h-1zM8 11h1v1h-1zM1 12h7v1h-7z"/></g>
+<g id="p-digit-4"><path d="M0 1h1v1h-1zM8 1h1v1h-1zM0 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM0 6h9v1h-9zM8 7h1v1h-1zM8 8h1v1h-1zM8 9h1v1h-1zM8 10h1v1h-1zM8 11h1v1h-1z"/></g>
+<g id="p-digit-5"><path d="M1 0h7v1h-7zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h9v1h-9zM8 7h1v1h-1zM8 8h1v1h-1zM8 9h1v1h-1zM8 10h1v1h-1zM8 11h1v1h-1zM1 12h7v1h-7z"/></g>
+<g id="p-digit-7"><path d="M1 0h7v1h-7zM8 1h1v1h-1zM8 2h1v1h-1zM8 3h1v1h-1zM8 4h1v1h-1zM8 5h1v1h-1zM8 6h1v1h-1zM8 7h1v1h-1zM8 8h1v1h-1zM8 9h1v1h-1zM8 10h1v1h-1zM8 11h1v1h-1z"/></g>
+<g id="p-digit-8"><path d="M1 0h7v1h-7zM0 1h1v1h-1zM8 1h1v1h-1zM0 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM0 6h9v1h-9zM0 7h1v1h-1zM8 7h1v1h-1zM0 8h1v1h-1zM8 8h1v1h-1zM0 9h1v1h-1zM8 9h1v1h-1zM0 10h1v1h-1zM8 10h1v1h-1zM0 11h1v1h-1zM8 11h1v1h-1zM1 12h7v1h-7z"/></g>
+<g id="p-digit-colon"><path d="M0 4h3v1h-3zM0 8h3v1h-3z"/></g>
+<g id="p-digit-minus"><path d="M1 6h7v1h-7z"/></g>
+<g id="p-digit-narrow-0"><path d="M1 0h5v1h-5zM0 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1zM0 7h1v1h-1zM6 7h1v1h-1zM0 8h1v1h-1zM6 8h1v1h-1zM0 9h1v1h-1zM6 9h1v1h-1zM0 10h1v1h-1zM6 10h1v1h-1zM0 11h1v1h-1zM6 11h1v1h-1zM1 12h5v1h-5z"/></g>
+<g id="p-digit-narrow-1"><path d="M6 1h1v1h-1zM6 2h1v1h-1zM6 3h1v1h-1zM6 4h1v1h-1zM6 5h1v1h-1zM6 6h1v1h-1zM6 7h1v1h-1zM6 8h1v1h-1zM6 9h1v1h-1zM6 10h1v1h-1zM6 11h1v1h-1z"/></g>
+<g id="p-digit-narrow-2"><path d="M1 0h5v1h-5zM6 1h1v1h-1zM6 2h1v1h-1zM6 3h1v1h-1zM6 4h1v1h-1zM6 5h1v1h-1zM0 6h7v1h-7zM0 7h1v1h-1zM0 8h1v1h-1zM0 9h1v1h-1zM0 10h1v1h-1zM0 11h1v1h-1zM1 12h5v1h-5z"/></g>
+<g id="p-digit-narrow-5"><path d="M1 0h5v1h-5zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h7v1h-7zM6 7h1v1h-1zM6 8h1v1h-1zM6 9h1v1h-1zM6 10h1v1h-1zM6 11h1v1h-1zM1 12h5v1h-5z"/></g>
+<g id="p-digit-narrow-colon"><path d="M0 4h2v1h-2zM0 8h2v1h-2z"/></g>
+<g id="p-icon-next-flat"><path d="M0 0h2v1h-2zM7 0h3v1h-3zM0 1h3v1h-3zM7 1h3v1h-3zM0 2h4v1h-4zM7 2h3v1h-3zM0 3h5v1h-5zM7 3h3v1h-3zM0 4h6v1h-6zM7 4h3v1h-3zM0 5h6v1h-6zM7 5h3v1h-3zM0 6h5v1h-5zM7 6h3v1h-3zM0 7h4v1h-4zM7 7h3v1h-3zM0 8h3v1h-3zM7 8h3v1h-3zM0 9h2v1h-2zM7 9h3v1h-3z"/></g>
+<g id="p-icon-pause-flat"><path d="M0 0h4v1h-4zM7 0h4v1h-4zM0 1h4v1h-4zM7 1h4v1h-4zM0 2h4v1h-4zM7 2h4v1h-4zM0 3h4v1h-4zM7 3h4v1h-4zM0 4h4v1h-4zM7 4h4v1h-4zM0 5h4v1h-4zM7 5h4v1h-4zM0 6h4v1h-4zM7 6h4v1h-4zM0 7h4v1h-4zM7 7h4v1h-4zM0 8h4v1h-4zM7 8h4v1h-4zM0 9h4v1h-4zM7 9h4v1h-4z"/></g>
+<g id="p-icon-play-flat"><path d="M0 0h2v1h-2zM0 1h4v1h-4zM0 2h6v1h-6zM0 3h8v1h-8zM0 4h10v1h-10zM0 5h10v1h-10zM0 6h8v1h-8zM0 7h6v1h-6zM0 8h4v1h-4zM0 9h2v1h-2z"/></g>
+<g id="p-icon-previous-flat"><path d="M0 0h3v1h-3zM8 0h2v1h-2zM0 1h3v1h-3zM7 1h3v1h-3zM0 2h3v1h-3zM6 2h4v1h-4zM0 3h3v1h-3zM5 3h5v1h-5zM0 4h3v1h-3zM4 4h6v1h-6zM0 5h3v1h-3zM4 5h6v1h-6zM0 6h3v1h-3zM5 6h5v1h-5zM0 7h3v1h-3zM6 7h4v1h-4zM0 8h3v1h-3zM7 8h3v1h-3zM0 9h3v1h-3zM8 9h2v1h-2z"/></g>
+<g id="p-sign-pause"><path d="M0 0h2v1h-2zM3 0h2v1h-2zM0 1h2v1h-2zM3 1h2v1h-2zM0 2h2v1h-2zM3 2h2v1h-2zM0 3h2v1h-2zM3 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM0 5h2v1h-2zM3 5h2v1h-2zM0 6h2v1h-2zM3 6h2v1h-2zM0 7h2v1h-2zM3 7h2v1h-2zM0 8h2v1h-2zM3 8h2v1h-2z"/></g>
+<g id="p-sign-play"><path d="M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h4v1h-4zM0 4h5v1h-5zM0 5h4v1h-4zM0 6h3v1h-3zM0 7h2v1h-2zM0 8h1v1h-1z"/></g>
+<g id="p-spectrum-bar"><path fill="#ef3110" d="M0 0h3v1h-3zM0 1h3v1h-3zM0 2h3v1h-3z"/>
+<path fill="#ce2910" d="M0 3h3v1h-3z"/>
+<path fill="#d65a00" d="M0 4h3v1h-3z"/>
+<path fill="#d66600" d="M0 5h3v1h-3z"/>
+<path fill="#d67300" d="M0 6h3v1h-3z"/>
+<path fill="#c67b08" d="M0 7h3v1h-3z"/>
+<path fill="#dea518" d="M0 8h3v1h-3z"/>
+<path fill="#d6b521" d="M0 9h3v1h-3z"/>
+<path fill="#bdde29" d="M0 10h3v1h-3z"/>
+<path fill="#94de21" d="M0 11h3v1h-3z"/>
+<path fill="#29ce10" d="M0 12h3v1h-3z"/>
+<path fill="#32be10" d="M0 13h3v1h-3z"/>
+<path fill="#39b510" d="M0 14h3v1h-3z"/>
+<path fill="#319c08" d="M0 15h3v1h-3z"/></g>
+<g id="p-thumb-level"><path fill="#0b0f16" d="M1 0h12v11h-12zM0 1h14v9h-14z"/>
+<path fill="#000000" d="M0 2h14v7h-14z"/>
+<path fill="#dae7ea" d="M1 1h12v1h-12zM1 2h1v7h-1z"/>
+<path fill="#adbcc4" d="M2 2h9v6h-9z"/>
+<path fill="#7b8494" d="M2 8h10v1h-10zM11 2h1v6h-1z"/>
+<path fill="#4a5a6b" d="M12 2h1v7h-1z"/>
+<path fill="#0b0f16" d="M4 3h1v4h-1zM6 3h1v4h-1zM8 3h1v4h-1z"/>
+<path fill="#4a5a6b" d="M1 9h12v1h-12z"/></g>
+<g id="p-thumb-list"><path fill="#090202" d="M0 0h8v18h-8z"/>
+<path fill="#b0995e" d="M0 0h7v17h-7z"/>
+<path fill="#daca9c" d="M0 0h8v1h-8zM0 0h1v17h-1z"/>
+<path fill="#8d7138" d="M1 1h5v15h-5z"/>
+<path fill="#f4eac6" d="M2 2h4v13h-4z"/>
+<path fill="#755c22" d="M3 3h1v11h-1z"/>
+<path fill="#b0995e" d="M4 3h1v11h-1z"/></g>
+<g id="p-thumb-slider"><path fill="#090202" d="M0 0h28v10h-28z"/>
+<path fill="#8d753a" d="M0 0h27v9h-27z"/>
+<path fill="#dbcb9e" d="M0 0h27v1h-27zM0 0h1v9h-1z"/>
+<path fill="#836930" d="M1 1h24v7h-24z"/>
+<path fill="#f4eac7" d="M2 2h23v5h-23z"/>
+<path fill="#755b22" d="M3 4h21v1h-21z"/>
+<path fill="#af9861" d="M3 5h21v1h-21zM25 2h1v6h-1zM2 7h23v1h-23z"/></g>
+<g id="p-thumb-slider-disabled"><path fill="#090202" d="M0 0h28v10h-28z"/>
+<path fill="#6c6c80" d="M0 0h27v9h-27z"/>
+<path fill="#9a9aac" d="M0 0h27v1h-27zM0 0h1v9h-1z"/></g>
+<g id="p-thumb-slider-held"><path fill="#090202" d="M0 0h28v10h-28z"/>
+<path fill="#8d753a" d="M0 0h27v9h-27z"/>
+<path fill="#dbcb9e" d="M0 0h27v1h-27zM0 0h1v9h-1z"/>
+<path fill="#836930" d="M1 1h24v7h-24z"/>
+<path fill="#f4eac7" d="M2 2h23v5h-23z"/>
+<path fill="#755b22" d="M3 4h21v1h-21z"/>
+<path fill="#af9861" d="M3 5h21v1h-21zM25 2h1v6h-1zM2 7h23v1h-23z"/>
+<path fill="#ffffff" d="M2 2h23v5h-23z"/>
+<path fill="#00e200" d="M3 4h21v1h-21z"/></g>
+<g id="p-word-mono-off"><path fill="#8e8e9d" d="M1 4h5v1h-5zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM1 7h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM8 4h2v1h-2zM7 5h1v1h-1zM10 5h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM8 7h2v1h-2zM12 4h3v1h-3zM12 5h1v1h-1zM15 5h1v1h-1zM12 6h1v1h-1zM15 6h1v1h-1zM12 7h1v1h-1zM15 7h1v1h-1zM18 4h2v1h-2zM17 5h1v1h-1zM20 5h1v1h-1zM17 6h1v1h-1zM20 6h1v1h-1zM18 7h2v1h-2z"/></g>
+<g id="p-word-mono-on"><path fill="#2d3847" d="M5 0h14v1h-14zM2 1h20v1h-20zM0 2h24v1h-24zM0 3h24v1h-24zM0 4h24v1h-24zM0 5h24v1h-24zM0 6h24v1h-24zM0 7h24v1h-24zM0 8h24v1h-24zM0 9h24v1h-24zM2 10h20v1h-20zM5 11h14v1h-14z"/>
+<path fill="#2c4e46" d="M4 2h16v1h-16zM2 3h20v1h-20zM2 4h20v1h-20zM2 5h20v1h-20zM2 6h20v1h-20zM2 7h20v1h-20zM2 8h20v1h-20zM4 9h16v1h-16z"/>
+<path fill="#296741" d="M5 3h14v1h-14zM3 4h18v1h-18zM3 5h18v1h-18zM3 6h18v1h-18zM3 7h18v1h-18zM5 8h14v1h-14z"/>
+<path fill="#00ff00" d="M1 4h5v1h-5zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM1 7h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM8 4h2v1h-2zM7 5h1v1h-1zM10 5h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM8 7h2v1h-2zM12 4h3v1h-3zM12 5h1v1h-1zM15 5h1v1h-1zM12 6h1v1h-1zM15 6h1v1h-1zM12 7h1v1h-1zM15 7h1v1h-1zM18 4h2v1h-2zM17 5h1v1h-1zM20 5h1v1h-1zM17 6h1v1h-1zM20 6h1v1h-1zM18 7h2v1h-2z"/></g>
+<g id="p-word-stereo-off"><path fill="#8e8e9d" d="M2 4h2v1h-2zM1 5h2v1h-2zM2 6h2v1h-2zM1 7h2v1h-2zM6 3h1v1h-1zM5 4h3v1h-3zM6 5h1v1h-1zM6 6h1v1h-1zM6 7h2v1h-2zM9 4h3v1h-3zM9 5h1v1h-1zM11 5h1v1h-1zM9 6h2v1h-2zM9 7h3v1h-3zM13 4h1v1h-1zM15 4h1v1h-1zM13 5h2v1h-2zM13 6h1v1h-1zM13 7h1v1h-1zM17 4h3v1h-3zM17 5h1v1h-1zM19 5h1v1h-1zM17 6h2v1h-2zM17 7h3v1h-3zM21 4h3v1h-3zM21 5h1v1h-1zM23 5h1v1h-1zM21 6h1v1h-1zM23 6h1v1h-1zM21 7h3v1h-3z"/></g>
+<g id="p-word-stereo-on"><path fill="#2d3847" d="M5 0h17v1h-17zM2 1h23v1h-23zM0 2h27v1h-27zM0 3h27v1h-27zM0 4h27v1h-27zM0 5h27v1h-27zM0 6h27v1h-27zM0 7h27v1h-27zM0 8h27v1h-27zM0 9h27v1h-27zM2 10h23v1h-23zM5 11h17v1h-17z"/>
+<path fill="#2c4e46" d="M4 2h19v1h-19zM2 3h23v1h-23zM2 4h23v1h-23zM2 5h23v1h-23zM2 6h23v1h-23zM2 7h23v1h-23zM2 8h23v1h-23zM4 9h19v1h-19z"/>
+<path fill="#296741" d="M5 3h17v1h-17zM3 4h21v1h-21zM3 5h21v1h-21zM3 6h21v1h-21zM3 7h21v1h-21zM5 8h17v1h-17z"/>
+<path fill="#00ff00" d="M2 4h2v1h-2zM1 5h2v1h-2zM2 6h2v1h-2zM1 7h2v1h-2zM6 3h1v1h-1zM5 4h3v1h-3zM6 5h1v1h-1zM6 6h1v1h-1zM6 7h2v1h-2zM9 4h3v1h-3zM9 5h1v1h-1zM11 5h1v1h-1zM9 6h2v1h-2zM9 7h3v1h-3zM13 4h1v1h-1zM15 4h1v1h-1zM13 5h2v1h-2zM13 6h1v1h-1zM13 7h1v1h-1zM17 4h3v1h-3zM17 5h1v1h-1zM19 5h1v1h-1zM17 6h2v1h-2zM17 7h3v1h-3zM21 4h3v1h-3zM21 5h1v1h-1zM23 5h1v1h-1zM21 6h1v1h-1zM23 6h1v1h-1zM21 7h3v1h-3z"/></g>
+<pattern id="scrim" width="2" height="2" patternUnits="userSpaceOnUse"><path style="fill:var(--scrim)" d="M0 0h1v1h-1zM1 1h1v1h-1z"/></pattern>
+</defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<image id="window-main" width="275" height="116" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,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"/>
+<image id="window-list-top" width="275" height="20" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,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"/>
+<image id="window-list-bottom" width="275" height="38" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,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"/>
+<clipPath id="clip-ref"><rect x="21" y="181" width="245" height="394"/></clipPath>
+<g id="list-l2-ref"><path style="fill:var(--frame-dark)" d="M10 181h1v394h-1z"/>
+<path style="fill:var(--frame-light)" d="M11 181h1v394h-1z"/>
+<path style="fill:var(--frame-dark)" d="M12 181h4v394h-4z"/>
+<path style="fill:var(--frame-light)" d="M16 181h1v394h-1z"/>
+<path style="fill:var(--frame-face)" d="M17 181h3v394h-3z"/>
+<path style="fill:var(--frame-dark)" d="M20 181h1v394h-1z"/>
+<path style="fill:var(--frame-light)" d="M266 181h1v394h-1z"/>
+<path style="fill:var(--frame-face)" d="M267 181h3v394h-3z"/>
+<path style="fill:var(--frame-dark)" d="M270 181h1v394h-1z"/>
+<path style="fill:var(--frame-face)" d="M271 181h6v394h-6z"/>
+<path style="fill:var(--frame-light)" d="M277 181h1v394h-1z"/>
+<path style="fill:var(--frame-face)" d="M278 181h3v394h-3z"/>
+<path style="fill:var(--frame-light)" d="M281 181h1v394h-1z"/>
+<path style="fill:var(--frame-face)" d="M282 181h2v394h-2z"/>
+<path style="fill:var(--frame-dark)" d="M284 181h1v394h-1z"/>
+<path style="fill:var(--display-back)" d="M21 181h245v394h-245z"/>
+<g clip-path="url(#clip-ref)">
+<path style="fill:var(--row-bar)" d="M22 181h244v33h-244z"/>
+<use href="#list-33" x="246" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-37" x="252" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-25" x="258" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-4a" x="23" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-75" x="28" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-6c" x="33" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-65" x="36" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-73" x="41" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-56" x="48" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-65" x="54" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-72" x="59" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-6e" x="63" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-65" x="68" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-2d" x="76" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-54" x="83" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-77" x="89" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-65" x="95" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-6e" x="100" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-74" x="105" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-79" x="109" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-54" x="117" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-68" x="123" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-6f" x="128" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-75" x="133" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-73" x="138" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-61" x="142" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-6e" x="147" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-64" x="152" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-4c" x="160" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-65" x="165" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-61" x="170" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-67" x="175" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-75" x="180" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-65" x="185" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-73" x="190" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-55" x="197" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-6e" x="203" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-64" x="208" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-65" x="213" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-72" x="218" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-74" x="225" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-2e" x="229" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-2e" x="232" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-2e" x="235" y="186" style="fill:var(--display-text-marked)"/>
+<use href="#list-38" x="23" y="199" style="fill:var(--display-text-marked)"/>
+<use href="#list-30" x="29" y="199" style="fill:var(--display-text-marked)"/>
+<use href="#list-63" x="38" y="199" style="fill:var(--display-text-marked)"/>
+<use href="#list-68" x="43" y="199" style="fill:var(--display-text-marked)"/>
+<use href="#list-61" x="48" y="199" style="fill:var(--display-text-marked)"/>
+<use href="#list-70" x="53" y="199" style="fill:var(--display-text-marked)"/>
+<use href="#list-74" x="58" y="199" style="fill:var(--display-text-marked)"/>
+<use href="#list-65" x="62" y="199" style="fill:var(--display-text-marked)"/>
+<use href="#list-72" x="67" y="199" style="fill:var(--display-text-marked)"/>
+<use href="#list-73" x="71" y="199" style="fill:var(--display-text-marked)"/>
+<path style="fill:var(--lamp-on)" d="M224 201h3v5h-3zM228 201h3v5h-3zM232 201h3v5h-3zM236 201h3v5h-3z"/>
+<path style="fill:var(--lamp-off)" d="M240 201h3v5h-3zM244 201h3v5h-3zM248 201h3v5h-3zM252 201h3v5h-3zM256 201h3v5h-3zM260 201h3v5h-3z"/>
+<use href="#list-39" x="246" y="219" style="fill:var(--display-text)"/>
+<use href="#list-32" x="252" y="219" style="fill:var(--display-text)"/>
+<use href="#list-25" x="258" y="219" style="fill:var(--display-text)"/>
+<use href="#list-48" x="23" y="219" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="29" y="219" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="34" y="219" style="fill:var(--display-text)"/>
+<use href="#list-65" x="40" y="219" style="fill:var(--display-text)"/>
+<use href="#list-72" x="45" y="219" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="52" y="219" style="fill:var(--display-text)"/>
+<use href="#list-54" x="59" y="219" style="fill:var(--display-text)"/>
+<use href="#list-68" x="65" y="219" style="fill:var(--display-text)"/>
+<use href="#list-65" x="70" y="219" style="fill:var(--display-text)"/>
+<use href="#list-4f" x="78" y="219" style="fill:var(--display-text)"/>
+<use href="#list-64" x="84" y="219" style="fill:var(--display-text)"/>
+<use href="#list-79" x="89" y="219" style="fill:var(--display-text)"/>
+<use href="#list-73" x="94" y="219" style="fill:var(--display-text)"/>
+<use href="#list-73" x="98" y="219" style="fill:var(--display-text)"/>
+<use href="#list-65" x="102" y="219" style="fill:var(--display-text)"/>
+<use href="#list-79" x="107" y="219" style="fill:var(--display-text)"/>
+<use href="#list-31" x="23" y="232" style="fill:var(--display-text-dim)"/>
+<use href="#list-63" x="30" y="232" style="fill:var(--display-text-dim)"/>
+<use href="#list-68" x="35" y="232" style="fill:var(--display-text-dim)"/>
+<use href="#list-61" x="40" y="232" style="fill:var(--display-text-dim)"/>
+<use href="#list-70" x="45" y="232" style="fill:var(--display-text-dim)"/>
+<use href="#list-74" x="50" y="232" style="fill:var(--display-text-dim)"/>
+<use href="#list-65" x="54" y="232" style="fill:var(--display-text-dim)"/>
+<use href="#list-72" x="59" y="232" style="fill:var(--display-text-dim)"/>
+<path style="fill:var(--lamp-on)" d="M224 234h3v5h-3zM228 234h3v5h-3zM232 234h3v5h-3zM236 234h3v5h-3zM240 234h3v5h-3zM244 234h3v5h-3zM248 234h3v5h-3zM252 234h3v5h-3zM256 234h3v5h-3z"/>
+<path style="fill:var(--lamp-off)" d="M260 234h3v5h-3z"/>
+<use href="#list-31" x="242" y="252" style="fill:var(--display-text)"/>
+<use href="#list-30" x="246" y="252" style="fill:var(--display-text)"/>
+<use href="#list-30" x="252" y="252" style="fill:var(--display-text)"/>
+<use href="#list-25" x="258" y="252" style="fill:var(--display-text)"/>
+<use href="#list-48" x="23" y="252" style="fill:var(--display-text)"/>
+<use href="#list-65" x="29" y="252" style="fill:var(--display-text)"/>
+<use href="#list-72" x="34" y="252" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="38" y="252" style="fill:var(--display-text)"/>
+<use href="#list-61" x="44" y="252" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="49" y="252" style="fill:var(--display-text)"/>
+<use href="#list-4d" x="57" y="252" style="fill:var(--display-text)"/>
+<use href="#list-65" x="63" y="252" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="68" y="252" style="fill:var(--display-text)"/>
+<use href="#list-76" x="71" y="252" style="fill:var(--display-text)"/>
+<use href="#list-69" x="77" y="252" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="80" y="252" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="83" y="252" style="fill:var(--display-text)"/>
+<use href="#list-65" x="86" y="252" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="94" y="252" style="fill:var(--display-text)"/>
+<use href="#list-4d" x="101" y="252" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="107" y="252" style="fill:var(--display-text)"/>
+<use href="#list-62" x="112" y="252" style="fill:var(--display-text)"/>
+<use href="#list-79" x="117" y="252" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="122" y="252" style="fill:var(--display-text)"/>
+<use href="#list-44" x="126" y="252" style="fill:var(--display-text)"/>
+<use href="#list-69" x="132" y="252" style="fill:var(--display-text)"/>
+<use href="#list-63" x="135" y="252" style="fill:var(--display-text)"/>
+<use href="#list-6b" x="140" y="252" style="fill:var(--display-text)"/>
+<use href="#list-3b" x="145" y="252" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="151" y="252" style="fill:var(--display-text)"/>
+<use href="#list-72" x="156" y="252" style="fill:var(--display-text)"/>
+<use href="#list-2c" x="160" y="252" style="fill:var(--display-text)"/>
+<use href="#list-54" x="166" y="252" style="fill:var(--display-text)"/>
+<use href="#list-68" x="172" y="252" style="fill:var(--display-text)"/>
+<use href="#list-65" x="177" y="252" style="fill:var(--display-text)"/>
+<use href="#list-57" x="185" y="252" style="fill:var(--display-text)"/>
+<use href="#list-68" x="191" y="252" style="fill:var(--display-text)"/>
+<use href="#list-61" x="196" y="252" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="201" y="252" style="fill:var(--display-text)"/>
+<use href="#list-65" x="204" y="252" style="fill:var(--display-text)"/>
+<use href="#list-31" x="23" y="265" style="fill:var(--display-text-dim)"/>
+<use href="#list-33" x="27" y="265" style="fill:var(--display-text-dim)"/>
+<use href="#list-35" x="33" y="265" style="fill:var(--display-text-dim)"/>
+<use href="#list-63" x="42" y="265" style="fill:var(--display-text-dim)"/>
+<use href="#list-68" x="47" y="265" style="fill:var(--display-text-dim)"/>
+<use href="#list-61" x="52" y="265" style="fill:var(--display-text-dim)"/>
+<use href="#list-70" x="57" y="265" style="fill:var(--display-text-dim)"/>
+<use href="#list-74" x="62" y="265" style="fill:var(--display-text-dim)"/>
+<use href="#list-65" x="66" y="265" style="fill:var(--display-text-dim)"/>
+<use href="#list-72" x="71" y="265" style="fill:var(--display-text-dim)"/>
+<use href="#list-73" x="75" y="265" style="fill:var(--display-text-dim)"/>
+<path style="fill:var(--lamp-on)" d="M224 267h3v5h-3zM228 267h3v5h-3zM232 267h3v5h-3zM236 267h3v5h-3zM240 267h3v5h-3zM244 267h3v5h-3zM248 267h3v5h-3zM252 267h3v5h-3zM256 267h3v5h-3zM260 267h3v5h-3z"/>
+<use href="#list-30" x="252" y="285" style="fill:var(--display-text)"/>
+<use href="#list-25" x="258" y="285" style="fill:var(--display-text)"/>
+<use href="#list-52" x="23" y="285" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="29" y="285" style="fill:var(--display-text)"/>
+<use href="#list-62" x="34" y="285" style="fill:var(--display-text)"/>
+<use href="#list-65" x="39" y="285" style="fill:var(--display-text)"/>
+<use href="#list-72" x="44" y="285" style="fill:var(--display-text)"/>
+<use href="#list-74" x="48" y="285" style="fill:var(--display-text)"/>
+<use href="#list-4c" x="55" y="285" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="60" y="285" style="fill:var(--display-text)"/>
+<use href="#list-75" x="65" y="285" style="fill:var(--display-text)"/>
+<use href="#list-69" x="70" y="285" style="fill:var(--display-text)"/>
+<use href="#list-73" x="73" y="285" style="fill:var(--display-text)"/>
+<use href="#list-53" x="80" y="285" style="fill:var(--display-text)"/>
+<use href="#list-74" x="86" y="285" style="fill:var(--display-text)"/>
+<use href="#list-65" x="90" y="285" style="fill:var(--display-text)"/>
+<use href="#list-76" x="95" y="285" style="fill:var(--display-text)"/>
+<use href="#list-65" x="101" y="285" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="106" y="285" style="fill:var(--display-text)"/>
+<use href="#list-73" x="111" y="285" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="115" y="285" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="120" y="285" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="128" y="285" style="fill:var(--display-text)"/>
+<use href="#list-54" x="135" y="285" style="fill:var(--display-text)"/>
+<use href="#list-72" x="141" y="285" style="fill:var(--display-text)"/>
+<use href="#list-65" x="145" y="285" style="fill:var(--display-text)"/>
+<use href="#list-61" x="150" y="285" style="fill:var(--display-text)"/>
+<use href="#list-73" x="155" y="285" style="fill:var(--display-text)"/>
+<use href="#list-75" x="159" y="285" style="fill:var(--display-text)"/>
+<use href="#list-72" x="164" y="285" style="fill:var(--display-text)"/>
+<use href="#list-65" x="168" y="285" style="fill:var(--display-text)"/>
+<use href="#list-49" x="176" y="285" style="fill:var(--display-text)"/>
+<use href="#list-73" x="180" y="285" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="184" y="285" style="fill:var(--display-text)"/>
+<use href="#list-61" x="187" y="285" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="192" y="285" style="fill:var(--display-text)"/>
+<use href="#list-64" x="197" y="285" style="fill:var(--display-text)"/>
+<use href="#list-33" x="23" y="298" style="fill:var(--display-text-dim)"/>
+<use href="#list-34" x="29" y="298" style="fill:var(--display-text-dim)"/>
+<use href="#list-63" x="38" y="298" style="fill:var(--display-text-dim)"/>
+<use href="#list-68" x="43" y="298" style="fill:var(--display-text-dim)"/>
+<use href="#list-61" x="48" y="298" style="fill:var(--display-text-dim)"/>
+<use href="#list-70" x="53" y="298" style="fill:var(--display-text-dim)"/>
+<use href="#list-74" x="58" y="298" style="fill:var(--display-text-dim)"/>
+<use href="#list-65" x="62" y="298" style="fill:var(--display-text-dim)"/>
+<use href="#list-72" x="67" y="298" style="fill:var(--display-text-dim)"/>
+<use href="#list-73" x="71" y="298" style="fill:var(--display-text-dim)"/>
+<path style="fill:var(--lamp-off)" d="M224 300h3v5h-3zM228 300h3v5h-3zM232 300h3v5h-3zM236 300h3v5h-3zM240 300h3v5h-3zM244 300h3v5h-3zM248 300h3v5h-3zM252 300h3v5h-3zM256 300h3v5h-3zM260 300h3v5h-3z"/>
+<use href="#list-31" x="248" y="318" style="fill:var(--display-text)"/>
+<use href="#list-32" x="252" y="318" style="fill:var(--display-text)"/>
+<use href="#list-25" x="258" y="318" style="fill:var(--display-text)"/>
+<use href="#list-4a" x="23" y="318" style="fill:var(--display-text)"/>
+<use href="#list-65" x="28" y="318" style="fill:var(--display-text)"/>
+<use href="#list-72" x="33" y="318" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="37" y="318" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="42" y="318" style="fill:var(--display-text)"/>
+<use href="#list-65" x="48" y="318" style="fill:var(--display-text)"/>
+<use href="#list-4b" x="56" y="318" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="62" y="318" style="fill:var(--display-text)"/>
+<use href="#list-4a" x="68" y="318" style="fill:var(--display-text)"/>
+<use href="#list-65" x="73" y="318" style="fill:var(--display-text)"/>
+<use href="#list-72" x="78" y="318" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="82" y="318" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="87" y="318" style="fill:var(--display-text)"/>
+<use href="#list-65" x="93" y="318" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="101" y="318" style="fill:var(--display-text)"/>
+<use href="#list-54" x="108" y="318" style="fill:var(--display-text)"/>
+<use href="#list-68" x="114" y="318" style="fill:var(--display-text)"/>
+<use href="#list-72" x="119" y="318" style="fill:var(--display-text)"/>
+<use href="#list-65" x="123" y="318" style="fill:var(--display-text)"/>
+<use href="#list-65" x="128" y="318" style="fill:var(--display-text)"/>
+<use href="#list-4d" x="136" y="318" style="fill:var(--display-text)"/>
+<use href="#list-65" x="142" y="318" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="147" y="318" style="fill:var(--display-text)"/>
+<use href="#list-69" x="155" y="318" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="158" y="318" style="fill:var(--display-text)"/>
+<use href="#list-61" x="166" y="318" style="fill:var(--display-text)"/>
+<use href="#list-42" x="174" y="318" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="180" y="318" style="fill:var(--display-text)"/>
+<use href="#list-61" x="185" y="318" style="fill:var(--display-text)"/>
+<use href="#list-74" x="190" y="318" style="fill:var(--display-text)"/>
+<use href="#list-28" x="197" y="318" style="fill:var(--display-text)"/>
+<use href="#list-54" x="200" y="318" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="206" y="318" style="fill:var(--display-text)"/>
+<use href="#list-53" x="214" y="318" style="fill:var(--display-text)"/>
+<use href="#list-61" x="220" y="318" style="fill:var(--display-text)"/>
+<use href="#list-79" x="225" y="318" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="233" y="318" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="236" y="318" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="239" y="318" style="fill:var(--display-text)"/>
+<use href="#list-31" x="23" y="331" style="fill:var(--display-text-dim)"/>
+<use href="#list-39" x="27" y="331" style="fill:var(--display-text-dim)"/>
+<use href="#list-63" x="36" y="331" style="fill:var(--display-text-dim)"/>
+<use href="#list-68" x="41" y="331" style="fill:var(--display-text-dim)"/>
+<use href="#list-61" x="46" y="331" style="fill:var(--display-text-dim)"/>
+<use href="#list-70" x="51" y="331" style="fill:var(--display-text-dim)"/>
+<use href="#list-74" x="56" y="331" style="fill:var(--display-text-dim)"/>
+<use href="#list-65" x="60" y="331" style="fill:var(--display-text-dim)"/>
+<use href="#list-72" x="65" y="331" style="fill:var(--display-text-dim)"/>
+<use href="#list-73" x="69" y="331" style="fill:var(--display-text-dim)"/>
+<path style="fill:var(--lamp-on)" d="M224 333h3v5h-3z"/>
+<path style="fill:var(--lamp-off)" d="M228 333h3v5h-3zM232 333h3v5h-3zM236 333h3v5h-3zM240 333h3v5h-3zM244 333h3v5h-3zM248 333h3v5h-3zM252 333h3v5h-3zM256 333h3v5h-3zM260 333h3v5h-3z"/>
+<use href="#list-30" x="252" y="351" style="fill:var(--display-text)"/>
+<use href="#list-25" x="258" y="351" style="fill:var(--display-text)"/>
+<use href="#list-4a" x="23" y="351" style="fill:var(--display-text)"/>
+<use href="#list-61" x="28" y="351" style="fill:var(--display-text)"/>
+<use href="#list-63" x="33" y="351" style="fill:var(--display-text)"/>
+<use href="#list-6b" x="38" y="351" style="fill:var(--display-text)"/>
+<use href="#list-4c" x="46" y="351" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="51" y="351" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="56" y="351" style="fill:var(--display-text)"/>
+<use href="#list-64" x="61" y="351" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="66" y="351" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="71" y="351" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="79" y="351" style="fill:var(--display-text)"/>
+<use href="#list-54" x="86" y="351" style="fill:var(--display-text)"/>
+<use href="#list-68" x="92" y="351" style="fill:var(--display-text)"/>
+<use href="#list-65" x="97" y="351" style="fill:var(--display-text)"/>
+<use href="#list-53" x="105" y="351" style="fill:var(--display-text)"/>
+<use href="#list-65" x="111" y="351" style="fill:var(--display-text)"/>
+<use href="#list-61" x="116" y="351" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="121" y="351" style="fill:var(--display-text)"/>
+<use href="#list-57" x="125" y="351" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="131" y="351" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="136" y="351" style="fill:var(--display-text)"/>
+<use href="#list-66" x="139" y="351" style="fill:var(--display-text)"/>
+<use href="#list-33" x="23" y="364" style="fill:var(--display-text-dim)"/>
+<use href="#list-39" x="29" y="364" style="fill:var(--display-text-dim)"/>
+<use href="#list-63" x="38" y="364" style="fill:var(--display-text-dim)"/>
+<use href="#list-68" x="43" y="364" style="fill:var(--display-text-dim)"/>
+<use href="#list-61" x="48" y="364" style="fill:var(--display-text-dim)"/>
+<use href="#list-70" x="53" y="364" style="fill:var(--display-text-dim)"/>
+<use href="#list-74" x="58" y="364" style="fill:var(--display-text-dim)"/>
+<use href="#list-65" x="62" y="364" style="fill:var(--display-text-dim)"/>
+<use href="#list-72" x="67" y="364" style="fill:var(--display-text-dim)"/>
+<use href="#list-73" x="71" y="364" style="fill:var(--display-text-dim)"/>
+<path style="fill:var(--lamp-off)" d="M224 366h3v5h-3zM228 366h3v5h-3zM232 366h3v5h-3zM236 366h3v5h-3zM240 366h3v5h-3zM244 366h3v5h-3zM248 366h3v5h-3zM252 366h3v5h-3zM256 366h3v5h-3zM260 366h3v5h-3z"/>
+<use href="#list-31" x="242" y="384" style="fill:var(--display-text)"/>
+<use href="#list-30" x="246" y="384" style="fill:var(--display-text)"/>
+<use href="#list-30" x="252" y="384" style="fill:var(--display-text)"/>
+<use href="#list-25" x="258" y="384" style="fill:var(--display-text)"/>
+<use href="#list-4d" x="23" y="384" style="fill:var(--display-text)"/>
+<use href="#list-61" x="29" y="384" style="fill:var(--display-text)"/>
+<use href="#list-72" x="34" y="384" style="fill:var(--display-text)"/>
+<use href="#list-79" x="38" y="384" style="fill:var(--display-text)"/>
+<use href="#list-53" x="46" y="384" style="fill:var(--display-text)"/>
+<use href="#list-68" x="52" y="384" style="fill:var(--display-text)"/>
+<use href="#list-65" x="57" y="384" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="62" y="384" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="65" y="384" style="fill:var(--display-text)"/>
+<use href="#list-65" x="68" y="384" style="fill:var(--display-text)"/>
+<use href="#list-79" x="73" y="384" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="81" y="384" style="fill:var(--display-text)"/>
+<use href="#list-46" x="88" y="384" style="fill:var(--display-text)"/>
+<use href="#list-72" x="94" y="384" style="fill:var(--display-text)"/>
+<use href="#list-61" x="98" y="384" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="103" y="384" style="fill:var(--display-text)"/>
+<use href="#list-6b" x="108" y="384" style="fill:var(--display-text)"/>
+<use href="#list-65" x="113" y="384" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="118" y="384" style="fill:var(--display-text)"/>
+<use href="#list-73" x="123" y="384" style="fill:var(--display-text)"/>
+<use href="#list-74" x="127" y="384" style="fill:var(--display-text)"/>
+<use href="#list-65" x="131" y="384" style="fill:var(--display-text)"/>
+<use href="#list-69" x="136" y="384" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="139" y="384" style="fill:var(--display-text)"/>
+<use href="#list-32" x="23" y="397" style="fill:var(--display-text-dim)"/>
+<use href="#list-34" x="29" y="397" style="fill:var(--display-text-dim)"/>
+<use href="#list-63" x="38" y="397" style="fill:var(--display-text-dim)"/>
+<use href="#list-68" x="43" y="397" style="fill:var(--display-text-dim)"/>
+<use href="#list-61" x="48" y="397" style="fill:var(--display-text-dim)"/>
+<use href="#list-70" x="53" y="397" style="fill:var(--display-text-dim)"/>
+<use href="#list-74" x="58" y="397" style="fill:var(--display-text-dim)"/>
+<use href="#list-65" x="62" y="397" style="fill:var(--display-text-dim)"/>
+<use href="#list-72" x="67" y="397" style="fill:var(--display-text-dim)"/>
+<use href="#list-73" x="71" y="397" style="fill:var(--display-text-dim)"/>
+<path style="fill:var(--lamp-on)" d="M224 399h3v5h-3zM228 399h3v5h-3zM232 399h3v5h-3zM236 399h3v5h-3zM240 399h3v5h-3zM244 399h3v5h-3zM248 399h3v5h-3zM252 399h3v5h-3zM256 399h3v5h-3zM260 399h3v5h-3z"/>
+<use href="#list-36" x="246" y="417" style="fill:var(--display-text)"/>
+<use href="#list-34" x="252" y="417" style="fill:var(--display-text)"/>
+<use href="#list-25" x="258" y="417" style="fill:var(--display-text)"/>
+<use href="#list-42" x="23" y="417" style="fill:var(--display-text)"/>
+<use href="#list-72" x="29" y="417" style="fill:var(--display-text)"/>
+<use href="#list-61" x="33" y="417" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="38" y="417" style="fill:var(--display-text)"/>
+<use href="#list-53" x="47" y="417" style="fill:var(--display-text)"/>
+<use href="#list-74" x="53" y="417" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="57" y="417" style="fill:var(--display-text)"/>
+<use href="#list-6b" x="62" y="417" style="fill:var(--display-text)"/>
+<use href="#list-65" x="67" y="417" style="fill:var(--display-text)"/>
+<use href="#list-72" x="72" y="417" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="79" y="417" style="fill:var(--display-text)"/>
+<use href="#list-44" x="86" y="417" style="fill:var(--display-text)"/>
+<use href="#list-72" x="92" y="417" style="fill:var(--display-text)"/>
+<use href="#list-61" x="96" y="417" style="fill:var(--display-text)"/>
+<use href="#list-63" x="101" y="417" style="fill:var(--display-text)"/>
+<use href="#list-75" x="106" y="417" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="111" y="417" style="fill:var(--display-text)"/>
+<use href="#list-61" x="114" y="417" style="fill:var(--display-text)"/>
+<use href="#list-32" x="23" y="430" style="fill:var(--display-text-dim)"/>
+<use href="#list-37" x="29" y="430" style="fill:var(--display-text-dim)"/>
+<use href="#list-63" x="38" y="430" style="fill:var(--display-text-dim)"/>
+<use href="#list-68" x="43" y="430" style="fill:var(--display-text-dim)"/>
+<use href="#list-61" x="48" y="430" style="fill:var(--display-text-dim)"/>
+<use href="#list-70" x="53" y="430" style="fill:var(--display-text-dim)"/>
+<use href="#list-74" x="58" y="430" style="fill:var(--display-text-dim)"/>
+<use href="#list-65" x="62" y="430" style="fill:var(--display-text-dim)"/>
+<use href="#list-72" x="67" y="430" style="fill:var(--display-text-dim)"/>
+<use href="#list-73" x="71" y="430" style="fill:var(--display-text-dim)"/>
+<path style="fill:var(--lamp-on)" d="M224 432h3v5h-3zM228 432h3v5h-3zM232 432h3v5h-3zM236 432h3v5h-3zM240 432h3v5h-3zM244 432h3v5h-3z"/>
+<path style="fill:var(--lamp-off)" d="M248 432h3v5h-3zM252 432h3v5h-3zM256 432h3v5h-3zM260 432h3v5h-3z"/>
+<use href="#list-30" x="252" y="450" style="fill:var(--display-text)"/>
+<use href="#list-25" x="258" y="450" style="fill:var(--display-text)"/>
+<use href="#list-48" x="23" y="450" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="29" y="450" style="fill:var(--display-text)"/>
+<use href="#list-47" x="35" y="450" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="41" y="450" style="fill:var(--display-text)"/>
+<use href="#list-57" x="47" y="450" style="fill:var(--display-text)"/>
+<use href="#list-65" x="53" y="450" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="58" y="450" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="61" y="450" style="fill:var(--display-text)"/>
+<use href="#list-73" x="64" y="450" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="71" y="450" style="fill:var(--display-text)"/>
+<use href="#list-54" x="78" y="450" style="fill:var(--display-text)"/>
+<use href="#list-68" x="84" y="450" style="fill:var(--display-text)"/>
+<use href="#list-65" x="89" y="450" style="fill:var(--display-text)"/>
+<use href="#list-54" x="97" y="450" style="fill:var(--display-text)"/>
+<use href="#list-69" x="103" y="450" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="106" y="450" style="fill:var(--display-text)"/>
+<use href="#list-65" x="112" y="450" style="fill:var(--display-text)"/>
+<use href="#list-4d" x="120" y="450" style="fill:var(--display-text)"/>
+<use href="#list-61" x="126" y="450" style="fill:var(--display-text)"/>
+<use href="#list-63" x="131" y="450" style="fill:var(--display-text)"/>
+<use href="#list-68" x="136" y="450" style="fill:var(--display-text)"/>
+<use href="#list-69" x="141" y="450" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="144" y="450" style="fill:var(--display-text)"/>
+<use href="#list-65" x="149" y="450" style="fill:var(--display-text)"/>
+<use href="#list-31" x="23" y="463" style="fill:var(--display-text-dim)"/>
+<use href="#list-32" x="27" y="463" style="fill:var(--display-text-dim)"/>
+<use href="#list-63" x="36" y="463" style="fill:var(--display-text-dim)"/>
+<use href="#list-68" x="41" y="463" style="fill:var(--display-text-dim)"/>
+<use href="#list-61" x="46" y="463" style="fill:var(--display-text-dim)"/>
+<use href="#list-70" x="51" y="463" style="fill:var(--display-text-dim)"/>
+<use href="#list-74" x="56" y="463" style="fill:var(--display-text-dim)"/>
+<use href="#list-65" x="60" y="463" style="fill:var(--display-text-dim)"/>
+<use href="#list-72" x="65" y="463" style="fill:var(--display-text-dim)"/>
+<use href="#list-73" x="69" y="463" style="fill:var(--display-text-dim)"/>
+<path style="fill:var(--lamp-off)" d="M224 465h3v5h-3zM228 465h3v5h-3zM232 465h3v5h-3zM236 465h3v5h-3zM240 465h3v5h-3zM244 465h3v5h-3zM248 465h3v5h-3zM252 465h3v5h-3zM256 465h3v5h-3zM260 465h3v5h-3z"/>
+<use href="#list-35" x="252" y="483" style="fill:var(--display-text)"/>
+<use href="#list-25" x="258" y="483" style="fill:var(--display-text)"/>
+<use href="#list-44" x="23" y="483" style="fill:var(--display-text)"/>
+<use href="#list-61" x="29" y="483" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="34" y="483" style="fill:var(--display-text)"/>
+<use href="#list-69" x="39" y="483" style="fill:var(--display-text)"/>
+<use href="#list-65" x="42" y="483" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="47" y="483" style="fill:var(--display-text)"/>
+<use href="#list-44" x="53" y="483" style="fill:var(--display-text)"/>
+<use href="#list-65" x="59" y="483" style="fill:var(--display-text)"/>
+<use href="#list-66" x="64" y="483" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="68" y="483" style="fill:var(--display-text)"/>
+<use href="#list-65" x="73" y="483" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="81" y="483" style="fill:var(--display-text)"/>
+<use href="#list-52" x="88" y="483" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="94" y="483" style="fill:var(--display-text)"/>
+<use href="#list-62" x="99" y="483" style="fill:var(--display-text)"/>
+<use href="#list-69" x="104" y="483" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="107" y="483" style="fill:var(--display-text)"/>
+<use href="#list-73" x="112" y="483" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="116" y="483" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="121" y="483" style="fill:var(--display-text)"/>
+<use href="#list-43" x="129" y="483" style="fill:var(--display-text)"/>
+<use href="#list-72" x="135" y="483" style="fill:var(--display-text)"/>
+<use href="#list-75" x="139" y="483" style="fill:var(--display-text)"/>
+<use href="#list-73" x="144" y="483" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="148" y="483" style="fill:var(--display-text)"/>
+<use href="#list-65" x="153" y="483" style="fill:var(--display-text)"/>
+<use href="#list-32" x="23" y="496" style="fill:var(--display-text-dim)"/>
+<use href="#list-30" x="29" y="496" style="fill:var(--display-text-dim)"/>
+<use href="#list-63" x="38" y="496" style="fill:var(--display-text-dim)"/>
+<use href="#list-68" x="43" y="496" style="fill:var(--display-text-dim)"/>
+<use href="#list-61" x="48" y="496" style="fill:var(--display-text-dim)"/>
+<use href="#list-70" x="53" y="496" style="fill:var(--display-text-dim)"/>
+<use href="#list-74" x="58" y="496" style="fill:var(--display-text-dim)"/>
+<use href="#list-65" x="62" y="496" style="fill:var(--display-text-dim)"/>
+<use href="#list-72" x="67" y="496" style="fill:var(--display-text-dim)"/>
+<use href="#list-73" x="71" y="496" style="fill:var(--display-text-dim)"/>
+<path style="fill:var(--lamp-on)" d="M224 498h3v5h-3z"/>
+<path style="fill:var(--lamp-off)" d="M228 498h3v5h-3zM232 498h3v5h-3zM236 498h3v5h-3zM240 498h3v5h-3zM244 498h3v5h-3zM248 498h3v5h-3zM252 498h3v5h-3zM256 498h3v5h-3zM260 498h3v5h-3z"/>
+<use href="#list-30" x="252" y="516" style="fill:var(--display-text)"/>
+<use href="#list-25" x="258" y="516" style="fill:var(--display-text)"/>
+<use href="#list-4a" x="23" y="516" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="28" y="516" style="fill:var(--display-text)"/>
+<use href="#list-73" x="33" y="516" style="fill:var(--display-text)"/>
+<use href="#list-65" x="37" y="516" style="fill:var(--display-text)"/>
+<use href="#list-70" x="42" y="516" style="fill:var(--display-text)"/>
+<use href="#list-68" x="47" y="516" style="fill:var(--display-text)"/>
+<use href="#list-43" x="55" y="516" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="61" y="516" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="66" y="516" style="fill:var(--display-text)"/>
+<use href="#list-72" x="71" y="516" style="fill:var(--display-text)"/>
+<use href="#list-61" x="75" y="516" style="fill:var(--display-text)"/>
+<use href="#list-64" x="80" y="516" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="88" y="516" style="fill:var(--display-text)"/>
+<use href="#list-54" x="95" y="516" style="fill:var(--display-text)"/>
+<use href="#list-68" x="101" y="516" style="fill:var(--display-text)"/>
+<use href="#list-65" x="106" y="516" style="fill:var(--display-text)"/>
+<use href="#list-4d" x="114" y="516" style="fill:var(--display-text)"/>
+<use href="#list-69" x="120" y="516" style="fill:var(--display-text)"/>
+<use href="#list-72" x="123" y="516" style="fill:var(--display-text)"/>
+<use href="#list-72" x="127" y="516" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="131" y="516" style="fill:var(--display-text)"/>
+<use href="#list-72" x="136" y="516" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="143" y="516" style="fill:var(--display-text)"/>
+<use href="#list-66" x="148" y="516" style="fill:var(--display-text)"/>
+<use href="#list-74" x="155" y="516" style="fill:var(--display-text)"/>
+<use href="#list-68" x="159" y="516" style="fill:var(--display-text)"/>
+<use href="#list-65" x="164" y="516" style="fill:var(--display-text)"/>
+<use href="#list-53" x="172" y="516" style="fill:var(--display-text)"/>
+<use href="#list-65" x="178" y="516" style="fill:var(--display-text)"/>
+<use href="#list-61" x="183" y="516" style="fill:var(--display-text)"/>
+<use href="#list-31" x="23" y="529" style="fill:var(--display-text-dim)"/>
+<use href="#list-35" x="27" y="529" style="fill:var(--display-text-dim)"/>
+<use href="#list-63" x="36" y="529" style="fill:var(--display-text-dim)"/>
+<use href="#list-68" x="41" y="529" style="fill:var(--display-text-dim)"/>
+<use href="#list-61" x="46" y="529" style="fill:var(--display-text-dim)"/>
+<use href="#list-70" x="51" y="529" style="fill:var(--display-text-dim)"/>
+<use href="#list-74" x="56" y="529" style="fill:var(--display-text-dim)"/>
+<use href="#list-65" x="60" y="529" style="fill:var(--display-text-dim)"/>
+<use href="#list-72" x="65" y="529" style="fill:var(--display-text-dim)"/>
+<use href="#list-73" x="69" y="529" style="fill:var(--display-text-dim)"/>
+<path style="fill:var(--lamp-off)" d="M224 531h3v5h-3zM228 531h3v5h-3zM232 531h3v5h-3zM236 531h3v5h-3zM240 531h3v5h-3zM244 531h3v5h-3zM248 531h3v5h-3zM252 531h3v5h-3zM256 531h3v5h-3zM260 531h3v5h-3z"/>
+<use href="#list-38" x="248" y="549" style="fill:var(--display-text)"/>
+<use href="#list-31" x="254" y="549" style="fill:var(--display-text)"/>
+<use href="#list-25" x="258" y="549" style="fill:var(--display-text)"/>
+<use href="#list-41" x="23" y="549" style="fill:var(--display-text)"/>
+<use href="#list-72" x="29" y="549" style="fill:var(--display-text)"/>
+<use href="#list-74" x="33" y="549" style="fill:var(--display-text)"/>
+<use href="#list-68" x="37" y="549" style="fill:var(--display-text)"/>
+<use href="#list-75" x="42" y="549" style="fill:var(--display-text)"/>
+<use href="#list-72" x="47" y="549" style="fill:var(--display-text)"/>
+<use href="#list-43" x="54" y="549" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="60" y="549" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="65" y="549" style="fill:var(--display-text)"/>
+<use href="#list-61" x="70" y="549" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="75" y="549" style="fill:var(--display-text)"/>
+<use href="#list-44" x="83" y="549" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="89" y="549" style="fill:var(--display-text)"/>
+<use href="#list-79" x="94" y="549" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="99" y="549" style="fill:var(--display-text)"/>
+<use href="#list-65" x="102" y="549" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="110" y="549" style="fill:var(--display-text)"/>
+<use href="#list-54" x="117" y="549" style="fill:var(--display-text)"/>
+<use href="#list-68" x="123" y="549" style="fill:var(--display-text)"/>
+<use href="#list-65" x="128" y="549" style="fill:var(--display-text)"/>
+<use href="#list-4c" x="136" y="549" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="141" y="549" style="fill:var(--display-text)"/>
+<use href="#list-73" x="146" y="549" style="fill:var(--display-text)"/>
+<use href="#list-74" x="150" y="549" style="fill:var(--display-text)"/>
+<use href="#list-57" x="157" y="549" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="163" y="549" style="fill:var(--display-text)"/>
+<use href="#list-72" x="168" y="549" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="172" y="549" style="fill:var(--display-text)"/>
+<use href="#list-64" x="175" y="549" style="fill:var(--display-text)"/>
+<use href="#list-31" x="23" y="562" style="fill:var(--display-text-dim)"/>
+<use href="#list-36" x="27" y="562" style="fill:var(--display-text-dim)"/>
+<use href="#list-63" x="36" y="562" style="fill:var(--display-text-dim)"/>
+<use href="#list-68" x="41" y="562" style="fill:var(--display-text-dim)"/>
+<use href="#list-61" x="46" y="562" style="fill:var(--display-text-dim)"/>
+<use href="#list-70" x="51" y="562" style="fill:var(--display-text-dim)"/>
+<use href="#list-74" x="56" y="562" style="fill:var(--display-text-dim)"/>
+<use href="#list-65" x="60" y="562" style="fill:var(--display-text-dim)"/>
+<use href="#list-72" x="65" y="562" style="fill:var(--display-text-dim)"/>
+<use href="#list-73" x="69" y="562" style="fill:var(--display-text-dim)"/>
+<path style="fill:var(--lamp-on)" d="M224 564h3v5h-3zM228 564h3v5h-3zM232 564h3v5h-3zM236 564h3v5h-3zM240 564h3v5h-3zM244 564h3v5h-3zM248 564h3v5h-3zM252 564h3v5h-3z"/>
+<path style="fill:var(--lamp-off)" d="M256 564h3v5h-3zM260 564h3v5h-3z"/>
+</g>
+<use href="#p-thumb-list" x="270" y="181"/>
+<use href="#led-53" x="142" y="585" style="fill:var(--display-text-dim)"/>
+<use href="#led-45" x="147" y="585" style="fill:var(--display-text-dim)"/>
+<use href="#led-41" x="152" y="585" style="fill:var(--display-text-dim)"/>
+<use href="#led-52" x="157" y="585" style="fill:var(--display-text-dim)"/>
+<use href="#led-43" x="162" y="585" style="fill:var(--display-text-dim)"/>
+<use href="#led-48" x="167" y="585" style="fill:var(--display-text-dim)"/></g>
+<clipPath id="clip-se"><rect x="14" y="151" width="245" height="311"/></clipPath>
+<g id="list-l2-se"><path style="fill:var(--frame-dark)" d="M3 151h1v311h-1z"/>
+<path style="fill:var(--frame-light)" d="M4 151h1v311h-1z"/>
+<path style="fill:var(--frame-dark)" d="M5 151h4v311h-4z"/>
+<path style="fill:var(--frame-light)" d="M9 151h1v311h-1z"/>
+<path style="fill:var(--frame-face)" d="M10 151h3v311h-3z"/>
+<path style="fill:var(--frame-dark)" d="M13 151h1v311h-1z"/>
+<path style="fill:var(--frame-light)" d="M259 151h1v311h-1z"/>
+<path style="fill:var(--frame-face)" d="M260 151h3v311h-3z"/>
+<path style="fill:var(--frame-dark)" d="M263 151h1v311h-1z"/>
+<path style="fill:var(--frame-face)" d="M264 151h6v311h-6z"/>
+<path style="fill:var(--frame-light)" d="M270 151h1v311h-1z"/>
+<path style="fill:var(--frame-face)" d="M271 151h3v311h-3z"/>
+<path style="fill:var(--frame-light)" d="M274 151h1v311h-1z"/>
+<path style="fill:var(--frame-face)" d="M275 151h2v311h-2z"/>
+<path style="fill:var(--frame-dark)" d="M277 151h1v311h-1z"/>
+<path style="fill:var(--display-back)" d="M14 151h245v311h-245z"/>
+<g clip-path="url(#clip-se)">
+<path style="fill:var(--row-bar)" d="M15 151h244v33h-244z"/>
+<use href="#list-33" x="239" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-37" x="245" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-25" x="251" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-4a" x="16" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-75" x="21" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-6c" x="26" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-65" x="29" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-73" x="34" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-56" x="41" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-65" x="47" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-72" x="52" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-6e" x="56" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-65" x="61" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-2d" x="69" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-54" x="76" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-77" x="82" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-65" x="88" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-6e" x="93" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-74" x="98" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-79" x="102" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-54" x="110" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-68" x="116" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-6f" x="121" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-75" x="126" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-73" x="131" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-61" x="135" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-6e" x="140" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-64" x="145" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-4c" x="153" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-65" x="158" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-61" x="163" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-67" x="168" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-75" x="173" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-65" x="178" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-73" x="183" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-55" x="190" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-6e" x="196" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-64" x="201" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-65" x="206" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-72" x="211" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-74" x="218" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-2e" x="222" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-2e" x="225" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-2e" x="228" y="156" style="fill:var(--display-text-marked)"/>
+<use href="#list-38" x="16" y="169" style="fill:var(--display-text-marked)"/>
+<use href="#list-30" x="22" y="169" style="fill:var(--display-text-marked)"/>
+<use href="#list-63" x="31" y="169" style="fill:var(--display-text-marked)"/>
+<use href="#list-68" x="36" y="169" style="fill:var(--display-text-marked)"/>
+<use href="#list-61" x="41" y="169" style="fill:var(--display-text-marked)"/>
+<use href="#list-70" x="46" y="169" style="fill:var(--display-text-marked)"/>
+<use href="#list-74" x="51" y="169" style="fill:var(--display-text-marked)"/>
+<use href="#list-65" x="55" y="169" style="fill:var(--display-text-marked)"/>
+<use href="#list-72" x="60" y="169" style="fill:var(--display-text-marked)"/>
+<use href="#list-73" x="64" y="169" style="fill:var(--display-text-marked)"/>
+<path style="fill:var(--lamp-on)" d="M217 171h3v5h-3zM221 171h3v5h-3zM225 171h3v5h-3zM229 171h3v5h-3z"/>
+<path style="fill:var(--lamp-off)" d="M233 171h3v5h-3zM237 171h3v5h-3zM241 171h3v5h-3zM245 171h3v5h-3zM249 171h3v5h-3zM253 171h3v5h-3z"/>
+<use href="#list-39" x="239" y="189" style="fill:var(--display-text)"/>
+<use href="#list-32" x="245" y="189" style="fill:var(--display-text)"/>
+<use href="#list-25" x="251" y="189" style="fill:var(--display-text)"/>
+<use href="#list-48" x="16" y="189" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="22" y="189" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="27" y="189" style="fill:var(--display-text)"/>
+<use href="#list-65" x="33" y="189" style="fill:var(--display-text)"/>
+<use href="#list-72" x="38" y="189" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="45" y="189" style="fill:var(--display-text)"/>
+<use href="#list-54" x="52" y="189" style="fill:var(--display-text)"/>
+<use href="#list-68" x="58" y="189" style="fill:var(--display-text)"/>
+<use href="#list-65" x="63" y="189" style="fill:var(--display-text)"/>
+<use href="#list-4f" x="71" y="189" style="fill:var(--display-text)"/>
+<use href="#list-64" x="77" y="189" style="fill:var(--display-text)"/>
+<use href="#list-79" x="82" y="189" style="fill:var(--display-text)"/>
+<use href="#list-73" x="87" y="189" style="fill:var(--display-text)"/>
+<use href="#list-73" x="91" y="189" style="fill:var(--display-text)"/>
+<use href="#list-65" x="95" y="189" style="fill:var(--display-text)"/>
+<use href="#list-79" x="100" y="189" style="fill:var(--display-text)"/>
+<use href="#list-31" x="16" y="202" style="fill:var(--display-text-dim)"/>
+<use href="#list-63" x="23" y="202" style="fill:var(--display-text-dim)"/>
+<use href="#list-68" x="28" y="202" style="fill:var(--display-text-dim)"/>
+<use href="#list-61" x="33" y="202" style="fill:var(--display-text-dim)"/>
+<use href="#list-70" x="38" y="202" style="fill:var(--display-text-dim)"/>
+<use href="#list-74" x="43" y="202" style="fill:var(--display-text-dim)"/>
+<use href="#list-65" x="47" y="202" style="fill:var(--display-text-dim)"/>
+<use href="#list-72" x="52" y="202" style="fill:var(--display-text-dim)"/>
+<path style="fill:var(--lamp-on)" d="M217 204h3v5h-3zM221 204h3v5h-3zM225 204h3v5h-3zM229 204h3v5h-3zM233 204h3v5h-3zM237 204h3v5h-3zM241 204h3v5h-3zM245 204h3v5h-3zM249 204h3v5h-3z"/>
+<path style="fill:var(--lamp-off)" d="M253 204h3v5h-3z"/>
+<use href="#list-31" x="235" y="222" style="fill:var(--display-text)"/>
+<use href="#list-30" x="239" y="222" style="fill:var(--display-text)"/>
+<use href="#list-30" x="245" y="222" style="fill:var(--display-text)"/>
+<use href="#list-25" x="251" y="222" style="fill:var(--display-text)"/>
+<use href="#list-48" x="16" y="222" style="fill:var(--display-text)"/>
+<use href="#list-65" x="22" y="222" style="fill:var(--display-text)"/>
+<use href="#list-72" x="27" y="222" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="31" y="222" style="fill:var(--display-text)"/>
+<use href="#list-61" x="37" y="222" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="42" y="222" style="fill:var(--display-text)"/>
+<use href="#list-4d" x="50" y="222" style="fill:var(--display-text)"/>
+<use href="#list-65" x="56" y="222" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="61" y="222" style="fill:var(--display-text)"/>
+<use href="#list-76" x="64" y="222" style="fill:var(--display-text)"/>
+<use href="#list-69" x="70" y="222" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="73" y="222" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="76" y="222" style="fill:var(--display-text)"/>
+<use href="#list-65" x="79" y="222" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="87" y="222" style="fill:var(--display-text)"/>
+<use href="#list-4d" x="94" y="222" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="100" y="222" style="fill:var(--display-text)"/>
+<use href="#list-62" x="105" y="222" style="fill:var(--display-text)"/>
+<use href="#list-79" x="110" y="222" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="115" y="222" style="fill:var(--display-text)"/>
+<use href="#list-44" x="119" y="222" style="fill:var(--display-text)"/>
+<use href="#list-69" x="125" y="222" style="fill:var(--display-text)"/>
+<use href="#list-63" x="128" y="222" style="fill:var(--display-text)"/>
+<use href="#list-6b" x="133" y="222" style="fill:var(--display-text)"/>
+<use href="#list-3b" x="138" y="222" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="144" y="222" style="fill:var(--display-text)"/>
+<use href="#list-72" x="149" y="222" style="fill:var(--display-text)"/>
+<use href="#list-2c" x="153" y="222" style="fill:var(--display-text)"/>
+<use href="#list-54" x="159" y="222" style="fill:var(--display-text)"/>
+<use href="#list-68" x="165" y="222" style="fill:var(--display-text)"/>
+<use href="#list-65" x="170" y="222" style="fill:var(--display-text)"/>
+<use href="#list-57" x="178" y="222" style="fill:var(--display-text)"/>
+<use href="#list-68" x="184" y="222" style="fill:var(--display-text)"/>
+<use href="#list-61" x="189" y="222" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="194" y="222" style="fill:var(--display-text)"/>
+<use href="#list-65" x="197" y="222" style="fill:var(--display-text)"/>
+<use href="#list-31" x="16" y="235" style="fill:var(--display-text-dim)"/>
+<use href="#list-33" x="20" y="235" style="fill:var(--display-text-dim)"/>
+<use href="#list-35" x="26" y="235" style="fill:var(--display-text-dim)"/>
+<use href="#list-63" x="35" y="235" style="fill:var(--display-text-dim)"/>
+<use href="#list-68" x="40" y="235" style="fill:var(--display-text-dim)"/>
+<use href="#list-61" x="45" y="235" style="fill:var(--display-text-dim)"/>
+<use href="#list-70" x="50" y="235" style="fill:var(--display-text-dim)"/>
+<use href="#list-74" x="55" y="235" style="fill:var(--display-text-dim)"/>
+<use href="#list-65" x="59" y="235" style="fill:var(--display-text-dim)"/>
+<use href="#list-72" x="64" y="235" style="fill:var(--display-text-dim)"/>
+<use href="#list-73" x="68" y="235" style="fill:var(--display-text-dim)"/>
+<path style="fill:var(--lamp-on)" d="M217 237h3v5h-3zM221 237h3v5h-3zM225 237h3v5h-3zM229 237h3v5h-3zM233 237h3v5h-3zM237 237h3v5h-3zM241 237h3v5h-3zM245 237h3v5h-3zM249 237h3v5h-3zM253 237h3v5h-3z"/>
+<use href="#list-30" x="245" y="255" style="fill:var(--display-text)"/>
+<use href="#list-25" x="251" y="255" style="fill:var(--display-text)"/>
+<use href="#list-52" x="16" y="255" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="22" y="255" style="fill:var(--display-text)"/>
+<use href="#list-62" x="27" y="255" style="fill:var(--display-text)"/>
+<use href="#list-65" x="32" y="255" style="fill:var(--display-text)"/>
+<use href="#list-72" x="37" y="255" style="fill:var(--display-text)"/>
+<use href="#list-74" x="41" y="255" style="fill:var(--display-text)"/>
+<use href="#list-4c" x="48" y="255" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="53" y="255" style="fill:var(--display-text)"/>
+<use href="#list-75" x="58" y="255" style="fill:var(--display-text)"/>
+<use href="#list-69" x="63" y="255" style="fill:var(--display-text)"/>
+<use href="#list-73" x="66" y="255" style="fill:var(--display-text)"/>
+<use href="#list-53" x="73" y="255" style="fill:var(--display-text)"/>
+<use href="#list-74" x="79" y="255" style="fill:var(--display-text)"/>
+<use href="#list-65" x="83" y="255" style="fill:var(--display-text)"/>
+<use href="#list-76" x="88" y="255" style="fill:var(--display-text)"/>
+<use href="#list-65" x="94" y="255" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="99" y="255" style="fill:var(--display-text)"/>
+<use href="#list-73" x="104" y="255" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="108" y="255" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="113" y="255" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="121" y="255" style="fill:var(--display-text)"/>
+<use href="#list-54" x="128" y="255" style="fill:var(--display-text)"/>
+<use href="#list-72" x="134" y="255" style="fill:var(--display-text)"/>
+<use href="#list-65" x="138" y="255" style="fill:var(--display-text)"/>
+<use href="#list-61" x="143" y="255" style="fill:var(--display-text)"/>
+<use href="#list-73" x="148" y="255" style="fill:var(--display-text)"/>
+<use href="#list-75" x="152" y="255" style="fill:var(--display-text)"/>
+<use href="#list-72" x="157" y="255" style="fill:var(--display-text)"/>
+<use href="#list-65" x="161" y="255" style="fill:var(--display-text)"/>
+<use href="#list-49" x="169" y="255" style="fill:var(--display-text)"/>
+<use href="#list-73" x="173" y="255" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="177" y="255" style="fill:var(--display-text)"/>
+<use href="#list-61" x="180" y="255" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="185" y="255" style="fill:var(--display-text)"/>
+<use href="#list-64" x="190" y="255" style="fill:var(--display-text)"/>
+<use href="#list-33" x="16" y="268" style="fill:var(--display-text-dim)"/>
+<use href="#list-34" x="22" y="268" style="fill:var(--display-text-dim)"/>
+<use href="#list-63" x="31" y="268" style="fill:var(--display-text-dim)"/>
+<use href="#list-68" x="36" y="268" style="fill:var(--display-text-dim)"/>
+<use href="#list-61" x="41" y="268" style="fill:var(--display-text-dim)"/>
+<use href="#list-70" x="46" y="268" style="fill:var(--display-text-dim)"/>
+<use href="#list-74" x="51" y="268" style="fill:var(--display-text-dim)"/>
+<use href="#list-65" x="55" y="268" style="fill:var(--display-text-dim)"/>
+<use href="#list-72" x="60" y="268" style="fill:var(--display-text-dim)"/>
+<use href="#list-73" x="64" y="268" style="fill:var(--display-text-dim)"/>
+<path style="fill:var(--lamp-off)" d="M217 270h3v5h-3zM221 270h3v5h-3zM225 270h3v5h-3zM229 270h3v5h-3zM233 270h3v5h-3zM237 270h3v5h-3zM241 270h3v5h-3zM245 270h3v5h-3zM249 270h3v5h-3zM253 270h3v5h-3z"/>
+<use href="#list-31" x="241" y="288" style="fill:var(--display-text)"/>
+<use href="#list-32" x="245" y="288" style="fill:var(--display-text)"/>
+<use href="#list-25" x="251" y="288" style="fill:var(--display-text)"/>
+<use href="#list-4a" x="16" y="288" style="fill:var(--display-text)"/>
+<use href="#list-65" x="21" y="288" style="fill:var(--display-text)"/>
+<use href="#list-72" x="26" y="288" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="30" y="288" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="35" y="288" style="fill:var(--display-text)"/>
+<use href="#list-65" x="41" y="288" style="fill:var(--display-text)"/>
+<use href="#list-4b" x="49" y="288" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="55" y="288" style="fill:var(--display-text)"/>
+<use href="#list-4a" x="61" y="288" style="fill:var(--display-text)"/>
+<use href="#list-65" x="66" y="288" style="fill:var(--display-text)"/>
+<use href="#list-72" x="71" y="288" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="75" y="288" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="80" y="288" style="fill:var(--display-text)"/>
+<use href="#list-65" x="86" y="288" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="94" y="288" style="fill:var(--display-text)"/>
+<use href="#list-54" x="101" y="288" style="fill:var(--display-text)"/>
+<use href="#list-68" x="107" y="288" style="fill:var(--display-text)"/>
+<use href="#list-72" x="112" y="288" style="fill:var(--display-text)"/>
+<use href="#list-65" x="116" y="288" style="fill:var(--display-text)"/>
+<use href="#list-65" x="121" y="288" style="fill:var(--display-text)"/>
+<use href="#list-4d" x="129" y="288" style="fill:var(--display-text)"/>
+<use href="#list-65" x="135" y="288" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="140" y="288" style="fill:var(--display-text)"/>
+<use href="#list-69" x="148" y="288" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="151" y="288" style="fill:var(--display-text)"/>
+<use href="#list-61" x="159" y="288" style="fill:var(--display-text)"/>
+<use href="#list-42" x="167" y="288" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="173" y="288" style="fill:var(--display-text)"/>
+<use href="#list-61" x="178" y="288" style="fill:var(--display-text)"/>
+<use href="#list-74" x="183" y="288" style="fill:var(--display-text)"/>
+<use href="#list-28" x="190" y="288" style="fill:var(--display-text)"/>
+<use href="#list-54" x="193" y="288" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="199" y="288" style="fill:var(--display-text)"/>
+<use href="#list-53" x="207" y="288" style="fill:var(--display-text)"/>
+<use href="#list-61" x="213" y="288" style="fill:var(--display-text)"/>
+<use href="#list-79" x="218" y="288" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="226" y="288" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="229" y="288" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="232" y="288" style="fill:var(--display-text)"/>
+<use href="#list-31" x="16" y="301" style="fill:var(--display-text-dim)"/>
+<use href="#list-39" x="20" y="301" style="fill:var(--display-text-dim)"/>
+<use href="#list-63" x="29" y="301" style="fill:var(--display-text-dim)"/>
+<use href="#list-68" x="34" y="301" style="fill:var(--display-text-dim)"/>
+<use href="#list-61" x="39" y="301" style="fill:var(--display-text-dim)"/>
+<use href="#list-70" x="44" y="301" style="fill:var(--display-text-dim)"/>
+<use href="#list-74" x="49" y="301" style="fill:var(--display-text-dim)"/>
+<use href="#list-65" x="53" y="301" style="fill:var(--display-text-dim)"/>
+<use href="#list-72" x="58" y="301" style="fill:var(--display-text-dim)"/>
+<use href="#list-73" x="62" y="301" style="fill:var(--display-text-dim)"/>
+<path style="fill:var(--lamp-on)" d="M217 303h3v5h-3z"/>
+<path style="fill:var(--lamp-off)" d="M221 303h3v5h-3zM225 303h3v5h-3zM229 303h3v5h-3zM233 303h3v5h-3zM237 303h3v5h-3zM241 303h3v5h-3zM245 303h3v5h-3zM249 303h3v5h-3zM253 303h3v5h-3z"/>
+<use href="#list-30" x="245" y="321" style="fill:var(--display-text)"/>
+<use href="#list-25" x="251" y="321" style="fill:var(--display-text)"/>
+<use href="#list-4a" x="16" y="321" style="fill:var(--display-text)"/>
+<use href="#list-61" x="21" y="321" style="fill:var(--display-text)"/>
+<use href="#list-63" x="26" y="321" style="fill:var(--display-text)"/>
+<use href="#list-6b" x="31" y="321" style="fill:var(--display-text)"/>
+<use href="#list-4c" x="39" y="321" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="44" y="321" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="49" y="321" style="fill:var(--display-text)"/>
+<use href="#list-64" x="54" y="321" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="59" y="321" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="64" y="321" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="72" y="321" style="fill:var(--display-text)"/>
+<use href="#list-54" x="79" y="321" style="fill:var(--display-text)"/>
+<use href="#list-68" x="85" y="321" style="fill:var(--display-text)"/>
+<use href="#list-65" x="90" y="321" style="fill:var(--display-text)"/>
+<use href="#list-53" x="98" y="321" style="fill:var(--display-text)"/>
+<use href="#list-65" x="104" y="321" style="fill:var(--display-text)"/>
+<use href="#list-61" x="109" y="321" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="114" y="321" style="fill:var(--display-text)"/>
+<use href="#list-57" x="118" y="321" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="124" y="321" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="129" y="321" style="fill:var(--display-text)"/>
+<use href="#list-66" x="132" y="321" style="fill:var(--display-text)"/>
+<use href="#list-33" x="16" y="334" style="fill:var(--display-text-dim)"/>
+<use href="#list-39" x="22" y="334" style="fill:var(--display-text-dim)"/>
+<use href="#list-63" x="31" y="334" style="fill:var(--display-text-dim)"/>
+<use href="#list-68" x="36" y="334" style="fill:var(--display-text-dim)"/>
+<use href="#list-61" x="41" y="334" style="fill:var(--display-text-dim)"/>
+<use href="#list-70" x="46" y="334" style="fill:var(--display-text-dim)"/>
+<use href="#list-74" x="51" y="334" style="fill:var(--display-text-dim)"/>
+<use href="#list-65" x="55" y="334" style="fill:var(--display-text-dim)"/>
+<use href="#list-72" x="60" y="334" style="fill:var(--display-text-dim)"/>
+<use href="#list-73" x="64" y="334" style="fill:var(--display-text-dim)"/>
+<path style="fill:var(--lamp-off)" d="M217 336h3v5h-3zM221 336h3v5h-3zM225 336h3v5h-3zM229 336h3v5h-3zM233 336h3v5h-3zM237 336h3v5h-3zM241 336h3v5h-3zM245 336h3v5h-3zM249 336h3v5h-3zM253 336h3v5h-3z"/>
+<use href="#list-31" x="235" y="354" style="fill:var(--display-text)"/>
+<use href="#list-30" x="239" y="354" style="fill:var(--display-text)"/>
+<use href="#list-30" x="245" y="354" style="fill:var(--display-text)"/>
+<use href="#list-25" x="251" y="354" style="fill:var(--display-text)"/>
+<use href="#list-4d" x="16" y="354" style="fill:var(--display-text)"/>
+<use href="#list-61" x="22" y="354" style="fill:var(--display-text)"/>
+<use href="#list-72" x="27" y="354" style="fill:var(--display-text)"/>
+<use href="#list-79" x="31" y="354" style="fill:var(--display-text)"/>
+<use href="#list-53" x="39" y="354" style="fill:var(--display-text)"/>
+<use href="#list-68" x="45" y="354" style="fill:var(--display-text)"/>
+<use href="#list-65" x="50" y="354" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="55" y="354" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="58" y="354" style="fill:var(--display-text)"/>
+<use href="#list-65" x="61" y="354" style="fill:var(--display-text)"/>
+<use href="#list-79" x="66" y="354" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="74" y="354" style="fill:var(--display-text)"/>
+<use href="#list-46" x="81" y="354" style="fill:var(--display-text)"/>
+<use href="#list-72" x="87" y="354" style="fill:var(--display-text)"/>
+<use href="#list-61" x="91" y="354" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="96" y="354" style="fill:var(--display-text)"/>
+<use href="#list-6b" x="101" y="354" style="fill:var(--display-text)"/>
+<use href="#list-65" x="106" y="354" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="111" y="354" style="fill:var(--display-text)"/>
+<use href="#list-73" x="116" y="354" style="fill:var(--display-text)"/>
+<use href="#list-74" x="120" y="354" style="fill:var(--display-text)"/>
+<use href="#list-65" x="124" y="354" style="fill:var(--display-text)"/>
+<use href="#list-69" x="129" y="354" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="132" y="354" style="fill:var(--display-text)"/>
+<use href="#list-32" x="16" y="367" style="fill:var(--display-text-dim)"/>
+<use href="#list-34" x="22" y="367" style="fill:var(--display-text-dim)"/>
+<use href="#list-63" x="31" y="367" style="fill:var(--display-text-dim)"/>
+<use href="#list-68" x="36" y="367" style="fill:var(--display-text-dim)"/>
+<use href="#list-61" x="41" y="367" style="fill:var(--display-text-dim)"/>
+<use href="#list-70" x="46" y="367" style="fill:var(--display-text-dim)"/>
+<use href="#list-74" x="51" y="367" style="fill:var(--display-text-dim)"/>
+<use href="#list-65" x="55" y="367" style="fill:var(--display-text-dim)"/>
+<use href="#list-72" x="60" y="367" style="fill:var(--display-text-dim)"/>
+<use href="#list-73" x="64" y="367" style="fill:var(--display-text-dim)"/>
+<path style="fill:var(--lamp-on)" d="M217 369h3v5h-3zM221 369h3v5h-3zM225 369h3v5h-3zM229 369h3v5h-3zM233 369h3v5h-3zM237 369h3v5h-3zM241 369h3v5h-3zM245 369h3v5h-3zM249 369h3v5h-3zM253 369h3v5h-3z"/>
+<use href="#list-36" x="239" y="387" style="fill:var(--display-text)"/>
+<use href="#list-34" x="245" y="387" style="fill:var(--display-text)"/>
+<use href="#list-25" x="251" y="387" style="fill:var(--display-text)"/>
+<use href="#list-42" x="16" y="387" style="fill:var(--display-text)"/>
+<use href="#list-72" x="22" y="387" style="fill:var(--display-text)"/>
+<use href="#list-61" x="26" y="387" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="31" y="387" style="fill:var(--display-text)"/>
+<use href="#list-53" x="40" y="387" style="fill:var(--display-text)"/>
+<use href="#list-74" x="46" y="387" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="50" y="387" style="fill:var(--display-text)"/>
+<use href="#list-6b" x="55" y="387" style="fill:var(--display-text)"/>
+<use href="#list-65" x="60" y="387" style="fill:var(--display-text)"/>
+<use href="#list-72" x="65" y="387" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="72" y="387" style="fill:var(--display-text)"/>
+<use href="#list-44" x="79" y="387" style="fill:var(--display-text)"/>
+<use href="#list-72" x="85" y="387" style="fill:var(--display-text)"/>
+<use href="#list-61" x="89" y="387" style="fill:var(--display-text)"/>
+<use href="#list-63" x="94" y="387" style="fill:var(--display-text)"/>
+<use href="#list-75" x="99" y="387" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="104" y="387" style="fill:var(--display-text)"/>
+<use href="#list-61" x="107" y="387" style="fill:var(--display-text)"/>
+<use href="#list-32" x="16" y="400" style="fill:var(--display-text-dim)"/>
+<use href="#list-37" x="22" y="400" style="fill:var(--display-text-dim)"/>
+<use href="#list-63" x="31" y="400" style="fill:var(--display-text-dim)"/>
+<use href="#list-68" x="36" y="400" style="fill:var(--display-text-dim)"/>
+<use href="#list-61" x="41" y="400" style="fill:var(--display-text-dim)"/>
+<use href="#list-70" x="46" y="400" style="fill:var(--display-text-dim)"/>
+<use href="#list-74" x="51" y="400" style="fill:var(--display-text-dim)"/>
+<use href="#list-65" x="55" y="400" style="fill:var(--display-text-dim)"/>
+<use href="#list-72" x="60" y="400" style="fill:var(--display-text-dim)"/>
+<use href="#list-73" x="64" y="400" style="fill:var(--display-text-dim)"/>
+<path style="fill:var(--lamp-on)" d="M217 402h3v5h-3zM221 402h3v5h-3zM225 402h3v5h-3zM229 402h3v5h-3zM233 402h3v5h-3zM237 402h3v5h-3z"/>
+<path style="fill:var(--lamp-off)" d="M241 402h3v5h-3zM245 402h3v5h-3zM249 402h3v5h-3zM253 402h3v5h-3z"/>
+<use href="#list-30" x="245" y="420" style="fill:var(--display-text)"/>
+<use href="#list-25" x="251" y="420" style="fill:var(--display-text)"/>
+<use href="#list-48" x="16" y="420" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="22" y="420" style="fill:var(--display-text)"/>
+<use href="#list-47" x="28" y="420" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="34" y="420" style="fill:var(--display-text)"/>
+<use href="#list-57" x="40" y="420" style="fill:var(--display-text)"/>
+<use href="#list-65" x="46" y="420" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="51" y="420" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="54" y="420" style="fill:var(--display-text)"/>
+<use href="#list-73" x="57" y="420" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="64" y="420" style="fill:var(--display-text)"/>
+<use href="#list-54" x="71" y="420" style="fill:var(--display-text)"/>
+<use href="#list-68" x="77" y="420" style="fill:var(--display-text)"/>
+<use href="#list-65" x="82" y="420" style="fill:var(--display-text)"/>
+<use href="#list-54" x="90" y="420" style="fill:var(--display-text)"/>
+<use href="#list-69" x="96" y="420" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="99" y="420" style="fill:var(--display-text)"/>
+<use href="#list-65" x="105" y="420" style="fill:var(--display-text)"/>
+<use href="#list-4d" x="113" y="420" style="fill:var(--display-text)"/>
+<use href="#list-61" x="119" y="420" style="fill:var(--display-text)"/>
+<use href="#list-63" x="124" y="420" style="fill:var(--display-text)"/>
+<use href="#list-68" x="129" y="420" style="fill:var(--display-text)"/>
+<use href="#list-69" x="134" y="420" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="137" y="420" style="fill:var(--display-text)"/>
+<use href="#list-65" x="142" y="420" style="fill:var(--display-text)"/>
+<use href="#list-31" x="16" y="433" style="fill:var(--display-text-dim)"/>
+<use href="#list-32" x="20" y="433" style="fill:var(--display-text-dim)"/>
+<use href="#list-63" x="29" y="433" style="fill:var(--display-text-dim)"/>
+<use href="#list-68" x="34" y="433" style="fill:var(--display-text-dim)"/>
+<use href="#list-61" x="39" y="433" style="fill:var(--display-text-dim)"/>
+<use href="#list-70" x="44" y="433" style="fill:var(--display-text-dim)"/>
+<use href="#list-74" x="49" y="433" style="fill:var(--display-text-dim)"/>
+<use href="#list-65" x="53" y="433" style="fill:var(--display-text-dim)"/>
+<use href="#list-72" x="58" y="433" style="fill:var(--display-text-dim)"/>
+<use href="#list-73" x="62" y="433" style="fill:var(--display-text-dim)"/>
+<path style="fill:var(--lamp-off)" d="M217 435h3v5h-3zM221 435h3v5h-3zM225 435h3v5h-3zM229 435h3v5h-3zM233 435h3v5h-3zM237 435h3v5h-3zM241 435h3v5h-3zM245 435h3v5h-3zM249 435h3v5h-3zM253 435h3v5h-3z"/>
+<use href="#list-35" x="245" y="453" style="fill:var(--display-text)"/>
+<use href="#list-25" x="251" y="453" style="fill:var(--display-text)"/>
+<use href="#list-44" x="16" y="453" style="fill:var(--display-text)"/>
+<use href="#list-61" x="22" y="453" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="27" y="453" style="fill:var(--display-text)"/>
+<use href="#list-69" x="32" y="453" style="fill:var(--display-text)"/>
+<use href="#list-65" x="35" y="453" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="40" y="453" style="fill:var(--display-text)"/>
+<use href="#list-44" x="46" y="453" style="fill:var(--display-text)"/>
+<use href="#list-65" x="52" y="453" style="fill:var(--display-text)"/>
+<use href="#list-66" x="57" y="453" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="61" y="453" style="fill:var(--display-text)"/>
+<use href="#list-65" x="66" y="453" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="74" y="453" style="fill:var(--display-text)"/>
+<use href="#list-52" x="81" y="453" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="87" y="453" style="fill:var(--display-text)"/>
+<use href="#list-62" x="92" y="453" style="fill:var(--display-text)"/>
+<use href="#list-69" x="97" y="453" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="100" y="453" style="fill:var(--display-text)"/>
+<use href="#list-73" x="105" y="453" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="109" y="453" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="114" y="453" style="fill:var(--display-text)"/>
+<use href="#list-43" x="122" y="453" style="fill:var(--display-text)"/>
+<use href="#list-72" x="128" y="453" style="fill:var(--display-text)"/>
+<use href="#list-75" x="132" y="453" style="fill:var(--display-text)"/>
+<use href="#list-73" x="137" y="453" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="141" y="453" style="fill:var(--display-text)"/>
+<use href="#list-65" x="146" y="453" style="fill:var(--display-text)"/>
+<use href="#list-32" x="16" y="466" style="fill:var(--display-text-dim)"/>
+<use href="#list-30" x="22" y="466" style="fill:var(--display-text-dim)"/>
+<use href="#list-63" x="31" y="466" style="fill:var(--display-text-dim)"/>
+<use href="#list-68" x="36" y="466" style="fill:var(--display-text-dim)"/>
+<use href="#list-61" x="41" y="466" style="fill:var(--display-text-dim)"/>
+<use href="#list-70" x="46" y="466" style="fill:var(--display-text-dim)"/>
+<use href="#list-74" x="51" y="466" style="fill:var(--display-text-dim)"/>
+<use href="#list-65" x="55" y="466" style="fill:var(--display-text-dim)"/>
+<use href="#list-72" x="60" y="466" style="fill:var(--display-text-dim)"/>
+<use href="#list-73" x="64" y="466" style="fill:var(--display-text-dim)"/>
+<path style="fill:var(--lamp-on)" d="M217 468h3v5h-3z"/>
+<path style="fill:var(--lamp-off)" d="M221 468h3v5h-3zM225 468h3v5h-3zM229 468h3v5h-3zM233 468h3v5h-3zM237 468h3v5h-3zM241 468h3v5h-3zM245 468h3v5h-3zM249 468h3v5h-3zM253 468h3v5h-3z"/>
+</g>
+<use href="#p-thumb-list" x="263" y="151"/>
+<use href="#led-53" x="135" y="472" style="fill:var(--display-text-dim)"/>
+<use href="#led-45" x="140" y="472" style="fill:var(--display-text-dim)"/>
+<use href="#led-41" x="145" y="472" style="fill:var(--display-text-dim)"/>
+<use href="#led-52" x="150" y="472" style="fill:var(--display-text-dim)"/>
+<use href="#led-43" x="155" y="472" style="fill:var(--display-text-dim)"/>
+<use href="#led-48" x="160" y="472" style="fill:var(--display-text-dim)"/></g>
+</defs></svg>
+<h1>Clam mockup: the main screen, main window</h1>
+<p><span class="status">approved</span> Rules and index: <code>docs/design/README.md</code>. Values: <code>docs/design/skin.md</code>. Behavior: <code>docs/specs/E-05-retro-design-and-ui-kit.md</code>.</p>
+<p>The main screen is two windows: the main window, and under it the list window. The app is
+portrait only. This page draws the 12 states of the main window in 12 frames. The list window is in the state L2 in
+each frame. A frame is 393 by 852 points. P10 is 375 by 667 points.</p>
+<p>The button EQ stays as the study draws it. In a later release it opens and closes the equalizer window. In this
+release it answers no tap.</p>
+<p>The study has no button that goes back or forward 30 seconds, and this page draws none.</p>
+<p>Which controls a state disables is the decision of the spec of E-08. The frames draw each control in each state.</p>
+<p>The look is the look of <code>player-demo.html</code>, the study that kyukhin approved on 2026-12-11. The
+screen is two windows of the study: the main window, and under it the list window. Each window is the picture of the
+study, pixel for pixel. A state changes only the content: a text, a time, a thumb, a lamp, the rows. The third window
+of the study, the equalizer window, is a later release: no screen has it, and <code>kit.html</code> draws it. One pixel of the study is
+4/3 points: 4 screen pixels of the reference phone. A Mac draws the frames exactly at 3 screen pixels for a point: a
+Retina screen with the browser at 150 percent.</p>
+<div class="frames">
+<figure id="p1"><figcaption>P1. No book yet<span>The time display has no time. A message stands in the title line. The slider and the four working buttons are disabled. The two numbers are empty, and no word is lit.</span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 294.75 639.0" shape-rendering="crispEdges" role="img" aria-label="No book yet">
+<use href="#window-main" x="10" y="45"/>
+<use href="#window-list-top" x="10" y="161"/>
+<use href="#window-list-bottom" x="10" y="575"/>
+<path style="fill:var(--lamp-play-off)" d="M34 73h3v3h-3z"/>
+<path style="fill:var(--lamp-busy-off)" d="M34 79h3v3h-3z"/>
+<use href="#p-digit-minus" x="59" y="71" style="fill:var(--time-text-dim)"/>
+<use href="#p-digit-minus" x="71" y="71" style="fill:var(--time-text-dim)"/>
+<use href="#p-digit-minus" x="89" y="71" style="fill:var(--time-text-dim)"/>
+<use href="#p-digit-minus" x="101" y="71" style="fill:var(--time-text-dim)"/>
+<use href="#p-digit-colon" x="82" y="71" style="fill:var(--time-text-dim)"/>
+<use href="#led-4e" x="121" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="126" y="72" style="fill:var(--display-text)"/>
+<use href="#led-42" x="136" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="141" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="146" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4b" x="151" y="72" style="fill:var(--display-text)"/>
+<use href="#led-59" x="161" y="72" style="fill:var(--display-text)"/>
+<use href="#led-45" x="167" y="72" style="fill:var(--display-text)"/>
+<use href="#led-54" x="172" y="72" style="fill:var(--display-text)"/>
+<use href="#led-2e" x="177" y="72" style="fill:var(--display-text)"/>
+<use href="#led-54" x="187" y="72" style="fill:var(--display-text)"/>
+<use href="#led-41" x="192" y="72" style="fill:var(--display-text)"/>
+<use href="#led-50" x="197" y="72" style="fill:var(--display-text)"/>
+<use href="#led-41" x="207" y="72" style="fill:var(--display-text)"/>
+<use href="#led-42" x="217" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="222" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="227" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4b" x="232" y="72" style="fill:var(--display-text)"/>
+<use href="#led-49" x="242" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4e" x="247" y="72" style="fill:var(--display-text)"/>
+<use href="#led-54" x="257" y="72" style="fill:var(--display-text)"/>
+<use href="#led-48" x="262" y="72" style="fill:var(--display-text)"/>
+<use href="#led-45" x="267" y="72" style="fill:var(--display-text)"/>
+<use href="#p-word-mono-off" x="227" y="86"/>
+<use href="#p-word-stereo-off" x="251" y="86"/>
+<use href="#p-thumb-level" x="157" y="103"/>
+<use href="#p-thumb-level" x="199" y="103"/>
+<use href="#p-thumb-slider-disabled" x="27" y="117"/>
+<path style="fill:var(--button-face)" d="M28 135h17v13h-17z"/>
+<use href="#p-icon-previous-flat" x="32" y="137" style="fill:var(--button-text-disabled)"/>
+<path style="fill:var(--button-face)" d="M51 135h17v13h-17z"/>
+<use href="#p-icon-play-flat" x="55" y="137" style="fill:var(--button-text-disabled)"/>
+<path style="fill:var(--button-face)" d="M74 135h17v13h-17z"/>
+<use href="#p-icon-pause-flat" x="77" y="137" style="fill:var(--button-text-disabled)"/>
+<path style="fill:var(--button-face)" d="M120 135h17v13h-17z"/>
+<use href="#p-icon-next-flat" x="124" y="137" style="fill:var(--button-text-disabled)"/>
+<use href="#list-l2-ref"/>
+<rect x="100" y="8" width="94.5" height="28" rx="14" fill="#1c1c1e"/>
+<rect x="97" y="630" width="100.5" height="3.75" rx="1.9" fill="#d8d8dc"/>
+</svg></figure>
+<figure id="p2"><figcaption>P2. Loading: from the tap to the first sound<span>A message stands in the title line. The second lamp before the time is lit, with the play sign. The two numbers are empty and no word is lit: no file plays yet.</span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 294.75 639.0" shape-rendering="crispEdges" role="img" aria-label="Loading: from the tap to the first sound">
+<use href="#window-main" x="10" y="45"/>
+<use href="#window-list-top" x="10" y="161"/>
+<use href="#window-list-bottom" x="10" y="575"/>
+<path style="fill:var(--lamp-play-off)" d="M34 73h3v3h-3z"/>
+<path style="fill:var(--lamp-busy-on)" d="M34 79h3v3h-3z"/>
+<use href="#p-sign-play" x="40" y="73" style="fill:var(--sign)"/>
+<use href="#p-digit-1" x="58" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-2" x="70" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-colon" x="81" y="71" style="fill:var(--time-colon)"/>
+<use href="#p-digit-3" x="88" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-4" x="100" y="71" style="fill:var(--time-text)"/>
+<use href="#led-4c" x="121" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="126" y="72" style="fill:var(--display-text)"/>
+<use href="#led-41" x="131" y="72" style="fill:var(--display-text)"/>
+<use href="#led-44" x="136" y="72" style="fill:var(--display-text)"/>
+<use href="#led-49" x="141" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4e" x="146" y="72" style="fill:var(--display-text)"/>
+<use href="#led-47" x="151" y="72" style="fill:var(--display-text)"/>
+<use href="#led-43" x="161" y="72" style="fill:var(--display-text)"/>
+<use href="#led-48" x="166" y="72" style="fill:var(--display-text)"/>
+<use href="#led-41" x="171" y="72" style="fill:var(--display-text)"/>
+<use href="#led-50" x="176" y="72" style="fill:var(--display-text)"/>
+<use href="#led-54" x="181" y="72" style="fill:var(--display-text)"/>
+<use href="#led-45" x="186" y="72" style="fill:var(--display-text)"/>
+<use href="#led-52" x="191" y="72" style="fill:var(--display-text)"/>
+<use href="#led-33" x="201" y="72" style="fill:var(--display-text)"/>
+<use href="#led-2e" x="206" y="72" style="fill:var(--display-text)"/>
+<use href="#led-2e" x="211" y="72" style="fill:var(--display-text)"/>
+<use href="#led-2e" x="216" y="72" style="fill:var(--display-text)"/>
+<use href="#p-word-mono-off" x="227" y="86"/>
+<use href="#p-word-stereo-off" x="251" y="86"/>
+<use href="#p-thumb-level" x="157" y="103"/>
+<use href="#p-thumb-level" x="199" y="103"/>
+<use href="#p-thumb-slider-disabled" x="92" y="117"/>
+<path style="fill:var(--button-face)" d="M28 135h17v13h-17z"/>
+<use href="#p-icon-previous-flat" x="32" y="137" style="fill:var(--button-text-disabled)"/>
+<path style="fill:var(--button-face)" d="M120 135h17v13h-17z"/>
+<use href="#p-icon-next-flat" x="124" y="137" style="fill:var(--button-text-disabled)"/>
+<use href="#list-l2-ref"/>
+<rect x="100" y="8" width="94.5" height="28" rx="14" fill="#1c1c1e"/>
+<rect x="97" y="630" width="100.5" height="3.75" rx="1.9" fill="#d8d8dc"/>
+<use href="#led-31" x="208" y="598" style="fill:var(--display-text)"/>
+<use href="#led-32" x="213" y="598" style="fill:var(--display-text)"/>
+<use href="#led-3a" x="217" y="598" style="fill:var(--display-text)"/>
+<use href="#led-33" x="221" y="598" style="fill:var(--display-text)"/>
+<use href="#led-34" x="226" y="598" style="fill:var(--display-text)"/>
+</svg></figure>
+<figure id="p3"><figcaption>P3. Playing: chapter 3 of 80<span>The title line is longer than its place and moves. The frame draws it 4 letters on its way. The first lamp is lit, and the spectrum moves. The word stereo is lit.</span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 294.75 639.0" shape-rendering="crispEdges" role="img" aria-label="Playing: chapter 3 of 80">
+<use href="#window-main" x="10" y="45"/>
+<use href="#window-list-top" x="10" y="161"/>
+<use href="#window-list-bottom" x="10" y="575"/>
+<path style="fill:var(--lamp-play-on)" d="M34 73h3v3h-3z"/>
+<path style="fill:var(--lamp-busy-off)" d="M34 79h3v3h-3z"/>
+<use href="#p-sign-play" x="40" y="73" style="fill:var(--sign)"/>
+<use href="#p-digit-1" x="58" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-2" x="70" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-colon" x="81" y="71" style="fill:var(--time-colon)"/>
+<use href="#p-digit-3" x="88" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-4" x="100" y="71" style="fill:var(--time-text)"/>
+<path style="fill:var(--spectrum-peak)" d="M38 101h3v1h-3z"/>
+<svg x="42" y="102" width="3" height="2" viewBox="0 14 3 2"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M42 99h3v1h-3zM46 100h3v1h-3z"/>
+<svg x="50" y="102" width="3" height="2" viewBox="0 14 3 2"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M50 98h3v1h-3z"/>
+<svg x="54" y="101" width="3" height="3" viewBox="0 13 3 3"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M54 98h3v1h-3z"/>
+<svg x="58" y="103" width="3" height="1" viewBox="0 15 3 1"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M58 98h3v1h-3z"/>
+<svg x="62" y="100" width="3" height="4" viewBox="0 12 3 4"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M62 97h3v1h-3z"/>
+<svg x="66" y="101" width="3" height="3" viewBox="0 13 3 3"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M66 97h3v1h-3z"/>
+<svg x="70" y="103" width="3" height="1" viewBox="0 15 3 1"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M70 100h3v1h-3z"/>
+<svg x="74" y="102" width="3" height="2" viewBox="0 14 3 2"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M74 97h3v1h-3zM78 101h3v1h-3zM82 101h3v1h-3zM86 102h3v1h-3zM90 103h3v1h-3z"/>
+<use href="#led-48" x="121" y="72" style="fill:var(--display-text)"/>
+<use href="#led-41" x="126" y="72" style="fill:var(--display-text)"/>
+<use href="#led-50" x="131" y="72" style="fill:var(--display-text)"/>
+<use href="#led-54" x="136" y="72" style="fill:var(--display-text)"/>
+<use href="#led-45" x="141" y="72" style="fill:var(--display-text)"/>
+<use href="#led-52" x="146" y="72" style="fill:var(--display-text)"/>
+<use href="#led-30" x="156" y="72" style="fill:var(--display-text)"/>
+<use href="#led-33" x="161" y="72" style="fill:var(--display-text)"/>
+<use href="#led-2e" x="166" y="72" style="fill:var(--display-text)"/>
+<use href="#led-49" x="176" y="72" style="fill:var(--display-text)"/>
+<use href="#led-46" x="186" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="191" y="72" style="fill:var(--display-text)"/>
+<use href="#led-52" x="196" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4d" x="201" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4d" x="212" y="72" style="fill:var(--display-text)"/>
+<use href="#led-59" x="218" y="72" style="fill:var(--display-text)"/>
+<use href="#led-52" x="229" y="72" style="fill:var(--display-text)"/>
+<use href="#led-45" x="234" y="72" style="fill:var(--display-text)"/>
+<use href="#led-53" x="239" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="244" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4c" x="249" y="72" style="fill:var(--display-text)"/>
+<use href="#led-55" x="254" y="72" style="fill:var(--display-text)"/>
+<use href="#led-54" x="259" y="72" style="fill:var(--display-text)"/>
+<use href="#led-49" x="264" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="269" y="72" style="fill:var(--display-text)"/>
+<use href="#led-31" x="121" y="88" style="fill:var(--display-text)"/>
+<use href="#led-32" x="126" y="88" style="fill:var(--display-text)"/>
+<use href="#led-38" x="131" y="88" style="fill:var(--display-text)"/>
+<use href="#led-34" x="166" y="88" style="fill:var(--display-text)"/>
+<use href="#led-34" x="171" y="88" style="fill:var(--display-text)"/>
+<use href="#p-word-mono-off" x="227" y="86"/>
+<use href="#p-word-stereo-on" x="251" y="86"/>
+<use href="#p-thumb-level" x="157" y="103"/>
+<use href="#p-thumb-level" x="199" y="103"/>
+<use href="#p-thumb-slider" x="92" y="117"/>
+<use href="#list-l2-ref"/>
+<rect x="100" y="8" width="94.5" height="28" rx="14" fill="#1c1c1e"/>
+<rect x="97" y="630" width="100.5" height="3.75" rx="1.9" fill="#d8d8dc"/>
+<use href="#led-31" x="208" y="598" style="fill:var(--display-text)"/>
+<use href="#led-32" x="213" y="598" style="fill:var(--display-text)"/>
+<use href="#led-3a" x="217" y="598" style="fill:var(--display-text)"/>
+<use href="#led-33" x="221" y="598" style="fill:var(--display-text)"/>
+<use href="#led-34" x="226" y="598" style="fill:var(--display-text)"/>
+</svg></figure>
+<figure id="p4"><figcaption>P4. Paused<span>The pause sign stands before the time. The spectrum is empty, and no lamp is lit.</span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 294.75 639.0" shape-rendering="crispEdges" role="img" aria-label="Paused">
+<use href="#window-main" x="10" y="45"/>
+<use href="#window-list-top" x="10" y="161"/>
+<use href="#window-list-bottom" x="10" y="575"/>
+<path style="fill:var(--lamp-play-off)" d="M34 73h3v3h-3z"/>
+<path style="fill:var(--lamp-busy-off)" d="M34 79h3v3h-3z"/>
+<use href="#p-sign-pause" x="40" y="73" style="fill:var(--sign)"/>
+<use href="#p-digit-1" x="58" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-2" x="70" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-colon" x="81" y="71" style="fill:var(--time-colon)"/>
+<use href="#p-digit-3" x="88" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-4" x="100" y="71" style="fill:var(--time-text)"/>
+<use href="#led-33" x="121" y="72" style="fill:var(--display-text)"/>
+<use href="#led-2e" x="126" y="72" style="fill:var(--display-text)"/>
+<use href="#led-43" x="136" y="72" style="fill:var(--display-text)"/>
+<use href="#led-48" x="141" y="72" style="fill:var(--display-text)"/>
+<use href="#led-41" x="146" y="72" style="fill:var(--display-text)"/>
+<use href="#led-50" x="151" y="72" style="fill:var(--display-text)"/>
+<use href="#led-54" x="156" y="72" style="fill:var(--display-text)"/>
+<use href="#led-45" x="161" y="72" style="fill:var(--display-text)"/>
+<use href="#led-52" x="166" y="72" style="fill:var(--display-text)"/>
+<use href="#led-30" x="176" y="72" style="fill:var(--display-text)"/>
+<use href="#led-33" x="181" y="72" style="fill:var(--display-text)"/>
+<use href="#led-2e" x="186" y="72" style="fill:var(--display-text)"/>
+<use href="#led-49" x="196" y="72" style="fill:var(--display-text)"/>
+<use href="#led-46" x="206" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="211" y="72" style="fill:var(--display-text)"/>
+<use href="#led-52" x="216" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4d" x="221" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4d" x="232" y="72" style="fill:var(--display-text)"/>
+<use href="#led-59" x="238" y="72" style="fill:var(--display-text)"/>
+<use href="#led-52" x="249" y="72" style="fill:var(--display-text)"/>
+<use href="#led-45" x="254" y="72" style="fill:var(--display-text)"/>
+<use href="#led-53" x="259" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="264" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4c" x="269" y="72" style="fill:var(--display-text)"/>
+<use href="#led-31" x="121" y="88" style="fill:var(--display-text)"/>
+<use href="#led-32" x="126" y="88" style="fill:var(--display-text)"/>
+<use href="#led-38" x="131" y="88" style="fill:var(--display-text)"/>
+<use href="#led-34" x="166" y="88" style="fill:var(--display-text)"/>
+<use href="#led-34" x="171" y="88" style="fill:var(--display-text)"/>
+<use href="#p-word-mono-off" x="227" y="86"/>
+<use href="#p-word-stereo-on" x="251" y="86"/>
+<use href="#p-thumb-level" x="157" y="103"/>
+<use href="#p-thumb-level" x="199" y="103"/>
+<use href="#p-thumb-slider" x="92" y="117"/>
+<use href="#list-l2-ref"/>
+<rect x="100" y="8" width="94.5" height="28" rx="14" fill="#1c1c1e"/>
+<rect x="97" y="630" width="100.5" height="3.75" rx="1.9" fill="#d8d8dc"/>
+<use href="#led-31" x="208" y="598" style="fill:var(--display-text)"/>
+<use href="#led-32" x="213" y="598" style="fill:var(--display-text)"/>
+<use href="#led-3a" x="217" y="598" style="fill:var(--display-text)"/>
+<use href="#led-33" x="221" y="598" style="fill:var(--display-text)"/>
+<use href="#led-34" x="226" y="598" style="fill:var(--display-text)"/>
+</svg></figure>
+<figure id="p5"><figcaption>P5. The slider under the finger<span>The thumb is white with a lit line. The time display has the time at the thumb. The dashed circle is the finger, not a part of the screen.</span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 294.75 639.0" shape-rendering="crispEdges" role="img" aria-label="The slider under the finger" data-finger="185,122,20">
+<use href="#window-main" x="10" y="45"/>
+<use href="#window-list-top" x="10" y="161"/>
+<use href="#window-list-bottom" x="10" y="575"/>
+<path style="fill:var(--lamp-play-on)" d="M34 73h3v3h-3z"/>
+<path style="fill:var(--lamp-busy-off)" d="M34 79h3v3h-3z"/>
+<use href="#p-sign-play" x="40" y="73" style="fill:var(--sign)"/>
+<use href="#p-digit-2" x="58" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-7" x="70" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-colon" x="81" y="71" style="fill:var(--time-colon)"/>
+<use href="#p-digit-4" x="88" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-5" x="100" y="71" style="fill:var(--time-text)"/>
+<path style="fill:var(--spectrum-peak)" d="M38 101h3v1h-3z"/>
+<svg x="42" y="102" width="3" height="2" viewBox="0 14 3 2"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M42 99h3v1h-3zM46 100h3v1h-3z"/>
+<svg x="50" y="102" width="3" height="2" viewBox="0 14 3 2"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M50 98h3v1h-3z"/>
+<svg x="54" y="101" width="3" height="3" viewBox="0 13 3 3"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M54 98h3v1h-3z"/>
+<svg x="58" y="103" width="3" height="1" viewBox="0 15 3 1"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M58 98h3v1h-3z"/>
+<svg x="62" y="100" width="3" height="4" viewBox="0 12 3 4"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M62 97h3v1h-3z"/>
+<svg x="66" y="101" width="3" height="3" viewBox="0 13 3 3"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M66 97h3v1h-3z"/>
+<svg x="70" y="103" width="3" height="1" viewBox="0 15 3 1"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M70 100h3v1h-3z"/>
+<svg x="74" y="102" width="3" height="2" viewBox="0 14 3 2"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M74 97h3v1h-3zM78 101h3v1h-3zM82 101h3v1h-3zM86 102h3v1h-3zM90 103h3v1h-3z"/>
+<use href="#led-52" x="121" y="72" style="fill:var(--display-text)"/>
+<use href="#led-30" x="131" y="72" style="fill:var(--display-text)"/>
+<use href="#led-33" x="136" y="72" style="fill:var(--display-text)"/>
+<use href="#led-2e" x="141" y="72" style="fill:var(--display-text)"/>
+<use href="#led-49" x="151" y="72" style="fill:var(--display-text)"/>
+<use href="#led-46" x="161" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="166" y="72" style="fill:var(--display-text)"/>
+<use href="#led-52" x="171" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4d" x="176" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4d" x="187" y="72" style="fill:var(--display-text)"/>
+<use href="#led-59" x="193" y="72" style="fill:var(--display-text)"/>
+<use href="#led-52" x="204" y="72" style="fill:var(--display-text)"/>
+<use href="#led-45" x="209" y="72" style="fill:var(--display-text)"/>
+<use href="#led-53" x="214" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="219" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4c" x="224" y="72" style="fill:var(--display-text)"/>
+<use href="#led-55" x="229" y="72" style="fill:var(--display-text)"/>
+<use href="#led-54" x="234" y="72" style="fill:var(--display-text)"/>
+<use href="#led-49" x="239" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="244" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4e" x="249" y="72" style="fill:var(--display-text)"/>
+<use href="#led-3c" x="259" y="72" style="fill:var(--display-text)"/>
+<use href="#led-34" x="264" y="72" style="fill:var(--display-text)"/>
+<use href="#led-32" x="269" y="72" style="fill:var(--display-text)"/>
+<use href="#led-31" x="121" y="88" style="fill:var(--display-text)"/>
+<use href="#led-32" x="126" y="88" style="fill:var(--display-text)"/>
+<use href="#led-38" x="131" y="88" style="fill:var(--display-text)"/>
+<use href="#led-34" x="166" y="88" style="fill:var(--display-text)"/>
+<use href="#led-34" x="171" y="88" style="fill:var(--display-text)"/>
+<use href="#p-word-mono-off" x="227" y="86"/>
+<use href="#p-word-stereo-on" x="251" y="86"/>
+<use href="#p-thumb-level" x="157" y="103"/>
+<use href="#p-thumb-level" x="199" y="103"/>
+<use href="#p-thumb-slider-held" x="171" y="117"/>
+<use href="#list-l2-ref"/>
+<rect x="100" y="8" width="94.5" height="28" rx="14" fill="#1c1c1e"/>
+<rect x="97" y="630" width="100.5" height="3.75" rx="1.9" fill="#d8d8dc"/>
+<use href="#led-32" x="208" y="598" style="fill:var(--display-text)"/>
+<use href="#led-37" x="213" y="598" style="fill:var(--display-text)"/>
+<use href="#led-3a" x="217" y="598" style="fill:var(--display-text)"/>
+<use href="#led-34" x="221" y="598" style="fill:var(--display-text)"/>
+<use href="#led-35" x="226" y="598" style="fill:var(--display-text)"/><circle cx="185" cy="122" r="20" fill="#ffffff33" stroke="#ffffff" stroke-dasharray="3 3"/>
+</svg></figure>
+<figure id="p6"><figcaption>P6. Failed<span>The message with the reason stands in the title line and moves. No sign stands before the time. The two numbers are empty, and no word is lit.</span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 294.75 639.0" shape-rendering="crispEdges" role="img" aria-label="Failed">
+<use href="#window-main" x="10" y="45"/>
+<use href="#window-list-top" x="10" y="161"/>
+<use href="#window-list-bottom" x="10" y="575"/>
+<path style="fill:var(--lamp-play-off)" d="M34 73h3v3h-3z"/>
+<path style="fill:var(--lamp-busy-off)" d="M34 79h3v3h-3z"/>
+<use href="#p-digit-1" x="58" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-2" x="70" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-colon" x="81" y="71" style="fill:var(--time-colon)"/>
+<use href="#p-digit-3" x="88" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-4" x="100" y="71" style="fill:var(--time-text)"/>
+<use href="#led-43" x="121" y="72" style="fill:var(--display-text)"/>
+<use href="#led-41" x="126" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4e" x="131" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4e" x="136" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="141" y="72" style="fill:var(--display-text)"/>
+<use href="#led-54" x="146" y="72" style="fill:var(--display-text)"/>
+<use href="#led-50" x="156" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4c" x="161" y="72" style="fill:var(--display-text)"/>
+<use href="#led-41" x="166" y="72" style="fill:var(--display-text)"/>
+<use href="#led-59" x="171" y="72" style="fill:var(--display-text)"/>
+<use href="#led-54" x="182" y="72" style="fill:var(--display-text)"/>
+<use href="#led-48" x="187" y="72" style="fill:var(--display-text)"/>
+<use href="#led-49" x="192" y="72" style="fill:var(--display-text)"/>
+<use href="#led-53" x="197" y="72" style="fill:var(--display-text)"/>
+<use href="#led-43" x="207" y="72" style="fill:var(--display-text)"/>
+<use href="#led-48" x="212" y="72" style="fill:var(--display-text)"/>
+<use href="#led-41" x="217" y="72" style="fill:var(--display-text)"/>
+<use href="#led-50" x="222" y="72" style="fill:var(--display-text)"/>
+<use href="#led-54" x="227" y="72" style="fill:var(--display-text)"/>
+<use href="#led-45" x="232" y="72" style="fill:var(--display-text)"/>
+<use href="#led-52" x="237" y="72" style="fill:var(--display-text)"/>
+<use href="#led-2e" x="242" y="72" style="fill:var(--display-text)"/>
+<use href="#led-54" x="252" y="72" style="fill:var(--display-text)"/>
+<use href="#led-48" x="257" y="72" style="fill:var(--display-text)"/>
+<use href="#led-45" x="262" y="72" style="fill:var(--display-text)"/>
+<use href="#led-53" x="272" y="72" style="fill:var(--display-text)"/>
+<use href="#p-word-mono-off" x="227" y="86"/>
+<use href="#p-word-stereo-off" x="251" y="86"/>
+<use href="#p-thumb-level" x="157" y="103"/>
+<use href="#p-thumb-level" x="199" y="103"/>
+<use href="#p-thumb-slider-disabled" x="92" y="117"/>
+<path style="fill:var(--button-face)" d="M28 135h17v13h-17z"/>
+<use href="#p-icon-previous-flat" x="32" y="137" style="fill:var(--button-text-disabled)"/>
+<path style="fill:var(--button-face)" d="M74 135h17v13h-17z"/>
+<use href="#p-icon-pause-flat" x="77" y="137" style="fill:var(--button-text-disabled)"/>
+<path style="fill:var(--button-face)" d="M120 135h17v13h-17z"/>
+<use href="#p-icon-next-flat" x="124" y="137" style="fill:var(--button-text-disabled)"/>
+<use href="#list-l2-ref"/>
+<rect x="100" y="8" width="94.5" height="28" rx="14" fill="#1c1c1e"/>
+<rect x="97" y="630" width="100.5" height="3.75" rx="1.9" fill="#d8d8dc"/>
+<use href="#led-31" x="208" y="598" style="fill:var(--display-text)"/>
+<use href="#led-32" x="213" y="598" style="fill:var(--display-text)"/>
+<use href="#led-3a" x="217" y="598" style="fill:var(--display-text)"/>
+<use href="#led-33" x="221" y="598" style="fill:var(--display-text)"/>
+<use href="#led-34" x="226" y="598" style="fill:var(--display-text)"/>
+</svg></figure>
+<figure id="p7"><figcaption>P7. Waiting for the network<span>The message moves in the title line. The second lamp is lit, and the time stands.</span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 294.75 639.0" shape-rendering="crispEdges" role="img" aria-label="Waiting for the network">
+<use href="#window-main" x="10" y="45"/>
+<use href="#window-list-top" x="10" y="161"/>
+<use href="#window-list-bottom" x="10" y="575"/>
+<path style="fill:var(--lamp-play-off)" d="M34 73h3v3h-3z"/>
+<path style="fill:var(--lamp-busy-on)" d="M34 79h3v3h-3z"/>
+<use href="#p-sign-play" x="40" y="73" style="fill:var(--sign)"/>
+<use href="#p-digit-1" x="58" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-2" x="70" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-colon" x="81" y="71" style="fill:var(--time-colon)"/>
+<use href="#p-digit-3" x="88" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-4" x="100" y="71" style="fill:var(--time-text)"/>
+<use href="#led-4e" x="121" y="72" style="fill:var(--display-text)"/>
+<use href="#led-45" x="126" y="72" style="fill:var(--display-text)"/>
+<use href="#led-54" x="131" y="72" style="fill:var(--display-text)"/>
+<use href="#led-57" x="136" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="142" y="72" style="fill:var(--display-text)"/>
+<use href="#led-52" x="147" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4b" x="152" y="72" style="fill:var(--display-text)"/>
+<use href="#led-2e" x="157" y="72" style="fill:var(--display-text)"/>
+<use href="#led-43" x="167" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4c" x="172" y="72" style="fill:var(--display-text)"/>
+<use href="#led-41" x="177" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4d" x="182" y="72" style="fill:var(--display-text)"/>
+<use href="#led-50" x="193" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4c" x="198" y="72" style="fill:var(--display-text)"/>
+<use href="#led-41" x="203" y="72" style="fill:var(--display-text)"/>
+<use href="#led-59" x="208" y="72" style="fill:var(--display-text)"/>
+<use href="#led-53" x="214" y="72" style="fill:var(--display-text)"/>
+<use href="#led-41" x="224" y="72" style="fill:var(--display-text)"/>
+<use href="#led-47" x="229" y="72" style="fill:var(--display-text)"/>
+<use href="#led-41" x="234" y="72" style="fill:var(--display-text)"/>
+<use href="#led-49" x="239" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4e" x="244" y="72" style="fill:var(--display-text)"/>
+<use href="#led-57" x="254" y="72" style="fill:var(--display-text)"/>
+<use href="#led-48" x="260" y="72" style="fill:var(--display-text)"/>
+<use href="#led-45" x="265" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4e" x="270" y="72" style="fill:var(--display-text)"/>
+<use href="#led-31" x="121" y="88" style="fill:var(--display-text)"/>
+<use href="#led-32" x="126" y="88" style="fill:var(--display-text)"/>
+<use href="#led-38" x="131" y="88" style="fill:var(--display-text)"/>
+<use href="#led-34" x="166" y="88" style="fill:var(--display-text)"/>
+<use href="#led-34" x="171" y="88" style="fill:var(--display-text)"/>
+<use href="#p-word-mono-off" x="227" y="86"/>
+<use href="#p-word-stereo-on" x="251" y="86"/>
+<use href="#p-thumb-level" x="157" y="103"/>
+<use href="#p-thumb-level" x="199" y="103"/>
+<use href="#p-thumb-slider-disabled" x="92" y="117"/>
+<path style="fill:var(--button-face)" d="M28 135h17v13h-17z"/>
+<use href="#p-icon-previous-flat" x="32" y="137" style="fill:var(--button-text-disabled)"/>
+<path style="fill:var(--button-face)" d="M120 135h17v13h-17z"/>
+<use href="#p-icon-next-flat" x="124" y="137" style="fill:var(--button-text-disabled)"/>
+<use href="#list-l2-ref"/>
+<rect x="100" y="8" width="94.5" height="28" rx="14" fill="#1c1c1e"/>
+<rect x="97" y="630" width="100.5" height="3.75" rx="1.9" fill="#d8d8dc"/>
+<use href="#led-31" x="208" y="598" style="fill:var(--display-text)"/>
+<use href="#led-32" x="213" y="598" style="fill:var(--display-text)"/>
+<use href="#led-3a" x="217" y="598" style="fill:var(--display-text)"/>
+<use href="#led-33" x="221" y="598" style="fill:var(--display-text)"/>
+<use href="#led-34" x="226" y="598" style="fill:var(--display-text)"/>
+</svg></figure>
+<figure id="p8"><figcaption>P8. The end of the book<span>The time is the length of the last chapter, and the slider is at its end.</span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 294.75 639.0" shape-rendering="crispEdges" role="img" aria-label="The end of the book">
+<use href="#window-main" x="10" y="45"/>
+<use href="#window-list-top" x="10" y="161"/>
+<use href="#window-list-bottom" x="10" y="575"/>
+<path style="fill:var(--lamp-play-off)" d="M34 73h3v3h-3z"/>
+<path style="fill:var(--lamp-busy-off)" d="M34 79h3v3h-3z"/>
+<use href="#p-sign-pause" x="40" y="73" style="fill:var(--sign)"/>
+<use href="#p-digit-1" x="58" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-8" x="70" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-colon" x="81" y="71" style="fill:var(--time-colon)"/>
+<use href="#p-digit-2" x="88" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-0" x="100" y="71" style="fill:var(--time-text)"/>
+<use href="#led-54" x="121" y="72" style="fill:var(--display-text)"/>
+<use href="#led-48" x="126" y="72" style="fill:var(--display-text)"/>
+<use href="#led-45" x="131" y="72" style="fill:var(--display-text)"/>
+<use href="#led-45" x="141" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4e" x="146" y="72" style="fill:var(--display-text)"/>
+<use href="#led-44" x="151" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="161" y="72" style="fill:var(--display-text)"/>
+<use href="#led-46" x="166" y="72" style="fill:var(--display-text)"/>
+<use href="#led-54" x="176" y="72" style="fill:var(--display-text)"/>
+<use href="#led-48" x="181" y="72" style="fill:var(--display-text)"/>
+<use href="#led-45" x="186" y="72" style="fill:var(--display-text)"/>
+<use href="#led-42" x="196" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="201" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="206" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4b" x="211" y="72" style="fill:var(--display-text)"/>
+<use href="#led-2e" x="216" y="72" style="fill:var(--display-text)"/>
+<use href="#led-31" x="121" y="88" style="fill:var(--display-text)"/>
+<use href="#led-32" x="126" y="88" style="fill:var(--display-text)"/>
+<use href="#led-38" x="131" y="88" style="fill:var(--display-text)"/>
+<use href="#led-34" x="166" y="88" style="fill:var(--display-text)"/>
+<use href="#led-34" x="171" y="88" style="fill:var(--display-text)"/>
+<use href="#p-word-mono-off" x="227" y="86"/>
+<use href="#p-word-stereo-on" x="251" y="86"/>
+<use href="#p-thumb-level" x="157" y="103"/>
+<use href="#p-thumb-level" x="199" y="103"/>
+<use href="#p-thumb-slider" x="245" y="117"/>
+<path style="fill:var(--button-face)" d="M120 135h17v13h-17z"/>
+<use href="#p-icon-next-flat" x="124" y="137" style="fill:var(--button-text-disabled)"/>
+<use href="#list-l2-ref"/>
+<rect x="100" y="8" width="94.5" height="28" rx="14" fill="#1c1c1e"/>
+<rect x="97" y="630" width="100.5" height="3.75" rx="1.9" fill="#d8d8dc"/>
+<use href="#led-31" x="208" y="598" style="fill:var(--display-text)"/>
+<use href="#led-38" x="213" y="598" style="fill:var(--display-text)"/>
+<use href="#led-3a" x="217" y="598" style="fill:var(--display-text)"/>
+<use href="#led-32" x="221" y="598" style="fill:var(--display-text)"/>
+<use href="#led-30" x="226" y="598" style="fill:var(--display-text)"/>
+</svg></figure>
+<figure id="p9"><figcaption>P9. Playing at 11:02:05 in a file of 12 hours<span>A time with hours has narrow digits, which the study does not have. The small box under the list is empty. The two numbers are 64 and 22, and the word mono is lit.</span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 294.75 639.0" shape-rendering="crispEdges" role="img" aria-label="Playing at 11:02:05 in a file of 12 hours">
+<use href="#window-main" x="10" y="45"/>
+<use href="#window-list-top" x="10" y="161"/>
+<use href="#window-list-bottom" x="10" y="575"/>
+<path style="fill:var(--lamp-play-on)" d="M34 73h3v3h-3z"/>
+<path style="fill:var(--lamp-busy-off)" d="M34 79h3v3h-3z"/>
+<use href="#p-sign-play" x="40" y="73" style="fill:var(--sign)"/>
+<use href="#p-digit-narrow-1" x="47" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-narrow-1" x="56" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-narrow-colon" x="64" y="71" style="fill:var(--time-colon)"/>
+<use href="#p-digit-narrow-0" x="70" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-narrow-2" x="79" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-narrow-colon" x="87" y="71" style="fill:var(--time-colon)"/>
+<use href="#p-digit-narrow-0" x="93" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-narrow-5" x="102" y="71" style="fill:var(--time-text)"/>
+<path style="fill:var(--spectrum-peak)" d="M38 101h3v1h-3z"/>
+<svg x="42" y="102" width="3" height="2" viewBox="0 14 3 2"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M42 99h3v1h-3zM46 100h3v1h-3z"/>
+<svg x="50" y="102" width="3" height="2" viewBox="0 14 3 2"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M50 98h3v1h-3z"/>
+<svg x="54" y="101" width="3" height="3" viewBox="0 13 3 3"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M54 98h3v1h-3z"/>
+<svg x="58" y="103" width="3" height="1" viewBox="0 15 3 1"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M58 98h3v1h-3z"/>
+<svg x="62" y="100" width="3" height="4" viewBox="0 12 3 4"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M62 97h3v1h-3z"/>
+<svg x="66" y="101" width="3" height="3" viewBox="0 13 3 3"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M66 97h3v1h-3z"/>
+<svg x="70" y="103" width="3" height="1" viewBox="0 15 3 1"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M70 100h3v1h-3z"/>
+<svg x="74" y="102" width="3" height="2" viewBox="0 14 3 2"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M74 97h3v1h-3zM78 101h3v1h-3zM82 101h3v1h-3zM86 102h3v1h-3zM90 103h3v1h-3z"/>
+<use href="#led-31" x="121" y="72" style="fill:var(--display-text)"/>
+<use href="#led-2e" x="126" y="72" style="fill:var(--display-text)"/>
+<use href="#led-54" x="136" y="72" style="fill:var(--display-text)"/>
+<use href="#led-48" x="141" y="72" style="fill:var(--display-text)"/>
+<use href="#led-45" x="146" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="156" y="72" style="fill:var(--display-text)"/>
+<use href="#led-44" x="161" y="72" style="fill:var(--display-text)"/>
+<use href="#led-59" x="166" y="72" style="fill:var(--display-text)"/>
+<use href="#led-53" x="172" y="72" style="fill:var(--display-text)"/>
+<use href="#led-53" x="177" y="72" style="fill:var(--display-text)"/>
+<use href="#led-45" x="182" y="72" style="fill:var(--display-text)"/>
+<use href="#led-59" x="187" y="72" style="fill:var(--display-text)"/>
+<use href="#led-3c" x="198" y="72" style="fill:var(--display-text)"/>
+<use href="#led-31" x="203" y="72" style="fill:var(--display-text)"/>
+<use href="#led-32" x="208" y="72" style="fill:var(--display-text)"/>
+<use href="#led-3a" x="213" y="72" style="fill:var(--display-text)"/>
+<use href="#led-30" x="218" y="72" style="fill:var(--display-text)"/>
+<use href="#led-30" x="223" y="72" style="fill:var(--display-text)"/>
+<use href="#led-3a" x="228" y="72" style="fill:var(--display-text)"/>
+<use href="#led-30" x="233" y="72" style="fill:var(--display-text)"/>
+<use href="#led-30" x="238" y="72" style="fill:var(--display-text)"/>
+<use href="#led-3e" x="243" y="72" style="fill:var(--display-text)"/>
+<use href="#led-2a" x="258" y="72" style="fill:var(--display-text)"/>
+<use href="#led-2a" x="263" y="72" style="fill:var(--display-text)"/>
+<use href="#led-2a" x="268" y="72" style="fill:var(--display-text)"/>
+<use href="#led-36" x="126" y="88" style="fill:var(--display-text)"/>
+<use href="#led-34" x="131" y="88" style="fill:var(--display-text)"/>
+<use href="#led-32" x="166" y="88" style="fill:var(--display-text)"/>
+<use href="#led-32" x="171" y="88" style="fill:var(--display-text)"/>
+<use href="#p-word-mono-on" x="227" y="86"/>
+<use href="#p-word-stereo-off" x="251" y="86"/>
+<use href="#p-thumb-level" x="157" y="103"/>
+<use href="#p-thumb-level" x="199" y="103"/>
+<use href="#p-thumb-slider" x="228" y="117"/>
+<use href="#list-l2-ref"/>
+<rect x="100" y="8" width="94.5" height="28" rx="14" fill="#1c1c1e"/>
+<rect x="97" y="630" width="100.5" height="3.75" rx="1.9" fill="#d8d8dc"/>
+</svg></figure>
+<figure id="p10"><figcaption>P10. P3 at 375 by 667 points<span>The smallest phone. Each window keeps its 275 pixels.</span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="375" height="667" viewBox="0 0 281.25 500.25" shape-rendering="crispEdges" role="img" aria-label="P3 at 375 by 667 points">
+<use href="#window-main" x="3" y="15"/>
+<use href="#window-list-top" x="3" y="131"/>
+<use href="#window-list-bottom" x="3" y="462"/>
+<path style="fill:var(--lamp-play-on)" d="M27 43h3v3h-3z"/>
+<path style="fill:var(--lamp-busy-off)" d="M27 49h3v3h-3z"/>
+<use href="#p-sign-play" x="33" y="43" style="fill:var(--sign)"/>
+<use href="#p-digit-1" x="51" y="41" style="fill:var(--time-text)"/>
+<use href="#p-digit-2" x="63" y="41" style="fill:var(--time-text)"/>
+<use href="#p-digit-colon" x="74" y="41" style="fill:var(--time-colon)"/>
+<use href="#p-digit-3" x="81" y="41" style="fill:var(--time-text)"/>
+<use href="#p-digit-4" x="93" y="41" style="fill:var(--time-text)"/>
+<path style="fill:var(--spectrum-peak)" d="M31 71h3v1h-3z"/>
+<svg x="35" y="72" width="3" height="2" viewBox="0 14 3 2"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M35 69h3v1h-3zM39 70h3v1h-3z"/>
+<svg x="43" y="72" width="3" height="2" viewBox="0 14 3 2"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M43 68h3v1h-3z"/>
+<svg x="47" y="71" width="3" height="3" viewBox="0 13 3 3"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M47 68h3v1h-3z"/>
+<svg x="51" y="73" width="3" height="1" viewBox="0 15 3 1"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M51 68h3v1h-3z"/>
+<svg x="55" y="70" width="3" height="4" viewBox="0 12 3 4"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M55 67h3v1h-3z"/>
+<svg x="59" y="71" width="3" height="3" viewBox="0 13 3 3"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M59 67h3v1h-3z"/>
+<svg x="63" y="73" width="3" height="1" viewBox="0 15 3 1"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M63 70h3v1h-3z"/>
+<svg x="67" y="72" width="3" height="2" viewBox="0 14 3 2"><use href="#p-spectrum-bar"/></svg>
+<path style="fill:var(--spectrum-peak)" d="M67 67h3v1h-3zM71 71h3v1h-3zM75 71h3v1h-3zM79 72h3v1h-3zM83 73h3v1h-3z"/>
+<use href="#led-48" x="114" y="42" style="fill:var(--display-text)"/>
+<use href="#led-41" x="119" y="42" style="fill:var(--display-text)"/>
+<use href="#led-50" x="124" y="42" style="fill:var(--display-text)"/>
+<use href="#led-54" x="129" y="42" style="fill:var(--display-text)"/>
+<use href="#led-45" x="134" y="42" style="fill:var(--display-text)"/>
+<use href="#led-52" x="139" y="42" style="fill:var(--display-text)"/>
+<use href="#led-30" x="149" y="42" style="fill:var(--display-text)"/>
+<use href="#led-33" x="154" y="42" style="fill:var(--display-text)"/>
+<use href="#led-2e" x="159" y="42" style="fill:var(--display-text)"/>
+<use href="#led-49" x="169" y="42" style="fill:var(--display-text)"/>
+<use href="#led-46" x="179" y="42" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="184" y="42" style="fill:var(--display-text)"/>
+<use href="#led-52" x="189" y="42" style="fill:var(--display-text)"/>
+<use href="#led-4d" x="194" y="42" style="fill:var(--display-text)"/>
+<use href="#led-4d" x="205" y="42" style="fill:var(--display-text)"/>
+<use href="#led-59" x="211" y="42" style="fill:var(--display-text)"/>
+<use href="#led-52" x="222" y="42" style="fill:var(--display-text)"/>
+<use href="#led-45" x="227" y="42" style="fill:var(--display-text)"/>
+<use href="#led-53" x="232" y="42" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="237" y="42" style="fill:var(--display-text)"/>
+<use href="#led-4c" x="242" y="42" style="fill:var(--display-text)"/>
+<use href="#led-55" x="247" y="42" style="fill:var(--display-text)"/>
+<use href="#led-54" x="252" y="42" style="fill:var(--display-text)"/>
+<use href="#led-49" x="257" y="42" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="262" y="42" style="fill:var(--display-text)"/>
+<use href="#led-31" x="114" y="58" style="fill:var(--display-text)"/>
+<use href="#led-32" x="119" y="58" style="fill:var(--display-text)"/>
+<use href="#led-38" x="124" y="58" style="fill:var(--display-text)"/>
+<use href="#led-34" x="159" y="58" style="fill:var(--display-text)"/>
+<use href="#led-34" x="164" y="58" style="fill:var(--display-text)"/>
+<use href="#p-word-mono-off" x="220" y="56"/>
+<use href="#p-word-stereo-on" x="244" y="56"/>
+<use href="#p-thumb-level" x="150" y="73"/>
+<use href="#p-thumb-level" x="192" y="73"/>
+<use href="#p-thumb-slider" x="85" y="87"/>
+<use href="#list-l2-se"/>
+<use href="#led-31" x="201" y="485" style="fill:var(--display-text)"/>
+<use href="#led-32" x="206" y="485" style="fill:var(--display-text)"/>
+<use href="#led-3a" x="210" y="485" style="fill:var(--display-text)"/>
+<use href="#led-33" x="214" y="485" style="fill:var(--display-text)"/>
+<use href="#led-34" x="219" y="485" style="fill:var(--display-text)"/>
+</svg></figure>
+<figure id="p11"><figcaption>P11. After the app opens<span>The last book stands in the main window at its place, paused. The button play continues it. The two numbers are empty and no word is lit, because no file plays yet.</span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 294.75 639.0" shape-rendering="crispEdges" role="img" aria-label="After the app opens">
+<use href="#window-main" x="10" y="45"/>
+<use href="#window-list-top" x="10" y="161"/>
+<use href="#window-list-bottom" x="10" y="575"/>
+<path style="fill:var(--lamp-play-off)" d="M34 73h3v3h-3z"/>
+<path style="fill:var(--lamp-busy-off)" d="M34 79h3v3h-3z"/>
+<use href="#p-sign-pause" x="40" y="73" style="fill:var(--sign)"/>
+<use href="#p-digit-1" x="58" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-2" x="70" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-colon" x="81" y="71" style="fill:var(--time-colon)"/>
+<use href="#p-digit-3" x="88" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-4" x="100" y="71" style="fill:var(--time-text)"/>
+<use href="#led-33" x="121" y="72" style="fill:var(--display-text)"/>
+<use href="#led-2e" x="126" y="72" style="fill:var(--display-text)"/>
+<use href="#led-43" x="136" y="72" style="fill:var(--display-text)"/>
+<use href="#led-48" x="141" y="72" style="fill:var(--display-text)"/>
+<use href="#led-41" x="146" y="72" style="fill:var(--display-text)"/>
+<use href="#led-50" x="151" y="72" style="fill:var(--display-text)"/>
+<use href="#led-54" x="156" y="72" style="fill:var(--display-text)"/>
+<use href="#led-45" x="161" y="72" style="fill:var(--display-text)"/>
+<use href="#led-52" x="166" y="72" style="fill:var(--display-text)"/>
+<use href="#led-30" x="176" y="72" style="fill:var(--display-text)"/>
+<use href="#led-33" x="181" y="72" style="fill:var(--display-text)"/>
+<use href="#led-2e" x="186" y="72" style="fill:var(--display-text)"/>
+<use href="#led-49" x="196" y="72" style="fill:var(--display-text)"/>
+<use href="#led-46" x="206" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="211" y="72" style="fill:var(--display-text)"/>
+<use href="#led-52" x="216" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4d" x="221" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4d" x="232" y="72" style="fill:var(--display-text)"/>
+<use href="#led-59" x="238" y="72" style="fill:var(--display-text)"/>
+<use href="#led-52" x="249" y="72" style="fill:var(--display-text)"/>
+<use href="#led-45" x="254" y="72" style="fill:var(--display-text)"/>
+<use href="#led-53" x="259" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="264" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4c" x="269" y="72" style="fill:var(--display-text)"/>
+<use href="#p-word-mono-off" x="227" y="86"/>
+<use href="#p-word-stereo-off" x="251" y="86"/>
+<use href="#p-thumb-level" x="157" y="103"/>
+<use href="#p-thumb-level" x="199" y="103"/>
+<use href="#p-thumb-slider" x="92" y="117"/>
+<use href="#list-l2-ref"/>
+<rect x="100" y="8" width="94.5" height="28" rx="14" fill="#1c1c1e"/>
+<rect x="97" y="630" width="100.5" height="3.75" rx="1.9" fill="#d8d8dc"/>
+<use href="#led-31" x="208" y="598" style="fill:var(--display-text)"/>
+<use href="#led-32" x="213" y="598" style="fill:var(--display-text)"/>
+<use href="#led-3a" x="217" y="598" style="fill:var(--display-text)"/>
+<use href="#led-33" x="221" y="598" style="fill:var(--display-text)"/>
+<use href="#led-34" x="226" y="598" style="fill:var(--display-text)"/>
+</svg></figure>
+<figure id="p12"><figcaption>P12. The way to About<span>A tap on the shell in the corner of the main window brings the About window of about.html. The shell has no other look under the finger. The dashed circle is the finger, not a part of the screen.</span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 294.75 639.0" shape-rendering="crispEdges" role="img" aria-label="The way to About" data-finger="266,143,20">
+<use href="#window-main" x="10" y="45"/>
+<use href="#window-list-top" x="10" y="161"/>
+<use href="#window-list-bottom" x="10" y="575"/>
+<path style="fill:var(--lamp-play-off)" d="M34 73h3v3h-3z"/>
+<path style="fill:var(--lamp-busy-off)" d="M34 79h3v3h-3z"/>
+<use href="#p-sign-pause" x="40" y="73" style="fill:var(--sign)"/>
+<use href="#p-digit-1" x="58" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-2" x="70" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-colon" x="81" y="71" style="fill:var(--time-colon)"/>
+<use href="#p-digit-3" x="88" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-4" x="100" y="71" style="fill:var(--time-text)"/>
+<use href="#led-33" x="121" y="72" style="fill:var(--display-text)"/>
+<use href="#led-2e" x="126" y="72" style="fill:var(--display-text)"/>
+<use href="#led-43" x="136" y="72" style="fill:var(--display-text)"/>
+<use href="#led-48" x="141" y="72" style="fill:var(--display-text)"/>
+<use href="#led-41" x="146" y="72" style="fill:var(--display-text)"/>
+<use href="#led-50" x="151" y="72" style="fill:var(--display-text)"/>
+<use href="#led-54" x="156" y="72" style="fill:var(--display-text)"/>
+<use href="#led-45" x="161" y="72" style="fill:var(--display-text)"/>
+<use href="#led-52" x="166" y="72" style="fill:var(--display-text)"/>
+<use href="#led-30" x="176" y="72" style="fill:var(--display-text)"/>
+<use href="#led-33" x="181" y="72" style="fill:var(--display-text)"/>
+<use href="#led-2e" x="186" y="72" style="fill:var(--display-text)"/>
+<use href="#led-49" x="196" y="72" style="fill:var(--display-text)"/>
+<use href="#led-46" x="206" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="211" y="72" style="fill:var(--display-text)"/>
+<use href="#led-52" x="216" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4d" x="221" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4d" x="232" y="72" style="fill:var(--display-text)"/>
+<use href="#led-59" x="238" y="72" style="fill:var(--display-text)"/>
+<use href="#led-52" x="249" y="72" style="fill:var(--display-text)"/>
+<use href="#led-45" x="254" y="72" style="fill:var(--display-text)"/>
+<use href="#led-53" x="259" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="264" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4c" x="269" y="72" style="fill:var(--display-text)"/>
+<use href="#led-31" x="121" y="88" style="fill:var(--display-text)"/>
+<use href="#led-32" x="126" y="88" style="fill:var(--display-text)"/>
+<use href="#led-38" x="131" y="88" style="fill:var(--display-text)"/>
+<use href="#led-34" x="166" y="88" style="fill:var(--display-text)"/>
+<use href="#led-34" x="171" y="88" style="fill:var(--display-text)"/>
+<use href="#p-word-mono-off" x="227" y="86"/>
+<use href="#p-word-stereo-on" x="251" y="86"/>
+<use href="#p-thumb-level" x="157" y="103"/>
+<use href="#p-thumb-level" x="199" y="103"/>
+<use href="#p-thumb-slider" x="92" y="117"/>
+<use href="#list-l2-ref"/>
+<rect x="100" y="8" width="94.5" height="28" rx="14" fill="#1c1c1e"/>
+<rect x="97" y="630" width="100.5" height="3.75" rx="1.9" fill="#d8d8dc"/>
+<use href="#led-31" x="208" y="598" style="fill:var(--display-text)"/>
+<use href="#led-32" x="213" y="598" style="fill:var(--display-text)"/>
+<use href="#led-3a" x="217" y="598" style="fill:var(--display-text)"/>
+<use href="#led-33" x="221" y="598" style="fill:var(--display-text)"/>
+<use href="#led-34" x="226" y="598" style="fill:var(--display-text)"/><circle cx="266" cy="143" r="20" fill="#ffffff33" stroke="#ffffff" stroke-dasharray="3 3"/>
+</svg></figure>
+</div>
+<h2>The layout</h2>
+<table>
+<tr><th>Part</th><th>Size</th><th>What it does</th></tr>
+<tr><td>Over the main window</td><td>45 pixels on the reference phone, 15 on the smallest phone</td><td>Black. iOS draws the status bar there.</td></tr>
+<tr><td>The two windows</td><td>275 pixels wide: 367 points</td><td>They keep their width and stand in the middle. The screen at their sides is black: 13 points on the reference phone, 4 points on the smallest phone.</td></tr>
+<tr><td>The main window</td><td>116 pixels: 155 points</td><td>It keeps its height.</td></tr>
+<tr><td>The list window</td><td>The rest of the height</td><td>Its top is 20 pixels, its bottom is 38 pixels, and the rows take the rest. A row is 33 pixels: 44 points. With the keyboard on the screen, the window ends at the keyboard.</td></tr>
+<tr><td>Under the list window</td><td>26 pixels on the reference phone, none on the smallest phone</td><td>Black, with the home indicator of iOS.</td></tr>
+</table>
+<h2>Function and decoration</h2>
+<p>The screen draws each part of the study. A part with no function yet answers no touch, and VoiceOver does not read it.</p>
+<table>
+<tr><th>Part</th><th>Function or decoration</th><th>What it is</th></tr>
+<tr><td>The time, the sign before it, the two lamps</td><td>Function</td><td>The place in the chapter. The sign: plays or paused. First lamp: a book plays. Second lamp: Clam loads or waits</td></tr>
+<tr><td>The title line</td><td>Function</td><td>The chapter, its length and the book, or a message</td></tr>
+<tr><td>The long slider</td><td>Function</td><td>The place in the chapter</td></tr>
+<tr><td>The buttons 1, 2, 3 and 5 under the slider</td><td>Function</td><td>Previous chapter, Play, Pause, Next chapter, as in the study</td></tr>
+<tr><td>The orange slider</td><td>Function</td><td>The volume</td></tr>
+<tr><td>The green slider</td><td>Function</td><td>The balance. In the frames it stands in the middle</td></tr>
+<tr><td>The shell in the corner of the main window</td><td>Function</td><td>It brings the About window</td></tr>
+<tr><td>The rows of the list, the gold thumb at their side</td><td>Function</td><td>The books, or the chapters of a book</td></tr>
+<tr><td>The button REM</td><td>Function</td><td>Starts the removal of a book</td></tr>
+<tr><td>The button ADD</td><td>Function</td><td>It brings the add-a-book window</td></tr>
+<tr><td>The long black box under the list</td><td>Function</td><td>The search field. On the level of the chapters: the title of the book</td></tr>
+<tr><td>The buttons 1 and 3 under the list, on the level of the chapters</td><td>Function</td><td>BACK returns to the books. SORT is the switch of the order: by file name when it is pressed in</td></tr>
+<tr><td>The spectrum</td><td>Decoration</td><td>It moves while a book plays</td></tr>
+<tr><td>The numbers kbps and kHz</td><td>Function</td><td>The bit rate and the sample rate of the file that plays, as the original has them. Empty while no file plays</td></tr>
+<tr><td>The words mono and stereo</td><td>Function</td><td>The lit word gives the channels of the file that plays. No word is lit while no file plays</td></tr>
+<tr><td>The letters at the side of the time</td><td>Decoration</td><td>As in the study</td></tr>
+<tr><td>The button EQ</td><td>Decoration for now</td><td>It answers no tap. In a later release it opens and closes the equalizer window</td></tr>
+<tr><td>The button PL, the fourth button (stop), the button with the arrow up, SHUFFLE, the button after it</td><td>Decoration for now</td><td>They answer no tap</td></tr>
+<tr><td>The buttons SEL, MISC and LIST OPTS. The button REM on the level of the chapters</td><td>Decoration for now</td><td>They answer no tap</td></tr>
+<tr><td>The six small gold pictures under the search field</td><td>Decoration</td><td>They answer no tap</td></tr>
+<tr><td>The small box with a time under the list</td><td>Decoration</td><td>It repeats the minutes and the seconds of the time display. It is empty when that time has hours, a minus sign or no time</td></tr>
+<tr><td>The small squares of the two title bars, and the shell of a title bar</td><td>Decoration</td><td></td></tr>
+<tr><td>The two arrows and the lines in the corner of the list window</td><td>Decoration</td><td></td></tr>
+</table>
+<h2>How the main window differs from the study</h2>
+<table>
+<tr><th>Part</th><th>The study</th><th>This page</th></tr>
+<tr><td>A disabled button</td><td>Not in the study</td><td>The picture of the button in one flat gray</td></tr>
+<tr><td>A pressed button</td><td>Not in the study</td><td>The edges change places, and the picture moves one pixel right and down</td></tr>
+<tr><td>A disabled slider, a thumb under the finger</td><td>Not in the study</td><td>A gray thumb. A white thumb with a lit line</td></tr>
+<tr><td>A time with hours</td><td>Not in the study</td><td>Digits of 7 by 13 pixels in place of 9 by 13</td></tr>
+<tr><td>The second lamp, lit</td><td>Dark red</td><td>Bright red</td></tr>
+</table>
+<h2>How the time display writes a time</h2>
+<table>
+<tr><th>Time</th><th>Digits</th></tr>
+<tr><td>Below one hour</td><td>Two digits of minutes, a colon, two digits of seconds, in the digits of the study</td></tr>
+<tr><td>One hour or more</td><td>Hours with no zero before them, minutes, seconds, in the narrow digits</td></tr>
+<tr><td>With a minus sign</td><td>A bar before the first digit</td></tr>
+<tr><td>No time</td><td>Two dashes, a colon, two dashes, dim</td></tr>
+</table>
+<h2>Not in a picture: what moves</h2>
+<table>
+<tr><th>What</th><th>How</th></tr>
+<tr><td>The title line whose text fits</td><td>It stands. Its place has 31 letters.</td></tr>
+<tr><td>The title line whose text is longer</td><td>It stands at its start for 2 seconds. Then it moves to the left, one letter at each step, 4 steps a second. After its end come three stars, and then the text again. With Reduce Motion on, it stands and its end is cut.</td></tr>
+<tr><td>The time</td><td>The digits change each second. While the finger is on the slider, it has the time at the thumb.</td></tr>
+<tr><td>The long slider</td><td>The thumb follows the playback. Under the finger it follows the finger and is white.</td></tr>
+<tr><td>A working button under the finger</td><td>Its edges change places at once, and its picture moves one pixel right and down.</td></tr>
+<tr><td>The second lamp</td><td>While Clam loads or waits, it is lit for 0.4 seconds and dark for 0.4 seconds. With Reduce Motion on, it is lit and stands.</td></tr>
+<tr><td>The two numbers, and the lit word</td><td>They get their values when a file starts to play. While no file plays, the numbers are empty and no word is lit.</td></tr>
+<tr><td>The spectrum</td><td>While the book plays, each bar goes up and down by chance, and a gray line over each bar falls slowly, as in <code>player-demo.html</code>. With Reduce Motion on, it stands empty.</td></tr>
+</table>
+<h2>Not in a picture: VoiceOver</h2>
+<table>
+<tr><th>Element</th><th>Label</th><th>Trait and state</th></tr>
+<tr><td>The title bar of the main window</td><td>"Clam"</td><td>Heading</td></tr>
+<tr><td>The time</td><td>The words that the screen gives: "12 minutes 34 seconds"</td><td>Text</td></tr>
+<tr><td>The title line</td><td>The whole text, once</td><td>Text</td></tr>
+<tr><td>The orange slider</td><td>"Volume", value "80 percent"</td><td>Adjustable</td></tr>
+<tr><td>The green slider</td><td>"Balance", value "middle"</td><td>Adjustable</td></tr>
+<tr><td>The long slider</td><td>"Position in the chapter", value "12 minutes 34 seconds of 42 minutes 10 seconds"</td><td>Adjustable, in the steps that the screen gives. Dimmed when disabled</td></tr>
+<tr><td>The buttons 1, 2, 3 and 5</td><td>"Previous chapter", "Play", "Pause", "Next chapter"</td><td>Button. Dimmed when disabled</td></tr>
+<tr><td>The two numbers</td><td>"128 kilobits per second", "44 kilohertz"</td><td>Text. Not an element when empty</td></tr>
+<tr><td>The shell in the corner</td><td>"About Clam"</td><td>Button</td></tr>
+<tr><td>The lit word</td><td>"Stereo" or "Mono"</td><td>Text. Not an element when no word is lit</td></tr>
+<tr><td>Each decoration</td><td>None</td><td>Not an element</td></tr>
+</table>
+<h2>Not in a picture: tap targets</h2>
+<p>The pictures are the pictures of the study, which stand close. So four areas are under the 44 by 44 points of PRD M13. On 2026-12-12 kyukhin accepted the four. An area goes over the decoration next to its control where it can.</p>
+<table>
+<tr><th>Control</th><th>Picture, in points</th><th>Area, in points</th><th>44 by 44</th></tr>
+<tr><td>Previous chapter, button 1</td><td>29 by 23</td><td>47 by 44</td><td>Yes</td></tr>
+<tr><td>Play, button 2</td><td>29 by 23</td><td>31 by 44</td><td>No: buttons 1 and 3 stand 1 pixel from it. Accepted</td></tr>
+<tr><td>Pause, button 3</td><td>29 by 23</td><td>45 by 44: it has a half of button 4</td><td>Yes</td></tr>
+<tr><td>Next chapter, button 5</td><td>29 by 23</td><td>59 by 44: it has a half of button 4 and the space to the button after it</td><td>Yes</td></tr>
+<tr><td>The long slider</td><td>331 by 13</td><td>331 by 21</td><td>No: the two small sliders are over it and the buttons are under it. Accepted</td></tr>
+<tr><td>The volume</td><td>91 by 15</td><td>91 by 40: it has the two numbers over it</td><td>No, by 4 points. Accepted</td></tr>
+<tr><td>The balance</td><td>51 by 15</td><td>51 by 40</td><td>No, by 4 points. Accepted</td></tr>
+<tr><td>The shell in the corner</td><td>16 by 13</td><td>44 by 44: it has a part of the button before it</td><td>Yes</td></tr>
+</table>
+<p>The area of the buttons goes 3 pixels into the title bar of the list window.</p>
+<h2>A text longer than its place</h2>
+<table>
+<tr><th>Text</th><th>What happens</th></tr>
+<tr><td>The title line, and a message in it</td><td>It moves. The line writes capital letters.</td></tr>
+<tr><td>The time</td><td>Never cut. The longest time, 99:59:59, has the narrow digits.</td></tr>
+</table>
+</body>
+</html>
