@@ -1,7 +1,7 @@
 # PRD: Clam
 
 Status: approved (2026-11-27)
-Version: 1.6
+Version: 1.7
 
 ## 1. Problem
 
@@ -111,8 +111,11 @@ Two CPO decisions that follow from the promises:
   the source. (S2, S10)
 - **M3 Chapter order.** Chapters go as in the source; a book has a switch to
   the order "by file name". A book made of one file is one chapter. (S9)
-- **M4 Player.** Play and pause, ±30 s, a slider over the chapter, picking a
-  chapter from the list; the next chapter starts by itself. A book that is not
+- **M4 Player.** Play and pause, previous and next chapter, a slider over the
+  chapter, picking a chapter from the list. The next chapter starts by itself.
+  `2026-12-12 (kyukhin)`: the volume and the balance work. A readout shows the
+  bit rate, the sample rate and the channels of the playing file. ±30 s come
+  from the lock screen and the headset in v0.1.0. A book that is not
   downloaded plays over the network. The sound goes on in the background and
   with the screen locked. (S1, S6, S9)
 - **M5 Outside control.** The lock screen, the headset, the car's Bluetooth and
@@ -121,8 +124,9 @@ Two CPO decisions that follow from the promises:
   ±30 s instead of switching chapters (a CPO decision). (S6, S7)
 - **M6 Position.** Every book has its own position: the chapter and the second.
   It survives a pause, a call, the app being unloaded by the system, a reboot
-  and an empty battery. The main screen has a "Continue" button for the last
-  book. (S1, S3, S10)
+  and an empty battery. `2026-12-12 (kyukhin)`: there is no "Continue" button.
+  After the app opens, the last book stands paused in the main window, and play
+  continues it. (S1, S3, S10)
 - **M7 Sleep timer.** 15, 30, 45, 60 minutes or "until the end of the chapter".
   The sound fades out, the position is saved. (S5)
 - **M8 Bookmarks.** One button puts a bookmark at the current place. A book has
@@ -150,18 +154,20 @@ Two CPO decisions that follow from the promises:
 - **M13 Retro design.** `2026-11-27 (kyukhin)`: "I need a retro design, exactly
   the same as Winamp's." The phone screens look like the classic late-1990s
   Winamp: compact dark beveled panels, an LED-style time display, a scrolling
-  title line, the chapter list and the library as a playlist with green text
+  title line. The chapter list and the library are a playlist with green text
   on black. `2026-11-27 (kyukhin)`: "make it almost the same, just remove their
-  own icons": the layout and the look stay as close to Winamp as possible,
-  every graphic is drawn by us, and there are no Winamp icons, logo or name
-  (Q9). CPO decisions on top of that: buttons are large enough for a finger
-  (at least 44 points); the
-  display font has Latin, Cyrillic and Greek letters; VoiceOver reads every
-  control; the car screen keeps Apple's standard look, because CarPlay does
-  not allow a custom one (the architect confirms). The look is built as a
+  own icons". The layout and the look stay as close to Winamp as possible.
+  Every graphic is drawn by us, and there are no Winamp icons, logo or name
+  (Q9). CPO decisions on top of that: buttons are large enough for a finger,
+  at least 44 points. The lettering has Latin letters, and the sheets keep
+  Cyrillic and Greek letters for book titles. VoiceOver reads every control.
+  The car screen keeps Apple's standard look, because CarPlay does not allow a
+  custom one (the architect confirms). `2026-12-12 (kyukhin)`: four touch
+  areas stay below 44 points. They are Play at 31 points, the long slider at
+  21 points, and the volume and the balance at 40 points. The look is built as a
   skin, a replaceable set of graphics, colors and fonts, so that other skins
-  can follow without reworking the screens. An equalizer, a spectrum
-  visualizer and a choice of skins are not in the MVP.
+  can follow without reworking the screens. An equalizer and a choice of skins
+  are not in the MVP. The spectrum is only a decoration that moves.
 - **M12 Open source and promises.** The repository has the MIT license, a
   README with the four promises and instructions for building Clam with one's
   own keys. The About screen shows the four promises, the version
@@ -475,3 +481,4 @@ Everything in this section is a CPO decision unless a date and kyukhin are named
 | 2026-11-30 | 1.4 | The mockups of the MVP look are drawn by the designer, not by the architect; every design change goes through the designer and kyukhin; a mockup is an HTML page in the repository. No change of what the app does or shows; the status stays `approved` | kyukhin's instruction: "all design changes go only through me and the designer"; "We keep git + HTML" |
 | 2026-12-11 | 1.5 | S7, the CarPlay risk row and Q1 are updated. Apple assigned the entitlement. The car scene connects in CarPlay Simulator and in a real car | kyukhin approved the change on 2026-12-11 ("approved") |
 | 2026-12-12 | 1.6 | The first version is English only. M11, the listing, "Later", a criterion, a risk row and Q5 change. A comma in a quote of M14 became a period | kyukhin: "No multilingual at all. In the first version we do only English." |
+| 2026-12-12 | 1.7 | M4, M6 and M13 follow the design of E-05. They name previous and next chapter, the readout, volume and balance, and no "Continue" button. Four touch areas are below 44 points. The spectrum is a decoration | kyukhin's decisions of 2026-12-12 on the pages of E-05. He approved the diff ("yes") |
