@@ -1,7 +1,7 @@
 # PRD: Clam
 
 Status: approved (2026-11-27)
-Version: 1.5
+Version: 1.6
 
 ## 1. Problem
 
@@ -142,9 +142,11 @@ Two CPO decisions that follow from the promises:
   happen on the phone. `2026-11-27 (kyukhin)`: confirmed, the CarPlay app is
   part of the MVP. (S7)
 - **M11 Languages.** `2026-11-27 (kyukhin)`: the interface languages are
-  "English, Russian, Greek". The interface follows the language of the phone;
-  any other language falls back to English. Titles of books and chapters are
-  shown as they are in the source.
+  "English, Russian, Greek". The interface follows the language of the phone.
+  Any other language falls back to English. Titles of books and chapters are
+  shown as they are in the source. `2026-12-12 (kyukhin)`: "No multilingual at
+  all. In the first version we do only English." So v0.1.0 has the English
+  interface only. Russian and Greek come in v0.2.0 (E-06).
 - **M13 Retro design.** `2026-11-27 (kyukhin)`: "I need a retro design, exactly
   the same as Winamp's." The phone screens look like the classic late-1990s
   Winamp: compact dark beveled panels, an LED-style time display, a scrolling
@@ -165,13 +167,13 @@ Two CPO decisions that follow from the promises:
   own keys. The About screen shows the four promises, the version
   and a link to the repository.
 - **M14 In the App Store, without promotion.** `2026-11-27 (kyukhin)`: "we
-  should go through the App Store review right away, already for the MVP, so
+  should go through the App Store review right away, already for the MVP. So
   that it is clear whether they let this through or not. Just do not advertise
   the app anywhere." Clam is submitted to App Review as soon as it has its
-  essential functions: signing in, adding a book by a link, playing over the
-  network and keeping the position (the moment is a CPO decision). Every later
+  essential functions. They are signing in, adding a book by a link, playing
+  over the network and keeping the position (the moment is a CPO decision). Every later
   part of the MVP arrives as an update and goes through review again. The
-  listing is in three languages, states the four promises and describes
+  listing is in English, states the four promises and describes
   audiobooks only. There is a privacy policy, and support goes through GitHub
   issues. The empty library explains in two or three sentences what Clam is
   and which link to paste. We do not promote Clam anywhere until release 1.0.
@@ -208,7 +210,7 @@ Two CPO decisions that follow from the promises:
   a designer. The look of the MVP (M13) is the first skin; skins the user
   loads (Q9) belong here too.
 - More of the Winamp feel: an equalizer, a spectrum visualizer.
-- More interface languages. Android.
+- The Russian and Greek interface (E-06, v0.2.0), more interface languages. Android.
 
 ## 7. Non-goals (deliberately not doing)
 
@@ -324,7 +326,7 @@ Everything in this section is a CPO decision unless a date and kyukhin are named
 - The build contains a test source connected without edits to the player, the
   library and the position store.
 - The large-library numbers are met on a test library of 3,000 books.
-- kyukhin has read every screen in Russian and in Greek.
+- kyukhin reads every screen in English.
 - kyukhin has approved the look of every phone screen against the design
   mockups.
 - During a listening session the app makes no network requests except to the
@@ -351,7 +353,7 @@ Everything in this section is a CPO decision unless a date and kyukhin are named
 | Somebody else's channel is deleted or its files are removed | medium | medium | Downloaded files stay, the position and the bookmarks are kept, the book is marked |
 | Other people's channels are messy: several books, duplicates, non-audio | medium | low | The order switch (M3); several books in a channel come after the MVP |
 | A look copied from Winamp draws a copyright or trademark claim, or App Review rejects Clam as a copy | medium | high | Our own artwork and our own name; no original Winamp graphics, logo or name (see Q9) |
-| The Russian or Greek interface reads badly | medium | low | kyukhin reads every screen in both languages (a readiness criterion) |
+| The Russian or Greek interface reads badly (v0.2.0) | medium | low | kyukhin reads every screen in both languages before v0.2.0 |
 | Questions and bug reports from public users take time | medium | low | Support only through GitHub issues, with no promised response time |
 | A TestFlight build lives 90 days | high | low | Rebuilding by an instruction; the app data survives an update |
 | Secrets (`api_id`, `api_hash`, the session) get into the public repository | low | high | Invariant 4 in CLAUDE.md, a QA check in every task |
@@ -389,7 +391,8 @@ Everything in this section is a CPO decision unless a date and kyukhin are named
   downloads, we show the space taken.
 - **Q5. The language of the interface.** Closed `2026-11-27 (kyukhin)`:
   "English, Russian, Greek" (M11). Russian and Greek live only in the
-  localization resources; the rule and the exception are in CLAUDE.md, "Language".
+  localization resources. The rule and the exception are in CLAUDE.md, "Language".
+  Changed `2026-12-12 (kyukhin)`: the first version is English only.
 - **Q6. How Clam gets onto the phone in the MVP.** Closed `2026-11-27 (kyukhin)`:
   "we can probably go straight from TestFlight".
 - **Q7. When Clam becomes public in the App Store.** Closed
@@ -471,3 +474,4 @@ Everything in this section is a CPO decision unless a date and kyukhin are named
 | 2026-11-27 | 1.3 | Approved | kyukhin: "I am ok with the PRD" |
 | 2026-11-30 | 1.4 | The mockups of the MVP look are drawn by the designer, not by the architect; every design change goes through the designer and kyukhin; a mockup is an HTML page in the repository. No change of what the app does or shows; the status stays `approved` | kyukhin's instruction: "all design changes go only through me and the designer"; "We keep git + HTML" |
 | 2026-12-11 | 1.5 | S7, the CarPlay risk row and Q1 are updated. Apple assigned the entitlement. The car scene connects in CarPlay Simulator and in a real car | kyukhin approved the change on 2026-12-11 ("approved") |
+| 2026-12-12 | 1.6 | The first version is English only. M11, the listing, "Later", a criterion, a risk row and Q5 change. A comma in a quote of M14 became a period | kyukhin: "No multilingual at all. In the first version we do only English." |
