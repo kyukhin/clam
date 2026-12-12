@@ -195,3 +195,8 @@ reference pictures of kyukhin are not in the repository.
   The skin has no font file, and no page uses one. A note of
   `screens/lock-screen.html` gives the buttons that iOS draws: play, pause,
   back and forward 30 seconds (kyukhin's "yes" to PRD M5).
+- 2026-12-12 (kyukhin, translated): "yes" to neutral titles for the sample
+  texts of `screens/player-demo.html` (#149). Its four rows and its line now
+  have titles of books in the public domain. Each text is as wide as the old
+  text, and each new letter is a letter of the pages. No look changed, and
+  the study stays `approved`.
