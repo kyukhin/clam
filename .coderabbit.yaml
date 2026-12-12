@@ -13,6 +13,10 @@ reviews:
     swiftlint:
       # The linter of the project is swift format (ADR-0001).
       enabled: false
+  # The PNG files are made from the SVG files of docs/design/graphics/ by a script, so a review has
+  # nothing to read in them (spec E-05, "Documents that follow").
+  path_filters:
+    - '!**/*.png'
   path_instructions:
     # Every path, dot-files and dot-directories included, with Minimatch's dot option on or off:
     # a plain ** skips them when it is off. Covers up to four dot segments in one path.
@@ -24,7 +28,7 @@ reviews:
 
         Report anything that looks like a credential, a session file or a signing file: an api_id or api_hash with a value, a token, a private key, a certificate, a provisioning profile, a TDLib database.
 
-        Report an import of a concrete source module (any module whose name starts with Source, except SourceAPI) or of a skin module (any module whose name starts with Skin) in any module except the app target. SourceAPI is the contract, not a concrete source, so importing it is not a violation of this rule. A test target may import SourceFake; only the tests of SourceTelegram may import SourceTelegram.
+        Report an import of a concrete source module (any module whose name starts with Source, except SourceAPI) or of a skin module (any module whose name starts with Skin) in any module except the app target. SourceAPI is the contract, not a concrete source, so importing it is not a violation of this rule. A test target may import SourceFake; only the tests of SourceTelegram may import SourceTelegram. Only the tests of a skin module may import that skin module.
 knowledge_base:
   learnings:
     scope: local

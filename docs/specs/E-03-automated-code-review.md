@@ -980,3 +980,8 @@ list.
   on GitHub: the second line", "GitHub settings" and "Not in E-03". C6 and
   C7 gain one sentence each, and "Proved by" of C7 gains the proof of #135.
   Records stay as they are. The status stays `implemented`.
+- 2026-12-12: T2 of E-05 (#143) added the sentence "Only the tests of a skin
+  module may import that skin module." to the fourth instruction of
+  `.coderabbit.yaml`, as ADR-0006 says. It also added the path filter for PNG
+  files, which "`.coderabbit.yaml`" leaves to the epic that adds them. The
+  status stays `implemented`.

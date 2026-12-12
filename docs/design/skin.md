@@ -144,7 +144,7 @@ that letter of the study. One pixel of a letter is one `pixel`.
 | `font-display` | `graphics/letters-display.svg` | 7: 6 and one row under the line | The title line, a number, a text field, a button with a text |
 | `font-list` | `graphics/letters-list.svg` | 9: 7 and two rows under the line | A row, a message, the text of a confirmation |
 | `font-title` | `graphics/letters-title.svg` | 7 | The title of a confirmation |
-| `font-button` | `graphics/letters-button.svg` | 5 | A new text on a button under the list. It has 21 letters only |
+| `font-button` | `graphics/letters-button.svg` | 5 | A new text on a button under the list. It has 21 letters, in the order of its sheet: `A B C E F H I K L M O P Q R S T U i a d m`. The sheet has one line, and a cell is 6 pixels wide. The letters `a`, `d` and `m` are the wide A, D and M of the study. The kit writes `add`, `REm`, `BACK` and `SORT` |
 
 The first three sources have the letters in the order of "The letters", 23
 in a line. A cell is 8 pixels wide, and 10 pixels in `letters-title`. The
