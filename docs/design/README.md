@@ -200,3 +200,6 @@ reference pictures of kyukhin are not in the repository.
   have titles of books in the public domain. Each text is as wide as the old
   text, and each new letter is a letter of the pages. No look changed, and
   the study stays `approved`.
+- 2026-12-12: `skin.md`, "Alphabets", names the 21 letters of `font-button`
+  in the order of its sheet, for #143. It is a note: no value and no picture
+  changed.

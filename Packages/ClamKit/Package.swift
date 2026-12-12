@@ -16,6 +16,7 @@ let package = Package(
   products: [
     .library(name: "Localization", targets: ["Localization"]),
     .library(name: "DesignSystem", targets: ["DesignSystem"]),
+    .library(name: "SkinRetro", targets: ["SkinRetro"]),
     .library(name: "FeatureAbout", targets: ["FeatureAbout"]),
     .library(name: "SourceAPI", targets: ["SourceAPI"]),
     .library(name: "ContractSuite", targets: ["ContractSuite"]),
@@ -45,6 +46,21 @@ let package = Package(
     .testTarget(
       name: "DesignSystemTests",
       dependencies: ["DesignSystem"],
+      swiftSettings: strictSettings
+    ),
+    // The retro skin: the colors, the pictures of an asset catalog and the alphabets of
+    // docs/design/skin.md. Of the project it imports `DesignSystem` only, and only its own test
+    // target imports it (ADR-0002, rule 2; ADR-0006). Spec: docs/specs/E-05-retro-design-and-ui-kit.md,
+    // "Modules" and "The retro skin".
+    .target(
+      name: "SkinRetro",
+      dependencies: ["DesignSystem"],
+      resources: [.process("Resources")],
+      swiftSettings: strictSettings
+    ),
+    .testTarget(
+      name: "SkinRetroTests",
+      dependencies: ["SkinRetro", "DesignSystem"],
       swiftSettings: strictSettings
     ),
     .target(
