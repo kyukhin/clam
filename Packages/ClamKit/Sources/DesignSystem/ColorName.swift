@@ -1,0 +1,51 @@
+/// The names of the colors of `docs/design/skin.md`, section "Colors", in camel case. The list is
+/// closed: a skin answers each name, and the compiler refuses a skin whose `switch` lacks one.
+public enum ColorName: SkinName {
+  case screenBack
+  case frameFace
+  case frameLight
+  case frameDark
+  case displayBack
+  case displayEdgeLight
+  case displayEdgeDark
+  case displayText
+  case displayTextDim
+  case displayTextMarked
+  case displayTextWarn
+  case rowBar
+  case timeText
+  case timeColon
+  case timeTextDim
+  case sign
+  case lampPlayOn
+  case lampPlayOff
+  case lampBusyOn
+  case lampBusyOff
+  case lampOn
+  case lampOff
+  case spectrumPeak
+  case fieldEdgeFocus
+  case buttonFace
+  case buttonFacePressed
+  case buttonEdge
+  case buttonLight
+  case buttonShade
+  case buttonDark
+  case buttonCorner
+  case buttonCornerDark
+  case buttonText
+  case buttonTextDisabled
+  case listButtonFace
+  case dangerFace
+  case dangerEdge
+  case dangerLight
+  case dangerShade
+  case dangerDark
+  case dangerText
+  case confirmFace
+  case confirmEdgeLight
+  case confirmEdgeDark
+  case confirmTitle
+  case confirmText
+  case scrim
+}

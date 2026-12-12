@@ -295,7 +295,7 @@ designer draws that state again (CLAUDE.md, "Design").
 |---|---|---|---|
 | C1 | The index of `docs/design/README.md` has `skin.md` and each page of "The pages" as `approved`. Each page draws the frames of `E-05-screens.md`. `skin.md` names every value that a page uses. | — | The gate: kyukhin's "yes" in "History" of that file |
 | C2 | `DesignSystem`, `SkinRetro` and `FeatureKitGallery` are in `Packages/ClamKit` with the imports of "Modules". `make lint` passes, and `Tools/ClamChecks` does not change. `import SkinRetro` in a file of `FeatureKitGallery` or of `DesignSystemTests` fails the build and `make lint`. | T1, T2, T3 | `make lint`. By hand by QA: the two imports, one at a time |
-| C3 | The contract has each name of `skin.md` but `window-equalizer`, in camel case. Each number and each place in `DesignSystem` has the value of `skin.md`. The plain skin has system colors, the system font and no picture. | T1 | Unit: `DesignSystemTests`. QA reads the names and the values against `skin.md` |
+| C3 | The contract has each name of `skin.md` but `window-equalizer`, in camel case. Each number and each place in `DesignSystem` has the value of `skin.md`. The plain skin has system colors, the system font and no picture. | T1 | Unit: `SkinNamesTests`, `SkinValuesTests`, `PlainSkinTests`. QA reads the names and the values against `skin.md` |
 | C4 | The retro skin gives each color the value of `skin.md`. Each picture loads and has the pixels of its SVG under `docs/design/graphics/`. No file comes from outside, and the repository has no font file. No file of `App/` or `Packages/` has "winamp" in its name or in a text for the user. | T2 | Unit: `SkinRetroTests`. QA reads the values and the files against `skin.md`, and searches |
 | C5 | Each of `font-display`, `font-list` and `font-title` has a picture and a width for each of the 230 code points of "The letters". `font-button` has its 21 letters. A text of the interface has no letter outside Basic Latin. | T2, T3 | Unit: `SkinRetroTests`, `LocalizationTests` |
 | C6 | The kit draws `window-main` on a phone of 3 screen pixels for a point. Each pixel of the file is then 4 by 4 screen pixels of its color. | T3 | Unit: `SkinRetroTests`. By hand by QA: a screenshot of the simulator, made larger |
@@ -353,3 +353,5 @@ None. kyukhin closed the questions of the drafts on 2026-12-12 ("Decisions").
 - 2026-12-12: the architect drafted T1 to T6. Small details of the cut: the
   scope of T2 and of T3, T5 after T4, and C7 with T4 and T5 only.
 - 2026-12-12: the header names the issues of the tickets #142 to #147.
+- 2026-12-12: #142 (T1) built the contract as the protocol `Skin`. The test names of C3
+  are in the plan.

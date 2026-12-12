@@ -15,6 +15,7 @@ let package = Package(
   platforms: [.iOS(.v26)],
   products: [
     .library(name: "Localization", targets: ["Localization"]),
+    .library(name: "DesignSystem", targets: ["DesignSystem"]),
     .library(name: "FeatureAbout", targets: ["FeatureAbout"]),
     .library(name: "SourceAPI", targets: ["SourceAPI"]),
     .library(name: "ContractSuite", targets: ["ContractSuite"]),
@@ -32,6 +33,18 @@ let package = Package(
     .testTarget(
       name: "LocalizationTests",
       dependencies: ["Localization"],
+      swiftSettings: strictSettings
+    ),
+    // The skin contract, the names and the standard numbers and places of docs/design/skin.md, and
+    // the plain skin. It imports no module of the project. Spec:
+    // docs/specs/E-05-retro-design-and-ui-kit.md, "Modules" and "The skin contract".
+    .target(
+      name: "DesignSystem",
+      swiftSettings: strictSettings
+    ),
+    .testTarget(
+      name: "DesignSystemTests",
+      dependencies: ["DesignSystem"],
       swiftSettings: strictSettings
     ),
     .target(
