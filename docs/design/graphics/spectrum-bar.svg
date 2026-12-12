@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3" height="16" viewBox="0 0 3 16" shape-rendering="crispEdges">
+<title>Clam: spectrum-bar</title>
+<path fill="#ef3110" d="M0 0h3v1h-3zM0 1h3v1h-3zM0 2h3v1h-3z"/>
+<path fill="#ce2910" d="M0 3h3v1h-3z"/>
+<path fill="#d65a00" d="M0 4h3v1h-3z"/>
+<path fill="#d66600" d="M0 5h3v1h-3z"/>
+<path fill="#d67300" d="M0 6h3v1h-3z"/>
+<path fill="#c67b08" d="M0 7h3v1h-3z"/>
+<path fill="#dea518" d="M0 8h3v1h-3z"/>
+<path fill="#d6b521" d="M0 9h3v1h-3z"/>
+<path fill="#bdde29" d="M0 10h3v1h-3z"/>
+<path fill="#94de21" d="M0 11h3v1h-3z"/>
+<path fill="#29ce10" d="M0 12h3v1h-3z"/>
+<path fill="#32be10" d="M0 13h3v1h-3z"/>
+<path fill="#39b510" d="M0 14h3v1h-3z"/>
+<path fill="#319c08" d="M0 15h3v1h-3z"/>
+</svg>

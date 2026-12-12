@@ -121,4 +121,6 @@ have to follow every move of an epic).
 | `E-02-source-contract.md` | implemented | E-02 Source contract and fake source (#7) |
 | `E-03-automated-code-review.md` | implemented | E-03 Automated code review and the first checks (#8) |
 | `E-04-open-source-basics.md` | implemented | E-04 Open-source basics (#9) |
+| `E-05-retro-design-and-ui-kit.md` | approved | E-05 Retro design and UI kit (#10) |
+| `E-05-screens.md` | approved | E-05, a part of its spec: the screens of `v0.1.0` (#10) |
 | `E-09-car-screen-probe.md` | implemented | E-09 Car screen probe (#14) |

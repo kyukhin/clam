@@ -1,0 +1,355 @@
+# E-05: Retro design and UI kit
+
+> Status: approved by kyukhin 2026-12-12 · Milestone: v0.1.0 · Epic: #10 · Tickets: #142 (T1), #143 (T2), #144 (T3), #145 (T4), #146 (T5), #147 (T6) · Updated: 2026-12-12
+
+Read first: `docs/architecture/OVERVIEW.md`, `docs/design/README.md` and
+`docs/design/skin.md`. PRD M13, Q9 and §14. ADR-0002: the graph, the rows "UI
+resources", "Skins" and "Phone screens", rules 2 and 5. ADR-0006. CLAUDE.md,
+"Design".
+
+## Why
+
+kyukhin wants the look of the classic Winamp (PRD M13, Q9). E-07 and E-08
+build the phone screens of stage 2 of `v0.1.0`, "Retro shell", and E-10 to
+E-14 build the others. Before them the look needs pages that kyukhin approved
+(PRD §14). It also needs a UI kit, so that no screen sets a color, a letter
+or a size of its own. And it needs a skin that another skin can replace with
+no change of a screen (PRD §6).
+
+E-05 covers PRD M13 and the risk row "A look copied from Winamp" of PRD §12
+("Decisions").
+
+## Behavior
+
+### The pages
+
+The designer drew `docs/design/skin.md` and nine pages. kyukhin approves all
+of them together with this spec, and their statuses are in the index of
+`docs/design/README.md`. `E-05-screens.md` names the frames of each page.
+
+| Page, under `docs/design/screens/` | Draws | Built by |
+|---|---|---|
+| `player-demo.html` | The study of the look: the three windows of the reference, drawn by us ("Decisions") | Nothing |
+| `player.html` | The main screen in the 12 states of its main window | E-08, E-13 |
+| `library.html` | The main screen in the 16 states of its list window, in 18 frames | E-07, E-10, E-11 |
+| `kit.html` | The 11 pieces of the kit in each state, the letters and the pictures, on 17 boards: the kit gallery of the phone | E-05 |
+| `app-icon.html` | The icon of the app, and the screen that iOS draws before the first frame of the app | E-05 |
+| `sign-in.html` | The sign-in window in 13 states, in 14 frames | E-10 |
+| `add-book.html` | The add-a-book window in 10 states, in 11 frames | E-11 |
+| `about.html` | The About window in 3 states, in 4 frames | E-14, E-10 |
+| `lock-screen.html` | The picture of a book on the lock screen | E-08 |
+
+What each page follows, besides `docs/design/README.md`:
+
+- **The reference phone** is the iPhone 16: 393 by 852 points, 3 screen
+  pixels for a point. It is kyukhin's phone by the spec of E-01, question 4.
+- **The smallest screen** is 375 by 667 points, the iPhone SE of the 2nd
+  generation (ADR-0001). `library.html` and `player.html` each have a frame
+  of that size.
+- **States.** A page draws the frames that `E-05-screens.md` names, and no
+  other.
+
+### The main screen
+
+The phone has one main screen: the main window and, under it, the list
+window, as the study has them. The app is portrait only ("Decisions"). Each
+window is a picture of the study, and a state changes only what stands over
+it (`skin.md`).
+
+Each part of a window is a function or a decoration, and the pages list each
+part. A decoration answers no touch, and VoiceOver does not read it. The specs
+of E-07 and E-08 own the behavior, and the designer draws each state that
+they add.
+
+| Window | Function | Decoration |
+|---|---|---|
+| Main, built by E-08 | The time in the chapter, with a sign (plays, paused or none) and two lamps (a book plays, Clam loads or waits). The title line: the chapter, its length and the book, or a message. The long slider over the chapter. The buttons previous chapter, play, pause and next chapter. The readout of the file that plays: its bit rate in kbps, its sample rate in kHz and its channels. For the channels the word mono or the word stereo is lit. With no file the numbers are empty and no word is lit. The volume and the balance, as two small sliders. The shell in the corner, which brings the About window | The spectrum: its bars move by chance while a book plays. The buttons EQ, PL, stop, eject, shuffle and repeat |
+| List, level "books", built by E-07 | One row for each book: the title, the count of chapters, the progress in percent and as a progress mark. The row of the book in the player is marked. The search field in the black box. The button REM, which starts the removal of a book. The button ADD, which brings the add-a-book window. The thumb at the side of the rows | The buttons SEL, MISC and LIST OPTS. The small box with a time |
+| List, level "chapters", built by E-07 | One row for each chapter: the number, the title, the duration. The row of the chapter in the player is marked. The button BACK returns to the books. The switch SORT orders the chapters by file name. The black box has the title of the book | As on the level "books", and the button REM |
+
+The list has one level on the screen at a time. The user removes a book in
+three steps: a tap on REM, a tap on the book, an answer to the confirmation.
+A task window (sign in, add a book, About) stands in the place of the list
+window, and the main window stays and works.
+
+### The kit
+
+A screen has these pieces and nothing else.
+
+| Piece | Holds | Does, and its states |
+|---|---|---|
+| Panel | A window: its picture, and the places of what stands over it. A task window is a panel of parts of the main window, with its own title and with lines of text. A panel in a panel is a sunken box | A line that says what is wrong has the warn color |
+| Title bar | A part of the picture of its window, with the title of that picture | VoiceOver reads a heading that the screen gives. The squares of a title bar answer no tap. The one exception is the square with the cross of a task window. It closes that window, on an area of 44 by 44 points, with the label "Close" |
+| Time display | A time from 0 seconds to 99:59:59, with or without a minus sign. A sign and two lamps before the time. The page says how it writes a time | States: 0 seconds, 59:59, 1:00:00, 99:59:59, a minus sign, no time. VoiceOver reads the words that the screen gives |
+| Scrolling title | One line of text of any length | A text that fits stands. A longer text moves, as the page says. With Reduce Motion on, it stands. VoiceOver reads the whole text once. The piece also serves a number and a message of the main window |
+| List and row | A row holds a number, a title, a second text, a text at its end and a progress mark. Each but the title can be absent. The list has a thumb at the side of its rows | States of a row: plain, marked, under the finger. A list of 3,000 rows scrolls (PRD §10). The thumb follows the list and answers no finger. VoiceOver reads a row as one element with its actions |
+| Button | A part of a window picture, or a text. The screen says whether the button can be on | States: plain, pressed, disabled, on |
+| Slider | A share from 0 to 1. A long kind and a small kind | The user drags it. States: 0, the middle, 1, under the finger, disabled. VoiceOver moves it in steps that the screen gives |
+| Text field | One line of text, a prompt, a control that clears the text. A field can hide its letters: a small square stands for each letter. It names the keyboard of iOS that it needs | States: empty, with a text, with the keyboard. A field writes its text as the user typed it |
+| Message | A text of up to three sentences. An action and a busy mark, each of which can be absent | States: the text only, with the action, busy |
+| Confirmation | A title, a text and two actions | One action can carry the mark of an action that removes something |
+| Progress mark | A share from 0 to 100 percent | States: 0, 37, 100 |
+
+Rules of every piece:
+
+- **Tap targets.** A control answers a tap on an area of 44 by 44 points or
+  more (PRD M13). The area can go over a decoration next to it. kyukhin
+  accepted four smaller areas of the main window ("Decisions"). No skin makes
+  an area smaller.
+- **VoiceOver.** No control exists without a label. A control has its trait
+  and its state: on, disabled, marked.
+- **Texts.** A piece holds no text of its own. The screen gives each text and
+  each label (ADR-0002, rule 5). `kit.html` says which pieces write their
+  text in capital letters. A text field does not, because a link needs its
+  case.
+- **What iOS draws** stays as iOS draws it: the keyboard, the status bar, the
+  menu of a text field and the home indicator. `kit.html` names their look,
+  dark or light.
+
+### On the phone after E-05
+
+| What | What kyukhin sees |
+|---|---|
+| The home screen and TestFlight | The icon of `app-icon.html`, a placeholder ("Decisions"). The placeholder of E-01 is gone |
+| The app | The two stubs of stage 1, in the dark look of iOS that the retro skin asks for. Under them the kit gallery, which is `kit.html` as built |
+| A phone set to another language | English texts: the interface of `v0.1.0` is English only ("Decisions") |
+
+The gallery holds fixed samples and loads nothing. So it has no state
+"loading", "empty", "failed" or "no network".
+
+### Decisions
+
+kyukhin's decisions, in translation. The epic #10 holds the words.
+
+| Date | kyukhin's words | So |
+|---|---|---|
+| 2026-12-11 | "I do not like the kit. I need it to be practically indistinguishable from" the Winamp reference. On the study: "Fire. I am happy with both artifacts." | The look is the look of `player-demo.html`. We draw each graphic, and nothing has the name or an icon of Winamp (PRD Q9) |
+| 2026-12-11 | "I think this risk is medium." "So we continue the development." | The risk row "A look copied from Winamp" of PRD §12 stays |
+| 2026-12-11 | "I think we should start with portrait, and we will do landscape in the next releases." | Portrait only, with the list under the player. Landscape, with the list on the right, is a later release |
+| 2026-12-12 | "Not CLAM PLAYLIST, but just PLAYLIST." | The titles of the windows are "CLAM", "PLAYLIST" and "EQUALIZER" |
+| 2026-12-12 | "And this will be in the next versions, I said so." | No screen has the equalizer window. The button EQ is a decoration until a later release, which makes it open and close that window |
+| 2026-12-12 | Previous and next change chapters. The readout is "all as in the original". Mono and stereo: "yes, it depends on the track" | The functions of the main window |
+| 2026-12-12 | "Let us not do it for now, we postpone it to the next releases." | No window has a control for back and forward 30 seconds |
+| 2026-12-12 | "Yes, make it larger of course. We must record that it can be set in the future." | A row is 44 points high: 33 pixels, two lines. `row-height` is the one value for it, and a later release lets the user set it |
+| 2026-12-12 | Accepted: play at 31 points wide, the long slider at 21 points high, the volume and the balance at 40 points high | The four tap areas under 44 points |
+| 2026-12-12 | "For now yes, accept it, later we will fantasize." | The icon of E-05 is a placeholder. The final icon comes from kyukhin, and E-15 checks that no build for the App Store has the placeholder |
+| 2026-12-11 | "And in future we should be able to change the skins from presets and maybe even from user files." | A later release (#32). `skin.md`, "A skin from a file", says what such a skin gives |
+| 2026-12-12 | To question 1, the volume and the balance: "Both work" | E-08 builds both. An `AVPlayer` has no balance (ADR-0001, "Audio"), so an ADR for that audio processing comes before E-08 builds it |
+| 2026-12-12 | To question 2: the shell on black | The screen before the first frame is as `app-icon.html` draws it |
+| 2026-12-12 | To question 3: "ok" | The kit gallery is in the internal builds, under the stubs of stage 1, and in no build for App Review |
+| 2026-12-12 | To question 4: option (b) | The designer draws every phone screen of `v0.1.0` now (`E-05-screens.md`) |
+| 2026-12-12 | To question 5: "No multilingual at all. In the first version we do only English." | The interface of `v0.1.0` is English only. Russian and Greek are a later release. A word in a picture is English |
+| 2026-12-12 | To "Continue" of PRD M6: option (a) | No button of its own. Play continues: after the app opens, the last book stands in the main window, paused (E-13) |
+| 2026-12-12 | To the buttons of the lock screen and of the headset: "yes" to back and forward 30 seconds, as PRD M5 says | iOS draws those buttons, and they are the control for 30 seconds of `v0.1.0`. Previous and next of the main window stay chapters |
+| 2026-12-12 | The About window opens from the shell in the corner of the main window: "yes" | As `player.html` draws it |
+| 2026-12-12 | A task window stands in the place of the list: "yes, probably it can be so". The square with the cross also closes it: "yes" | The sign-in, add-a-book and About windows. The action "Cancel" or "Close" stays |
+| 2026-12-12 | The lock screen has the same picture for every book: "yes, for a start" | One picture. A cover for each book from the internet is a later wish (#34) |
+
+Decisions of the architect, approved with this spec:
+
+- The main screen has two pages, so a change of one does not send the other
+  back to `draft`.
+- The contract has one value for each name, so the look does not follow the
+  light or dark setting of iOS.
+- A skin gives colors, pictures, alphabets, numbers and places. It does not
+  change what a screen holds or does.
+- The skin has no font file and no font of iOS. Its letters are pictures
+  ("The letters"), so a text does not follow the text size setting of iOS.
+  The Tiny5 file of an earlier draft left the worktree on 2026-12-12, before
+  any commit.
+- The icon and the screen before the first frame do not follow the skin: iOS
+  reads them from the app target before any code runs. The picture of the
+  lock screen is in the app target too (`skin.md`).
+- The language rule has no exception for a page. A page has no Russian or
+  Greek word, and its Russian and Greek letters are pictures.
+- The Russian and the Greek letters that the designer drew stay in the
+  alphabets, and the kit draws them. The interface needs Basic Latin only.
+  But a title of a book comes from the source in its own language (PRD M11).
+  Without those letters iOS draws such a title in the system font.
+
+## Design
+
+### Modules
+
+All in `Packages/ClamKit` but the app target. The layers are ADR-0002.
+
+| Module | Layer | Imports from the project | Holds |
+|---|---|---|---|
+| `DesignSystem`, new | UI resources | nothing | The skin contract, the plain skin, the pieces of the kit |
+| `SkinRetro`, new | Skins | `DesignSystem` | The retro skin: its colors, its pictures and its alphabets |
+| `FeatureKitGallery`, new | Phone screens | `DesignSystem`, `Localization` | The gallery |
+| `Localization`, of E-01 | UI resources | nothing | The texts of the gallery, with an accessor type next to `AboutStrings` |
+| The app target `Clam` | Assembly | `DesignSystem`, `SkinRetro` and `FeatureKitGallery` more | It makes the retro skin, sets it at the root and puts the gallery under the stubs. The new icon |
+
+Each new module has a test target. `SkinRetroTests` imports `SkinRetro`
+(ADR-0006), and no other target but the app target does. `Tools/ClamChecks`
+does not change: its layer table has the three rows already.
+
+### The skin contract
+
+A skin is one value. It gives a value for each name of `skin.md`, but for
+`window-equalizer`, which a later release adds. A value is of one of five
+kinds.
+
+| Kind | What it is |
+|---|---|
+| Color | One flat color |
+| Number | A size or a distance in pixels of the look, a count, a time or a rate |
+| Place | A group of two to four numbers: a start, a top, a width, a height. It says where a content stands over a window |
+| Picture | A file of flat pixels. A window is a picture, and each other picture stands over a window |
+| Alphabet | A font of bitmap letters: one picture with the letters, and the width of each letter |
+
+- A name in code is the name of `skin.md` in camel case: `display-text` is
+  `displayText`. The names of a kind are a closed list in `DesignSystem`, so
+  the compiler refuses a skin that lacks a value.
+- The numbers and the places of `skin.md` are in `DesignSystem`. A skin has
+  them when it gives no other (`skin.md`, "A skin from a file").
+- A piece reads the skin from the SwiftUI environment. The app target sets it
+  at the root of the phone scene.
+- A skin also names the look of what iOS draws, dark or light (`kit.html`,
+  "What iOS draws"). The app target applies it at the root, so the stubs of
+  stage 1 get it too.
+- **The plain skin** is the value of the environment when nobody sets one.
+  It has system colors, the system font in place of each alphabet, and no
+  picture. A piece without a picture draws a plain box and its label as a
+  text. This is what `DesignSystem` offers to tests (ADR-0006): the test or
+  the preview of a screen needs no concrete skin.
+- The app target sets the plain skin only for the argument `-ClamSkin plain`
+  of the UI tests.
+
+### The retro skin
+
+- `SkinRetro` gives each color, each picture and each alphabet of `skin.md`.
+- Its pictures are an asset catalog of the module. The developer makes each
+  from its SVG under `docs/design/graphics/` and changes no pixel. One pixel
+  of a file is one pixel of the look.
+- An alphabet is its sheet of letters and a table of widths. The gray line
+  under a letter of the sheet gives the width.
+
+### The letters
+
+**The letters** are 230 code points. Basic Latin: U+0020 to U+007E. Russian:
+U+0401, U+0410 to U+044F and U+0451. Greek: U+0386, U+0388 to U+038A, U+038C,
+U+038E to U+03A1 and U+03A3 to U+03CE. The interface is English, so each of
+its texts needs Basic Latin only. The alphabets `font-display`, `font-list`
+and `font-title` have a picture for each of the 230: the others serve the
+titles from the source ("Decisions"). `font-button` has 21 letters only. iOS
+draws any other letter of a title in the system font, at the height of its
+line.
+
+A text field draws its letters from an alphabet too. So the caret and the
+scrolling of iOS do not fit its text by themselves. T4 finds the way, or the
+designer draws that state again (CLAUDE.md, "Design").
+
+### The icon and the first screen
+
+- The source is an SVG under `docs/design/graphics/`. A script under
+  `scripts/` renders the PNG files from it. No `make` target runs the script.
+- The screen before the first frame is the key `UILaunchScreen` of the
+  Info.plist. It takes one color and one picture from the asset catalog of
+  the app target, and the page says which.
+
+### The gallery and the assembly
+
+- `FeatureKitGallery` has one view: the boards K1 to K15 and K17 of
+  `kit.html`, in their order, with fixed samples. It has no board K16, the
+  equalizer window.
+- It makes the boards of the letters from the code points of "The letters".
+  So no file holds a Russian or a Greek letter.
+- Its texts are keys of the String Catalog of `Localization`, in English
+  only, as the interface of `v0.1.0` is. Each ticket that adds a text states
+  this, against the translation rule of the developer's skill.
+- The app target makes the retro skin once, with its other objects (ADR-0002,
+  rule 3). Its root is one system scroll view with the defaults of the
+  system: the two stubs, then the gallery.
+- The spec of the epic that replaces the root says what becomes of the
+  gallery. E-15 checks that no build for App Review has it.
+
+### Documents that follow
+
+- `.coderabbit.yaml`, by T2: the fourth instruction gets the sentence of
+  ADR-0006. The PNG files get a path filter (spec E-03, "`.coderabbit.yaml`").
+  The spec of E-03 gets a line in "History".
+- ADR-0001, by T2: a line in "History". The row "Fonts" waited for the font
+  of E-05, and the skin has no font file.
+- The OVERVIEW, by each ticket that adds a module. The spec of E-01, by T6: a
+  line in "History" about the icon.
+
+### Not in E-05
+
+- The main screen itself: E-07 and E-08. The other screens of `v0.1.0`: the
+  epics that `E-05-screens.md` names.
+- What E-08 builds: previous and next chapter, the readout of the file, the
+  volume and the balance ("Decisions"). E-08 also enables the commands of the
+  system that skip 30 seconds, for the lock screen and the headset. The
+  now-playing part of E-09 disabled them (spec E-09, "The now-playing part of
+  `PlayerCore`").
+- Later releases ("Decisions"): Russian and Greek, the equalizer, landscape
+  and the final icon. Also the height of a row as a setting, and skins from
+  presets and from files.
+- A skin on the car screen: E-19 (spec E-09, "Decisions").
+
+## Test plan
+
+| No. | Acceptance criterion | Ticket | Proved by |
+|---|---|---|---|
+| C1 | The index of `docs/design/README.md` has `skin.md` and each page of "The pages" as `approved`. Each page draws the frames of `E-05-screens.md`. `skin.md` names every value that a page uses. | — | The gate: kyukhin's "yes" in "History" of that file |
+| C2 | `DesignSystem`, `SkinRetro` and `FeatureKitGallery` are in `Packages/ClamKit` with the imports of "Modules". `make lint` passes, and `Tools/ClamChecks` does not change. `import SkinRetro` in a file of `FeatureKitGallery` or of `DesignSystemTests` fails the build and `make lint`. | T1, T2, T3 | `make lint`. By hand by QA: the two imports, one at a time |
+| C3 | The contract has each name of `skin.md` but `window-equalizer`, in camel case. Each number and each place in `DesignSystem` has the value of `skin.md`. The plain skin has system colors, the system font and no picture. | T1 | Unit: `DesignSystemTests`. QA reads the names and the values against `skin.md` |
+| C4 | The retro skin gives each color the value of `skin.md`. Each picture loads and has the pixels of its SVG under `docs/design/graphics/`. No file comes from outside, and the repository has no font file. No file of `App/` or `Packages/` has "winamp" in its name or in a text for the user. | T2 | Unit: `SkinRetroTests`. QA reads the values and the files against `skin.md`, and searches |
+| C5 | Each of `font-display`, `font-list` and `font-title` has a picture and a width for each of the 230 code points of "The letters". `font-button` has its 21 letters. A text of the interface has no letter outside Basic Latin. | T2, T3 | Unit: `SkinRetroTests`, `LocalizationTests` |
+| C6 | The kit draws `window-main` on a phone of 3 screen pixels for a point. Each pixel of the file is then 4 by 4 screen pixels of its color. | T3 | Unit: `SkinRetroTests`. By hand by QA: a screenshot of the simulator, made larger |
+| C7 | The time display gives the digits of the page for each state of its row in "The kit". The scrolling title stands when the text fits and moves when it does not. It stands with Reduce Motion on. The thumb of a list gives its size and its place for a list and its offset. The slider gives the share for a place of the finger, and its steps. A field that hides its letters gives one square for each letter. | T4, T5 | Unit: `DesignSystemTests` |
+| C8 | Each control of the gallery has an area of 44 by 44 points or more, or the area that `player.html` gives it. | T3, T4, T5 | UI test |
+| C9 | A UI test finds each control of the gallery by its label, with its trait and its state, and it finds no decoration. The accessibility audit of XCUITest finds no element without a description. | T3, T4, T5 | UI test |
+| C10 | The gallery has the boards K1 to K15 and K17 of `kit.html`, in their order, in the retro look. | T3, T4, T5 | Unit: `FeatureKitGalleryTests`, for the list of samples. By hand by QA: screenshots of the simulator next to the page |
+| C11 | With `-ClamSkin plain` the gallery has the same controls. | T3 | UI test |
+| C12 | No file outside the four localization paths holds a Russian or a Greek letter. The texts of the gallery are keys of the String Catalog with an English text each and no other language. | T3, T4, T5 | `make lint`. Unit: `LocalizationTests` |
+| C13 | The app icon is the one of `app-icon.html`, in its variants, each 1024 by 1024 pixels with no alpha channel. The placeholder of E-01 is gone. The screen before the first frame is as the page says. | T6 | By hand by QA: `sips`, the pictures next to the page |
+| C14 | The documents follow, as "Documents that follow" says. | T1, T2, T3, T6 | QA reads them and runs `make lint` |
+| C15 | On kyukhin's phone the icon and the gallery are as the pages draw them. | T5, T6 | By hand on the device, kyukhin: the steps below |
+
+**The device check, C15.** It needs a TestFlight build, on kyukhin's word.
+
+1. The home screen has the icon of `app-icon.html`.
+2. Clam is open next to `kit.html` on the Mac. Each board looks as on the
+   page, pixel for pixel.
+3. Each letter of the boards K12 to K14 reads well.
+4. The scrolling title moves as the page says. With Reduce Motion on, it
+   stands.
+5. Each button answers the finger. Each slider follows the finger. The text
+   field takes a text, and it hides one. The thumb of the list follows the
+   list.
+6. With VoiceOver on, a swipe reaches each control, and VoiceOver reads its
+   label. It reaches no decoration.
+
+### The ticket cut
+
+The tickets, in the order of work. All have the complexity `normal`, and each
+ticket has its exact scope. A ticket that adds a piece adds its board to the
+gallery.
+
+| Ticket | Makes | May change | Depends on |
+|---|---|---|---|
+| T1 | `DesignSystem`: the skin contract with the names, the numbers and the places of `skin.md`, and the plain skin | `Packages/ClamKit`, the OVERVIEW | The approved `skin.md` |
+| T2 | `SkinRetro`: the colors, the pictures, the alphabets | `Packages/ClamKit`, `scripts/`, `.coderabbit.yaml`, the spec of E-03, ADR-0001, the OVERVIEW | T1 |
+| T3 | The kit on the phone: the gallery with the boards of the letters, the skin in the app target, the UI tests. The first pieces: panel, title bar, button | `Packages/ClamKit`, `App/`, `Clam.xcodeproj`, `UITests/`, the OVERVIEW | T2 |
+| T4 | The pieces text field, message, confirmation and progress mark, and the task window | `DesignSystem`, `FeatureKitGallery`, `Localization`, `UITests/` | T3 |
+| T5 | The pieces time display, scrolling title, slider and list. The device check | The same as T4 | T4. T6 comes before the device check |
+| T6 | The icon and the screen before the first frame | `App/`, `scripts/`, the spec of E-01, the OVERVIEW | The approved `app-icon.html` |
+
+## Open questions
+
+None. kyukhin closed the questions of the drafts on 2026-12-12 ("Decisions").
+
+## History
+
+- 2026-12-11: first draft, and two rounds with the designer's drafts.
+- 2026-12-12: the spec follows the final pages and kyukhin's decisions on
+  #10. The interface is English only, and `E-05-screens.md` has the frames of
+  each page.
+- 2026-12-12: approved by kyukhin: "yes", to the gate of the two spec files,
+  `skin.md` and the nine pages.
+- 2026-12-12: the architect drafted T1 to T6. Small details of the cut: the
+  scope of T2 and of T3, T5 after T4, and C7 with T4 and T5 only.
+- 2026-12-12: the header names the issues of the tickets #142 to #147.

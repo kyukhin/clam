@@ -1,0 +1,2240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clam mockup: the sign-in window</title>
+<style>
+:root {
+  --screen-back: #000000;
+  --frame-face: #292940;
+  --frame-light: #6a6a7a;
+  --frame-dark: #1d1d2d;
+  --display-back: #000000;
+  --display-edge-light: #717186;
+  --display-edge-dark: #222235;
+  --display-text: #00e200;
+  --display-text-dim: #00a000;
+  --display-text-marked: #ffffff;
+  --display-text-warn: #e8a81c;
+  --row-bar: #0000c6;
+  --time-text: #00f800;
+  --time-colon: #03f605;
+  --time-text-dim: #00a000;
+  --sign: #00e800;
+  --lamp-play-on: #00e800;
+  --lamp-play-off: #0a3c14;
+  --lamp-busy-on: #f02000;
+  --lamp-busy-off: #4e0f00;
+  --lamp-on: #00e800;
+  --lamp-off: #0a3c14;
+  --spectrum-peak: #969696;
+  --field-edge-focus: #00e200;
+  --button-face: #bdced6;
+  --button-face-pressed: #a9bac4;
+  --button-edge: #adb5c6;
+  --button-light: #efffff;
+  --button-shade: #7b8494;
+  --button-dark: #4a5a6b;
+  --button-corner: #8494a5;
+  --button-corner-dark: #526373;
+  --button-text: #2f374d;
+  --button-text-disabled: #7b8494;
+  --list-button-face: #bfcdd3;
+  --danger-face: #b03a28;
+  --danger-edge: #e08c7c;
+  --danger-light: #ffd0c4;
+  --danger-shade: #7c2416;
+  --danger-dark: #4c120a;
+  --danger-text: #ffffff;
+  --confirm-face: #31314d;
+  --confirm-edge-light: #6a6a7a;
+  --confirm-edge-dark: #0c0c18;
+  --confirm-title: #ffffff;
+  --confirm-text: #d4d4d9;
+  --scrim: #000000;
+}
+html { background: #ececef; color: #16181d; }
+body { margin: 24px; font: 14px/1.45 -apple-system, system-ui, "Helvetica Neue", Arial, sans-serif; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 17px; margin: 32px 0 8px; }
+p { margin: 6px 0; max-width: 78ch; }
+code { font: 12px/1.3 ui-monospace, Menlo, monospace; background: #dcdde3; padding: 1px 4px; border-radius: 3px; }
+.status { display: inline-block; font-weight: 600; background: #ffd666; padding: 1px 8px; border-radius: 3px; }
+.frames { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px 24px; margin: 16px 0; }
+figure { margin: 0; }
+figcaption { font-weight: 600; margin-bottom: 6px; max-width: 393px; }
+figcaption span { display: block; font-weight: 400; color: #4a4f5c; min-height: 4.4em; }
+table { border-collapse: collapse; margin: 8px 0 16px; max-width: 1100px; }
+th, td { border: 1px solid #b9bcc6; padding: 4px 8px; text-align: left; vertical-align: top; }
+th { background: #dcdde3; }
+svg.phone { display: block; background: var(--screen-back); }
+svg.phone image { image-rendering: pixelated; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<path id="led-2b" d="M1 2h1v1h-1zM0 3h3v1h-3zM1 4h1v1h-1z"/>
+<path id="led-2e" d="M0 5h2v1h-2z"/>
+<path id="led-30" d="M1 0h2v1h-2zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM0 3h2v1h-2zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM1 5h2v1h-2z"/>
+<path id="led-31" d="M2 0h1v1h-1zM1 1h2v1h-2zM2 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 5h1v1h-1z"/>
+<path id="led-32" d="M0 0h3v1h-3zM3 1h1v1h-1zM3 2h1v1h-1zM1 3h2v1h-2zM0 4h1v1h-1zM0 5h4v1h-4z"/>
+<path id="led-33" d="M0 0h4v1h-4zM3 1h1v1h-1zM1 2h2v1h-2zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM1 5h2v1h-2z"/>
+<path id="led-34" d="M2 0h1v1h-1zM1 1h2v1h-2zM0 2h1v1h-1zM2 2h1v1h-1zM0 3h4v1h-4zM2 4h1v1h-1zM2 5h1v1h-1z"/>
+<path id="led-35" d="M0 0h4v1h-4zM0 1h1v1h-1zM0 2h3v1h-3zM3 3h1v1h-1zM3 4h1v1h-1zM0 5h3v1h-3z"/>
+<path id="led-36" d="M1 0h2v1h-2zM0 1h1v1h-1zM0 2h3v1h-3zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM1 5h2v1h-2z"/>
+<path id="led-37" d="M0 0h4v1h-4zM3 1h1v1h-1zM2 2h1v1h-1zM2 3h1v1h-1zM1 4h1v1h-1zM1 5h1v1h-1z"/>
+<path id="led-38" d="M1 0h2v1h-2zM0 1h1v1h-1zM3 1h1v1h-1zM1 2h2v1h-2zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM1 5h2v1h-2z"/>
+<path id="led-39" d="M1 0h2v1h-2zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM1 3h3v1h-3zM3 4h1v1h-1zM1 5h2v1h-2z"/>
+<path id="led-41" d="M1 0h2v1h-2zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM0 3h4v1h-4zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1z"/>
+<path id="led-42" d="M0 0h3v1h-3zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h3v1h-3zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h3v1h-3z"/>
+<path id="led-43" d="M1 0h3v1h-3zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM1 5h3v1h-3z"/>
+<path id="led-44" d="M0 0h3v1h-3zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h3v1h-3z"/>
+<path id="led-45" d="M0 0h4v1h-4zM0 1h1v1h-1zM0 2h3v1h-3zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h4v1h-4z"/>
+<path id="led-46" d="M0 0h4v1h-4zM0 1h1v1h-1zM0 2h3v1h-3zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1z"/>
+<path id="led-47" d="M1 0h3v1h-3zM0 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM1 5h3v1h-3z"/>
+<path id="led-48" d="M0 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h4v1h-4zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1z"/>
+<path id="led-49" d="M0 0h3v1h-3zM1 1h1v1h-1zM1 2h1v1h-1zM1 3h1v1h-1zM1 4h1v1h-1zM0 5h3v1h-3z"/>
+<path id="led-4c" d="M0 0h1v1h-1zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h4v1h-4z"/>
+<path id="led-4d" d="M0 0h1v1h-1zM4 0h1v1h-1zM0 1h2v1h-2zM3 1h2v1h-2zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1z"/>
+<path id="led-4e" d="M0 0h1v1h-1zM3 0h1v1h-1zM0 1h2v1h-2zM3 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1z"/>
+<path id="led-4f" d="M1 0h2v1h-2zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM1 5h2v1h-2z"/>
+<path id="led-50" d="M0 0h3v1h-3zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM0 3h3v1h-3zM0 4h1v1h-1zM0 5h1v1h-1z"/>
+<path id="led-52" d="M0 0h3v1h-3zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM0 3h3v1h-3zM0 4h1v1h-1zM2 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1z"/>
+<path id="led-53" d="M1 0h3v1h-3zM0 1h1v1h-1zM1 2h2v1h-2zM3 3h1v1h-1zM3 4h1v1h-1zM0 5h3v1h-3z"/>
+<path id="led-54" d="M0 0h5v1h-5zM2 1h1v1h-1zM2 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 5h1v1h-1z"/>
+<path id="led-55" d="M0 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM1 5h2v1h-2z"/>
+<path id="led-57" d="M0 0h1v1h-1zM4 0h1v1h-1zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM0 4h2v1h-2zM3 4h2v1h-2zM0 5h1v1h-1zM4 5h1v1h-1z"/>
+<path id="led-58" d="M0 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM3 1h1v1h-1zM1 2h2v1h-2zM1 3h2v1h-2zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1z"/>
+<path id="led-59" d="M0 0h1v1h-1zM4 0h1v1h-1zM0 1h1v1h-1zM4 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 5h1v1h-1z"/>
+<path id="list-2d" d="M0 4h3v1h-3z"/>
+<path id="list-2e" d="M0 6h1v1h-1z"/>
+<path id="list-34" d="M3 0h1v1h-1zM2 1h2v1h-2zM1 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h5v1h-5zM3 5h1v1h-1zM3 6h1v1h-1z"/>
+<path id="list-3a" d="M0 2h1v1h-1zM0 6h1v1h-1z"/>
+<path id="list-43" d="M1 0h3v1h-3zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM1 6h3v1h-3z"/>
+<path id="list-48" d="M0 0h1v1h-1zM4 0h1v1h-1zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM0 3h5v1h-5zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1z"/>
+<path id="list-4c" d="M0 0h1v1h-1zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h4v1h-4z"/>
+<path id="list-4e" d="M0 0h1v1h-1zM4 0h1v1h-1zM0 1h2v1h-2zM4 1h1v1h-1zM0 2h2v1h-2zM4 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM0 4h1v1h-1zM3 4h2v1h-2zM0 5h1v1h-1zM3 5h2v1h-2zM0 6h1v1h-1zM4 6h1v1h-1z"/>
+<path id="list-53" d="M1 0h3v1h-3zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM1 3h3v1h-3zM4 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM1 6h3v1h-3z"/>
+<path id="list-54" d="M0 0h5v1h-5zM2 1h1v1h-1zM2 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 5h1v1h-1zM2 6h1v1h-1z"/>
+<path id="list-59" d="M0 0h1v1h-1zM4 0h1v1h-1zM0 1h1v1h-1zM4 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 5h1v1h-1zM2 6h1v1h-1z"/>
+<path id="list-61" d="M1 2h2v1h-2zM3 3h1v1h-1zM1 4h3v1h-3zM0 5h1v1h-1zM3 5h1v1h-1zM1 6h3v1h-3z"/>
+<path id="list-62" d="M0 0h1v1h-1zM0 1h1v1h-1zM0 2h3v1h-3zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM0 6h3v1h-3z"/>
+<path id="list-63" d="M1 2h3v1h-3zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM1 6h3v1h-3z"/>
+<path id="list-64" d="M3 0h1v1h-1zM3 1h1v1h-1zM1 2h3v1h-3zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM1 6h3v1h-3z"/>
+<path id="list-65" d="M1 2h2v1h-2zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h4v1h-4zM0 5h1v1h-1zM1 6h3v1h-3z"/>
+<path id="list-66" d="M1 0h2v1h-2zM0 1h1v1h-1zM0 2h3v1h-3zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1z"/>
+<path id="list-67" d="M1 2h3v1h-3zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM1 6h3v1h-3zM3 7h1v1h-1zM1 8h2v1h-2z"/>
+<path id="list-68" d="M0 0h1v1h-1zM0 1h1v1h-1zM0 2h3v1h-3zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1z"/>
+<path id="list-69" d="M0 0h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1z"/>
+<path id="list-6b" d="M0 0h1v1h-1zM0 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM0 4h2v1h-2zM0 5h1v1h-1zM2 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1z"/>
+<path id="list-6c" d="M0 0h1v1h-1zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1z"/>
+<path id="list-6d" d="M0 2h2v1h-2zM3 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1z"/>
+<path id="list-6e" d="M0 2h3v1h-3zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1z"/>
+<path id="list-6f" d="M1 2h2v1h-2zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM1 6h2v1h-2z"/>
+<path id="list-70" d="M0 2h3v1h-3zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM0 6h3v1h-3zM0 7h1v1h-1zM0 8h1v1h-1z"/>
+<path id="list-72" d="M0 2h1v1h-1zM2 2h1v1h-1zM0 3h2v1h-2zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1z"/>
+<path id="list-73" d="M1 2h2v1h-2zM0 3h1v1h-1zM1 4h1v1h-1zM2 5h1v1h-1zM0 6h2v1h-2z"/>
+<path id="list-74" d="M1 0h1v1h-1zM1 1h1v1h-1zM0 2h3v1h-3zM1 3h1v1h-1zM1 4h1v1h-1zM1 5h1v1h-1zM1 6h2v1h-2z"/>
+<path id="list-75" d="M0 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM1 6h3v1h-3z"/>
+<path id="list-77" d="M0 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1z"/>
+<path id="list-79" d="M0 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM1 6h3v1h-3zM3 7h1v1h-1zM1 8h2v1h-2z"/>
+<g id="p-digit-1"><path d="M8 1h1v1h-1zM8 2h1v1h-1zM8 3h1v1h-1zM8 4h1v1h-1zM8 5h1v1h-1zM8 6h1v1h-1zM8 7h1v1h-1zM8 8h1v1h-1zM8 9h1v1h-1zM8 10h1v1h-1zM8 11h1v1h-1z"/></g>
+<g id="p-digit-2"><path d="M1 0h7v1h-7zM8 1h1v1h-1zM8 2h1v1h-1zM8 3h1v1h-1zM8 4h1v1h-1zM8 5h1v1h-1zM0 6h9v1h-9zM0 7h1v1h-1zM0 8h1v1h-1zM0 9h1v1h-1zM0 10h1v1h-1zM0 11h1v1h-1zM1 12h7v1h-7z"/></g>
+<g id="p-digit-3"><path d="M1 0h7v1h-7zM8 1h1v1h-1zM8 2h1v1h-1zM8 3h1v1h-1zM8 4h1v1h-1zM8 5h1v1h-1zM1 6h8v1h-8zM8 7h1v1h-1zM8 8h1v1h-1zM8 9h1v1h-1zM8 10h1v1h-1zM8 11h1v1h-1zM1 12h7v1h-7z"/></g>
+<g id="p-digit-4"><path d="M0 1h1v1h-1zM8 1h1v1h-1zM0 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM0 6h9v1h-9zM8 7h1v1h-1zM8 8h1v1h-1zM8 9h1v1h-1zM8 10h1v1h-1zM8 11h1v1h-1z"/></g>
+<g id="p-digit-colon"><path d="M0 4h3v1h-3zM0 8h3v1h-3z"/></g>
+<g id="p-icon-clear"><path d="M0 0h1v1h-1zM4 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM2 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1z"/></g>
+<g id="p-sign-pause"><path d="M0 0h2v1h-2zM3 0h2v1h-2zM0 1h2v1h-2zM3 1h2v1h-2zM0 2h2v1h-2zM3 2h2v1h-2zM0 3h2v1h-2zM3 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM0 5h2v1h-2zM3 5h2v1h-2zM0 6h2v1h-2zM3 6h2v1h-2zM0 7h2v1h-2zM3 7h2v1h-2zM0 8h2v1h-2zM3 8h2v1h-2z"/></g>
+<g id="p-thumb-level"><path fill="#0b0f16" d="M1 0h12v11h-12zM0 1h14v9h-14z"/>
+<path fill="#000000" d="M0 2h14v7h-14z"/>
+<path fill="#dae7ea" d="M1 1h12v1h-12zM1 2h1v7h-1z"/>
+<path fill="#adbcc4" d="M2 2h9v6h-9z"/>
+<path fill="#7b8494" d="M2 8h10v1h-10zM11 2h1v6h-1z"/>
+<path fill="#4a5a6b" d="M12 2h1v7h-1z"/>
+<path fill="#0b0f16" d="M4 3h1v4h-1zM6 3h1v4h-1zM8 3h1v4h-1z"/>
+<path fill="#4a5a6b" d="M1 9h12v1h-12z"/></g>
+<g id="p-thumb-slider"><path fill="#090202" d="M0 0h28v10h-28z"/>
+<path fill="#8d753a" d="M0 0h27v9h-27z"/>
+<path fill="#dbcb9e" d="M0 0h27v1h-27zM0 0h1v9h-1z"/>
+<path fill="#836930" d="M1 1h24v7h-24z"/>
+<path fill="#f4eac7" d="M2 2h23v5h-23z"/>
+<path fill="#755b22" d="M3 4h21v1h-21z"/>
+<path fill="#af9861" d="M3 5h21v1h-21zM25 2h1v6h-1zM2 7h23v1h-23z"/></g>
+<g id="p-word-mono-off"><path fill="#8e8e9d" d="M1 4h5v1h-5zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM1 7h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM8 4h2v1h-2zM7 5h1v1h-1zM10 5h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM8 7h2v1h-2zM12 4h3v1h-3zM12 5h1v1h-1zM15 5h1v1h-1zM12 6h1v1h-1zM15 6h1v1h-1zM12 7h1v1h-1zM15 7h1v1h-1zM18 4h2v1h-2zM17 5h1v1h-1zM20 5h1v1h-1zM17 6h1v1h-1zM20 6h1v1h-1zM18 7h2v1h-2z"/></g>
+<g id="p-word-stereo-on"><path fill="#2d3847" d="M5 0h17v1h-17zM2 1h23v1h-23zM0 2h27v1h-27zM0 3h27v1h-27zM0 4h27v1h-27zM0 5h27v1h-27zM0 6h27v1h-27zM0 7h27v1h-27zM0 8h27v1h-27zM0 9h27v1h-27zM2 10h23v1h-23zM5 11h17v1h-17z"/>
+<path fill="#2c4e46" d="M4 2h19v1h-19zM2 3h23v1h-23zM2 4h23v1h-23zM2 5h23v1h-23zM2 6h23v1h-23zM2 7h23v1h-23zM2 8h23v1h-23zM4 9h19v1h-19z"/>
+<path fill="#296741" d="M5 3h17v1h-17zM3 4h21v1h-21zM3 5h21v1h-21zM3 6h21v1h-21zM3 7h21v1h-21zM5 8h17v1h-17z"/>
+<path fill="#00ff00" d="M2 4h2v1h-2zM1 5h2v1h-2zM2 6h2v1h-2zM1 7h2v1h-2zM6 3h1v1h-1zM5 4h3v1h-3zM6 5h1v1h-1zM6 6h1v1h-1zM6 7h2v1h-2zM9 4h3v1h-3zM9 5h1v1h-1zM11 5h1v1h-1zM9 6h2v1h-2zM9 7h3v1h-3zM13 4h1v1h-1zM15 4h1v1h-1zM13 5h2v1h-2zM13 6h1v1h-1zM13 7h1v1h-1zM17 4h3v1h-3zM17 5h1v1h-1zM19 5h1v1h-1zM17 6h2v1h-2zM17 7h3v1h-3zM21 4h3v1h-3zM21 5h1v1h-1zM23 5h1v1h-1zM21 6h1v1h-1zM23 6h1v1h-1zM21 7h3v1h-3z"/></g>
+<pattern id="scrim" width="2" height="2" patternUnits="userSpaceOnUse"><path style="fill:var(--scrim)" d="M0 0h1v1h-1zM1 1h1v1h-1z"/></pattern>
+</defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<image id="window-main" width="275" height="116" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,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"/>
+<image id="window-sign-in-top" width="275" height="22" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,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"/>
+<image id="window-task-body" width="275" height="1" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARMAAAABCAIAAAByot3LAAAAm0lEQVR42o2OUQ7DIAxD7UP0ADtI/5i23riV0D52sewDCAkEdR+EYD9bcNsex/E8z0wSIIHXO13XhwRAgqiLDgLlbouOtjSqnLHBiq5QE/+k6h6LPhg2r8pXWD0R6VzD+4sKjHUmC1cyOjM2xdaW3IYHRPywhlhJIlmaYgER4/ZXT8qI9U5VZ9GmbHPkRlnlzUdmHiKS0p7zt4g/FxhgdDpv07wAAAAASUVORK5CYII="/>
+<image id="window-task-bottom" width="275" height="10" preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARMAAAAKCAIAAAAYZS0IAAAD6ElEQVR42tVZWY4TQQx9RjkBnyMuwCkQEoy4Mcv8cDDUj48uV7xWd5LRICKlVbGfXb34tZfI09PH5+fPLy+/AREBIPoTUwJAIBA0QgeohMYiCI+tdNdCuHA7lea0jbJxHn0GVZK47WGkxo+z9WZRmCG3fLhUkh2e+4pORaMuPNBbTR29tYMpyNsOKZNVo52S6PAY32vLEwi7AOCXL5+UGngX7tfcw9wR+nuZhbze/yykumO467QPjO7Z6e7XM/EPfN6yMkYiGNUWywBk+/MNP7wF+X/Rhgva8AwNOJdXPI/w9Hij5RA7wJDDYK53g3wHUESUDVeG8koeggR2h+ZmMZFnIBfkYSN0a3pCVT7DYwrcdvRbhiNzsLxSTLN6Fyw4vqAEl6ojzjxMGxsyRejTvdASAZrkgBmsPtBNLLEgkgZ0XpCOA3mR8IVW1wyAyavJLPBiGGKqDlIPgAjBwS8ISIFASEAIyAjbYYcdpSbgDjBIGShQuPsZJgCtuVC3dkIZvkBQjPP9a32OesdaEfB76Zm5qLIwZKQ38vuvSiynVV88qtluzT+LPHNHqrFvFEarutQpCyRXqtxfcZXp4sFyzp1YVTEWV0QAF33XUwAKQPz88YIR80Oy1+S79RTaheVPEoqA49BQLpio1ppE8gw7TodSkWfE5RnyKOYkeSZ4QR7q5TuapXxH2+89XOItCVNzJlVc0VMuuOlKYIM8isKKP6/OmQdYlNuScPnEtiMus0bcgwegskSmZF8N+igHJqlsS1uQqhKuKdcQaaG1Kc6SZyLlJHnAfQBwkjyzy9et9Nvzh3kAQBPR4kcMB4mI63x0TJjjPHMHZ9ry7BHOHIIfYGM7Ucg92ywfeSE3AOS2R/63b1/n+MyO0dxIzU6oIqDDdDAbLQFZzbXyCEvyJEp81HW25VQsD8HKbFDOys7PxORtBmpnHdRdHiuq8sgDewM2fpj7wkDRdQ4sk0PMFQ0mAxbabfvDbdsv+MJNmUOB4Pv3XxJHunOAK1nlaNYa3irJY+vbXLWnuhQ2Y+4MCzSUZtAcIFLSRO5jTEuBduRYB3GKyFUz80ZJplXF4O7TUabBQnKiuivatsumOUe7BdEFtD5ZSQABxcSAO1IDn5MG4yha9HdHhQlDp0QvKc0zftScviC0Qltt5vUsF9NP7QhHtUaTqWxkDV+eK3GIeC4D3ZdJ2KeO/MqPbc8/IQzpR3MJqRu1REpsCciTRKoHBvL+/YdQmy0yjJeczABRVeeWG9w+lNAO/2m96Y/RkIi6PHKm5Lsn+ZyrstLUoKqO7mCLdVK9rfv3famq2xuPTLxKrY6bZr9qFgptz1/Jb7ul9fdpAQAAAABJRU5ErkJggg=="/>
+<g id="main-p4-ref"><path style="fill:var(--lamp-play-off)" d="M34 73h3v3h-3z"/>
+<path style="fill:var(--lamp-busy-off)" d="M34 79h3v3h-3z"/>
+<use href="#p-sign-pause" x="40" y="73" style="fill:var(--sign)"/>
+<use href="#p-digit-1" x="58" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-2" x="70" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-colon" x="81" y="71" style="fill:var(--time-colon)"/>
+<use href="#p-digit-3" x="88" y="71" style="fill:var(--time-text)"/>
+<use href="#p-digit-4" x="100" y="71" style="fill:var(--time-text)"/>
+<use href="#led-33" x="121" y="72" style="fill:var(--display-text)"/>
+<use href="#led-2e" x="126" y="72" style="fill:var(--display-text)"/>
+<use href="#led-43" x="136" y="72" style="fill:var(--display-text)"/>
+<use href="#led-48" x="141" y="72" style="fill:var(--display-text)"/>
+<use href="#led-41" x="146" y="72" style="fill:var(--display-text)"/>
+<use href="#led-50" x="151" y="72" style="fill:var(--display-text)"/>
+<use href="#led-54" x="156" y="72" style="fill:var(--display-text)"/>
+<use href="#led-45" x="161" y="72" style="fill:var(--display-text)"/>
+<use href="#led-52" x="166" y="72" style="fill:var(--display-text)"/>
+<use href="#led-30" x="176" y="72" style="fill:var(--display-text)"/>
+<use href="#led-33" x="181" y="72" style="fill:var(--display-text)"/>
+<use href="#led-2e" x="186" y="72" style="fill:var(--display-text)"/>
+<use href="#led-49" x="196" y="72" style="fill:var(--display-text)"/>
+<use href="#led-46" x="206" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="211" y="72" style="fill:var(--display-text)"/>
+<use href="#led-52" x="216" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4d" x="221" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4d" x="232" y="72" style="fill:var(--display-text)"/>
+<use href="#led-59" x="238" y="72" style="fill:var(--display-text)"/>
+<use href="#led-52" x="249" y="72" style="fill:var(--display-text)"/>
+<use href="#led-45" x="254" y="72" style="fill:var(--display-text)"/>
+<use href="#led-53" x="259" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="264" y="72" style="fill:var(--display-text)"/>
+<use href="#led-4c" x="269" y="72" style="fill:var(--display-text)"/>
+<use href="#led-31" x="121" y="88" style="fill:var(--display-text)"/>
+<use href="#led-32" x="126" y="88" style="fill:var(--display-text)"/>
+<use href="#led-38" x="131" y="88" style="fill:var(--display-text)"/>
+<use href="#led-34" x="166" y="88" style="fill:var(--display-text)"/>
+<use href="#led-34" x="171" y="88" style="fill:var(--display-text)"/>
+<use href="#p-word-mono-off" x="227" y="86"/>
+<use href="#p-word-stereo-on" x="251" y="86"/>
+<use href="#p-thumb-level" x="157" y="103"/>
+<use href="#p-thumb-level" x="199" y="103"/>
+<use href="#p-thumb-slider" x="92" y="117"/></g>
+<g id="main-p4-se"><path style="fill:var(--lamp-play-off)" d="M27 43h3v3h-3z"/>
+<path style="fill:var(--lamp-busy-off)" d="M27 49h3v3h-3z"/>
+<use href="#p-sign-pause" x="33" y="43" style="fill:var(--sign)"/>
+<use href="#p-digit-1" x="51" y="41" style="fill:var(--time-text)"/>
+<use href="#p-digit-2" x="63" y="41" style="fill:var(--time-text)"/>
+<use href="#p-digit-colon" x="74" y="41" style="fill:var(--time-colon)"/>
+<use href="#p-digit-3" x="81" y="41" style="fill:var(--time-text)"/>
+<use href="#p-digit-4" x="93" y="41" style="fill:var(--time-text)"/>
+<use href="#led-33" x="114" y="42" style="fill:var(--display-text)"/>
+<use href="#led-2e" x="119" y="42" style="fill:var(--display-text)"/>
+<use href="#led-43" x="129" y="42" style="fill:var(--display-text)"/>
+<use href="#led-48" x="134" y="42" style="fill:var(--display-text)"/>
+<use href="#led-41" x="139" y="42" style="fill:var(--display-text)"/>
+<use href="#led-50" x="144" y="42" style="fill:var(--display-text)"/>
+<use href="#led-54" x="149" y="42" style="fill:var(--display-text)"/>
+<use href="#led-45" x="154" y="42" style="fill:var(--display-text)"/>
+<use href="#led-52" x="159" y="42" style="fill:var(--display-text)"/>
+<use href="#led-30" x="169" y="42" style="fill:var(--display-text)"/>
+<use href="#led-33" x="174" y="42" style="fill:var(--display-text)"/>
+<use href="#led-2e" x="179" y="42" style="fill:var(--display-text)"/>
+<use href="#led-49" x="189" y="42" style="fill:var(--display-text)"/>
+<use href="#led-46" x="199" y="42" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="204" y="42" style="fill:var(--display-text)"/>
+<use href="#led-52" x="209" y="42" style="fill:var(--display-text)"/>
+<use href="#led-4d" x="214" y="42" style="fill:var(--display-text)"/>
+<use href="#led-4d" x="225" y="42" style="fill:var(--display-text)"/>
+<use href="#led-59" x="231" y="42" style="fill:var(--display-text)"/>
+<use href="#led-52" x="242" y="42" style="fill:var(--display-text)"/>
+<use href="#led-45" x="247" y="42" style="fill:var(--display-text)"/>
+<use href="#led-53" x="252" y="42" style="fill:var(--display-text)"/>
+<use href="#led-4f" x="257" y="42" style="fill:var(--display-text)"/>
+<use href="#led-4c" x="262" y="42" style="fill:var(--display-text)"/>
+<use href="#led-31" x="114" y="58" style="fill:var(--display-text)"/>
+<use href="#led-32" x="119" y="58" style="fill:var(--display-text)"/>
+<use href="#led-38" x="124" y="58" style="fill:var(--display-text)"/>
+<use href="#led-34" x="159" y="58" style="fill:var(--display-text)"/>
+<use href="#led-34" x="164" y="58" style="fill:var(--display-text)"/>
+<use href="#p-word-mono-off" x="220" y="56"/>
+<use href="#p-word-stereo-on" x="244" y="56"/>
+<use href="#p-thumb-level" x="150" y="73"/>
+<use href="#p-thumb-level" x="192" y="73"/>
+<use href="#p-thumb-slider" x="85" y="87"/></g>
+<clipPath id="clip-ref-kb"><rect x="21" y="181" width="245" height="168"/></clipPath>
+<clipPath id="clip-se-kb"><rect x="14" y="151" width="245" height="116"/></clipPath>
+</defs></svg>
+<h1>Clam mockup: the sign-in window</h1>
+<p><span class="status">approved</span> Rules and index: <code>docs/design/README.md</code>. Values: <code>docs/design/skin.md</code>. Behavior: <code>docs/specs/E-05-retro-design-and-ui-kit.md</code>.</p>
+<p>The sign-in window has one step at a time, as the source asks for it: the phone number, the code, the
+two-step password. This page draws 13 states in 14 frames: S14 is S5 at 375 by 667 points. A frame is 393 by 852
+points. The words are samples: the spec of E-10 writes them, and a line of the source comes as the source gives
+it.</p><p>A task window is a window that the study does not have. Its top, its face and its bottom are parts of
+the main window of the study, pixel for pixel. Its own title stands in the place of "CLAM". It stands under the main
+window, in the place of the list window, and it is as high as its content. The list window is not on the screen
+while a task window is. The main window stays, in the state P4, and its controls work. The square with the cross in
+the title bar of a task window closes it. The picture of that square is the picture of the study, with no other
+look.</p>
+<p>The look is the look of <code>player-demo.html</code>, the study that kyukhin approved on 2026-12-11. The
+screen is two windows of the study: the main window, and under it the list window. Each window is the picture of the
+study, pixel for pixel. A state changes only the content: a text, a time, a thumb, a lamp, the rows. The third window
+of the study, the equalizer window, is a later release: no screen has it, and <code>kit.html</code> draws it. One pixel of the study is
+4/3 points: 4 screen pixels of the reference phone. A Mac draws the frames exactly at 3 screen pixels for a point: a
+Retina screen with the browser at 150 percent.</p>
+<div class="frames">
+<figure id="s1"><figcaption>S1. The phone number, empty<span>Two lines of text, the field with its prompt and a caret, and two actions. The action that goes on is disabled while the field is empty.</span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 294.75 639.0" shape-rendering="crispEdges" role="img" aria-label="The phone number, empty" data-task="161,138">
+<use href="#window-main" x="10" y="45"/>
+<use href="#window-sign-in-top" x="10" y="161"/>
+<use href="#window-task-body" transform="translate(10 183) scale(1 106)"/>
+<use href="#window-task-bottom" x="10" y="289"/>
+<use href="#main-p4-ref"/>
+<path style="fill:var(--display-edge-dark)" d="M20 184h254v1h-254zM20 185h1v47h-1z"/>
+<path style="fill:var(--display-edge-light)" d="M274 185h1v46h-1zM21 231h254v1h-254z"/>
+<path style="fill:var(--display-back)" d="M21 185h253v46h-253z"/>
+<use href="#list-53" x="26" y="190" style="fill:var(--display-text)"/>
+<use href="#list-69" x="32" y="190" style="fill:var(--display-text)"/>
+<use href="#list-67" x="35" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="40" y="190" style="fill:var(--display-text)"/>
+<use href="#list-69" x="48" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="51" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="59" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="63" y="190" style="fill:var(--display-text)"/>
+<use href="#list-54" x="71" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="77" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="82" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="85" y="190" style="fill:var(--display-text)"/>
+<use href="#list-67" x="90" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="95" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="99" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="104" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="113" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="117" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="125" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="129" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="134" y="190" style="fill:var(--display-text)"/>
+<use href="#list-64" x="139" y="190" style="fill:var(--display-text)"/>
+<use href="#list-79" x="147" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="152" y="190" style="fill:var(--display-text)"/>
+<use href="#list-75" x="157" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="162" y="190" style="fill:var(--display-text)"/>
+<use href="#list-62" x="169" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="174" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="179" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6b" x="184" y="190" style="fill:var(--display-text)"/>
+<use href="#list-73" x="189" y="190" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="193" y="190" style="fill:var(--display-text)"/>
+<use href="#list-54" x="26" y="203" style="fill:var(--display-text)"/>
+<use href="#list-79" x="32" y="203" style="fill:var(--display-text)"/>
+<use href="#list-70" x="37" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="42" y="203" style="fill:var(--display-text)"/>
+<use href="#list-79" x="50" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="55" y="203" style="fill:var(--display-text)"/>
+<use href="#list-75" x="60" y="203" style="fill:var(--display-text)"/>
+<use href="#list-72" x="65" y="203" style="fill:var(--display-text)"/>
+<use href="#list-70" x="72" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="77" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="82" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="87" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="92" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="100" y="203" style="fill:var(--display-text)"/>
+<use href="#list-75" x="105" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="110" y="203" style="fill:var(--display-text)"/>
+<use href="#list-62" x="116" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="121" y="203" style="fill:var(--display-text)"/>
+<use href="#list-72" x="126" y="203" style="fill:var(--display-text)"/>
+<use href="#list-77" x="133" y="203" style="fill:var(--display-text)"/>
+<use href="#list-69" x="139" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="142" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="146" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="154" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="158" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="163" y="203" style="fill:var(--display-text)"/>
+<use href="#list-63" x="171" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="176" y="203" style="fill:var(--display-text)"/>
+<use href="#list-75" x="181" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="186" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="191" y="203" style="fill:var(--display-text)"/>
+<use href="#list-72" x="195" y="203" style="fill:var(--display-text)"/>
+<use href="#list-79" x="199" y="203" style="fill:var(--display-text)"/>
+<use href="#list-63" x="207" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="212" y="203" style="fill:var(--display-text)"/>
+<use href="#list-64" x="217" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="222" y="203" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="227" y="203" style="fill:var(--display-text)"/>
+<path style="fill:var(--field-edge-focus)" d="M20 236h255v14h-255z"/>
+<path style="fill:var(--display-back)" d="M21 237h253v12h-253z"/>
+<path style="fill:var(--display-text)" d="M24 239h1v8h-1z"/>
+<use href="#led-50" x="26" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-48" x="31" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-4f" x="36" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-4e" x="41" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-45" x="46" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-4e" x="56" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-55" x="61" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-4d" x="66" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-42" x="72" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-45" x="77" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-52" x="82" y="240" style="fill:var(--display-text-dim)"/>
+<path style="fill:var(--button-face)" d="M21 268h41v17h-41z"/>
+<path style="fill:var(--button-edge)" d="M21 268h40v1h-40z"/>
+<path style="fill:var(--button-corner)" d="M61 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M21 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M22 269h38v1h-38zM22 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M60 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M61 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M59 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M60 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M61 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M23 282h36v1h-36zM22 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M23 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M24 283h36v1h-36z"/>
+<path style="fill:var(--button-corner)" d="M21 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M22 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M23 284h38v1h-38z"/>
+<use href="#led-43" x="27" y="274" style="fill:var(--button-text)"/>
+<use href="#led-41" x="32" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4e" x="37" y="274" style="fill:var(--button-text)"/>
+<use href="#led-43" x="42" y="274" style="fill:var(--button-text)"/>
+<use href="#led-45" x="47" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4c" x="52" y="274" style="fill:var(--button-text)"/>
+<path style="fill:var(--button-face)" d="M241 268h33v17h-33z"/>
+<path style="fill:var(--button-edge)" d="M241 268h32v1h-32z"/>
+<path style="fill:var(--button-corner)" d="M273 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M241 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M242 269h30v1h-30zM242 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M272 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M273 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M271 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M272 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M273 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M243 282h28v1h-28zM242 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M243 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M244 283h28v1h-28z"/>
+<path style="fill:var(--button-corner)" d="M241 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M242 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M243 284h30v1h-30z"/>
+<use href="#led-4e" x="247" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-45" x="252" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-58" x="257" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-54" x="262" y="274" style="fill:var(--button-text-disabled)"/>
+<rect x="100" y="8" width="94.5" height="28" rx="14" fill="#1c1c1e"/>
+<rect x="0" y="387" width="295" height="252" fill="#2a2a2d"/>
+<text x="147" y="513" fill="#b6b6bc" font-size="9" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">The keyboard of digits of iOS, dark</text>
+</svg></figure>
+<figure id="s2"><figcaption>S2. The phone number, with a text<span>The field has the number as the user typed it, and the clear control.</span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 294.75 639.0" shape-rendering="crispEdges" role="img" aria-label="The phone number, with a text" data-task="161,138">
+<use href="#window-main" x="10" y="45"/>
+<use href="#window-sign-in-top" x="10" y="161"/>
+<use href="#window-task-body" transform="translate(10 183) scale(1 106)"/>
+<use href="#window-task-bottom" x="10" y="289"/>
+<use href="#main-p4-ref"/>
+<path style="fill:var(--display-edge-dark)" d="M20 184h254v1h-254zM20 185h1v47h-1z"/>
+<path style="fill:var(--display-edge-light)" d="M274 185h1v46h-1zM21 231h254v1h-254z"/>
+<path style="fill:var(--display-back)" d="M21 185h253v46h-253z"/>
+<use href="#list-53" x="26" y="190" style="fill:var(--display-text)"/>
+<use href="#list-69" x="32" y="190" style="fill:var(--display-text)"/>
+<use href="#list-67" x="35" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="40" y="190" style="fill:var(--display-text)"/>
+<use href="#list-69" x="48" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="51" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="59" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="63" y="190" style="fill:var(--display-text)"/>
+<use href="#list-54" x="71" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="77" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="82" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="85" y="190" style="fill:var(--display-text)"/>
+<use href="#list-67" x="90" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="95" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="99" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="104" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="113" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="117" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="125" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="129" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="134" y="190" style="fill:var(--display-text)"/>
+<use href="#list-64" x="139" y="190" style="fill:var(--display-text)"/>
+<use href="#list-79" x="147" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="152" y="190" style="fill:var(--display-text)"/>
+<use href="#list-75" x="157" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="162" y="190" style="fill:var(--display-text)"/>
+<use href="#list-62" x="169" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="174" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="179" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6b" x="184" y="190" style="fill:var(--display-text)"/>
+<use href="#list-73" x="189" y="190" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="193" y="190" style="fill:var(--display-text)"/>
+<use href="#list-54" x="26" y="203" style="fill:var(--display-text)"/>
+<use href="#list-79" x="32" y="203" style="fill:var(--display-text)"/>
+<use href="#list-70" x="37" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="42" y="203" style="fill:var(--display-text)"/>
+<use href="#list-79" x="50" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="55" y="203" style="fill:var(--display-text)"/>
+<use href="#list-75" x="60" y="203" style="fill:var(--display-text)"/>
+<use href="#list-72" x="65" y="203" style="fill:var(--display-text)"/>
+<use href="#list-70" x="72" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="77" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="82" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="87" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="92" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="100" y="203" style="fill:var(--display-text)"/>
+<use href="#list-75" x="105" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="110" y="203" style="fill:var(--display-text)"/>
+<use href="#list-62" x="116" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="121" y="203" style="fill:var(--display-text)"/>
+<use href="#list-72" x="126" y="203" style="fill:var(--display-text)"/>
+<use href="#list-77" x="133" y="203" style="fill:var(--display-text)"/>
+<use href="#list-69" x="139" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="142" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="146" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="154" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="158" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="163" y="203" style="fill:var(--display-text)"/>
+<use href="#list-63" x="171" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="176" y="203" style="fill:var(--display-text)"/>
+<use href="#list-75" x="181" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="186" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="191" y="203" style="fill:var(--display-text)"/>
+<use href="#list-72" x="195" y="203" style="fill:var(--display-text)"/>
+<use href="#list-79" x="199" y="203" style="fill:var(--display-text)"/>
+<use href="#list-63" x="207" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="212" y="203" style="fill:var(--display-text)"/>
+<use href="#list-64" x="217" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="222" y="203" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="227" y="203" style="fill:var(--display-text)"/>
+<path style="fill:var(--field-edge-focus)" d="M20 236h255v14h-255z"/>
+<path style="fill:var(--display-back)" d="M21 237h253v12h-253z"/>
+<use href="#led-2b" x="25" y="240" style="fill:var(--display-text)"/>
+<use href="#led-33" x="30" y="240" style="fill:var(--display-text)"/>
+<use href="#led-30" x="35" y="240" style="fill:var(--display-text)"/>
+<use href="#led-36" x="45" y="240" style="fill:var(--display-text)"/>
+<use href="#led-39" x="50" y="240" style="fill:var(--display-text)"/>
+<use href="#led-31" x="55" y="240" style="fill:var(--display-text)"/>
+<use href="#led-32" x="65" y="240" style="fill:var(--display-text)"/>
+<use href="#led-33" x="70" y="240" style="fill:var(--display-text)"/>
+<use href="#led-34" x="75" y="240" style="fill:var(--display-text)"/>
+<use href="#led-35" x="85" y="240" style="fill:var(--display-text)"/>
+<use href="#led-36" x="90" y="240" style="fill:var(--display-text)"/>
+<use href="#led-37" x="95" y="240" style="fill:var(--display-text)"/>
+<use href="#led-38" x="100" y="240" style="fill:var(--display-text)"/>
+<path style="fill:var(--display-text)" d="M105 239h1v8h-1z"/>
+<use href="#p-icon-clear" x="265" y="240" style="fill:var(--display-text)"/>
+<path style="fill:var(--button-face)" d="M21 268h41v17h-41z"/>
+<path style="fill:var(--button-edge)" d="M21 268h40v1h-40z"/>
+<path style="fill:var(--button-corner)" d="M61 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M21 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M22 269h38v1h-38zM22 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M60 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M61 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M59 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M60 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M61 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M23 282h36v1h-36zM22 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M23 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M24 283h36v1h-36z"/>
+<path style="fill:var(--button-corner)" d="M21 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M22 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M23 284h38v1h-38z"/>
+<use href="#led-43" x="27" y="274" style="fill:var(--button-text)"/>
+<use href="#led-41" x="32" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4e" x="37" y="274" style="fill:var(--button-text)"/>
+<use href="#led-43" x="42" y="274" style="fill:var(--button-text)"/>
+<use href="#led-45" x="47" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4c" x="52" y="274" style="fill:var(--button-text)"/>
+<path style="fill:var(--button-face)" d="M241 268h33v17h-33z"/>
+<path style="fill:var(--button-edge)" d="M241 268h32v1h-32z"/>
+<path style="fill:var(--button-corner)" d="M273 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M241 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M242 269h30v1h-30zM242 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M272 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M273 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M271 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M272 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M273 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M243 282h28v1h-28zM242 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M243 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M244 283h28v1h-28z"/>
+<path style="fill:var(--button-corner)" d="M241 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M242 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M243 284h30v1h-30z"/>
+<use href="#led-4e" x="247" y="274" style="fill:var(--button-text)"/>
+<use href="#led-45" x="252" y="274" style="fill:var(--button-text)"/>
+<use href="#led-58" x="257" y="274" style="fill:var(--button-text)"/>
+<use href="#led-54" x="262" y="274" style="fill:var(--button-text)"/>
+<rect x="100" y="8" width="94.5" height="28" rx="14" fill="#1c1c1e"/>
+<rect x="0" y="387" width="295" height="252" fill="#2a2a2d"/>
+<text x="147" y="513" fill="#b6b6bc" font-size="9" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">The keyboard of digits of iOS, dark</text>
+</svg></figure>
+<figure id="s3"><figcaption>S3. The phone number, busy<span>The third line has the busy mark. The field has no caret, and the action that goes on is disabled.</span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 294.75 639.0" shape-rendering="crispEdges" role="img" aria-label="The phone number, busy" data-task="161,138">
+<use href="#window-main" x="10" y="45"/>
+<use href="#window-sign-in-top" x="10" y="161"/>
+<use href="#window-task-body" transform="translate(10 183) scale(1 106)"/>
+<use href="#window-task-bottom" x="10" y="289"/>
+<use href="#main-p4-ref"/>
+<path style="fill:var(--display-edge-dark)" d="M20 184h254v1h-254zM20 185h1v47h-1z"/>
+<path style="fill:var(--display-edge-light)" d="M274 185h1v46h-1zM21 231h254v1h-254z"/>
+<path style="fill:var(--display-back)" d="M21 185h253v46h-253z"/>
+<use href="#list-53" x="26" y="190" style="fill:var(--display-text)"/>
+<use href="#list-69" x="32" y="190" style="fill:var(--display-text)"/>
+<use href="#list-67" x="35" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="40" y="190" style="fill:var(--display-text)"/>
+<use href="#list-69" x="48" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="51" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="59" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="63" y="190" style="fill:var(--display-text)"/>
+<use href="#list-54" x="71" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="77" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="82" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="85" y="190" style="fill:var(--display-text)"/>
+<use href="#list-67" x="90" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="95" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="99" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="104" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="113" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="117" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="125" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="129" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="134" y="190" style="fill:var(--display-text)"/>
+<use href="#list-64" x="139" y="190" style="fill:var(--display-text)"/>
+<use href="#list-79" x="147" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="152" y="190" style="fill:var(--display-text)"/>
+<use href="#list-75" x="157" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="162" y="190" style="fill:var(--display-text)"/>
+<use href="#list-62" x="169" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="174" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="179" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6b" x="184" y="190" style="fill:var(--display-text)"/>
+<use href="#list-73" x="189" y="190" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="193" y="190" style="fill:var(--display-text)"/>
+<use href="#list-54" x="26" y="203" style="fill:var(--display-text)"/>
+<use href="#list-79" x="32" y="203" style="fill:var(--display-text)"/>
+<use href="#list-70" x="37" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="42" y="203" style="fill:var(--display-text)"/>
+<use href="#list-79" x="50" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="55" y="203" style="fill:var(--display-text)"/>
+<use href="#list-75" x="60" y="203" style="fill:var(--display-text)"/>
+<use href="#list-72" x="65" y="203" style="fill:var(--display-text)"/>
+<use href="#list-70" x="72" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="77" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="82" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="87" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="92" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="100" y="203" style="fill:var(--display-text)"/>
+<use href="#list-75" x="105" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="110" y="203" style="fill:var(--display-text)"/>
+<use href="#list-62" x="116" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="121" y="203" style="fill:var(--display-text)"/>
+<use href="#list-72" x="126" y="203" style="fill:var(--display-text)"/>
+<use href="#list-77" x="133" y="203" style="fill:var(--display-text)"/>
+<use href="#list-69" x="139" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="142" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="146" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="154" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="158" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="163" y="203" style="fill:var(--display-text)"/>
+<use href="#list-63" x="171" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="176" y="203" style="fill:var(--display-text)"/>
+<use href="#list-75" x="181" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="186" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="191" y="203" style="fill:var(--display-text)"/>
+<use href="#list-72" x="195" y="203" style="fill:var(--display-text)"/>
+<use href="#list-79" x="199" y="203" style="fill:var(--display-text)"/>
+<use href="#list-63" x="207" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="212" y="203" style="fill:var(--display-text)"/>
+<use href="#list-64" x="217" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="222" y="203" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="227" y="203" style="fill:var(--display-text)"/>
+<use href="#list-54" x="35" y="216" style="fill:var(--display-text)"/>
+<use href="#list-65" x="41" y="216" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="46" y="216" style="fill:var(--display-text)"/>
+<use href="#list-65" x="49" y="216" style="fill:var(--display-text)"/>
+<use href="#list-67" x="54" y="216" style="fill:var(--display-text)"/>
+<use href="#list-72" x="59" y="216" style="fill:var(--display-text)"/>
+<use href="#list-61" x="63" y="216" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="68" y="216" style="fill:var(--display-text)"/>
+<use href="#list-73" x="77" y="216" style="fill:var(--display-text)"/>
+<use href="#list-65" x="81" y="216" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="86" y="216" style="fill:var(--display-text)"/>
+<use href="#list-64" x="91" y="216" style="fill:var(--display-text)"/>
+<use href="#list-73" x="96" y="216" style="fill:var(--display-text)"/>
+<use href="#list-74" x="103" y="216" style="fill:var(--display-text)"/>
+<use href="#list-68" x="107" y="216" style="fill:var(--display-text)"/>
+<use href="#list-65" x="112" y="216" style="fill:var(--display-text)"/>
+<use href="#list-63" x="120" y="216" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="125" y="216" style="fill:var(--display-text)"/>
+<use href="#list-64" x="130" y="216" style="fill:var(--display-text)"/>
+<use href="#list-65" x="135" y="216" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="140" y="216" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="143" y="216" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="146" y="216" style="fill:var(--display-text)"/>
+<path style="fill:var(--lamp-on)" d="M26 219h3v3h-3z"/>
+<path style="fill:var(--lamp-off)" d="M31 219h3v3h-3z"/>
+<path style="fill:var(--display-edge-dark)" d="M20 236h254v1h-254zM20 237h1v13h-1z"/>
+<path style="fill:var(--display-edge-light)" d="M274 237h1v12h-1zM21 249h254v1h-254z"/>
+<path style="fill:var(--display-back)" d="M21 237h253v12h-253z"/>
+<use href="#led-2b" x="25" y="240" style="fill:var(--display-text)"/>
+<use href="#led-33" x="30" y="240" style="fill:var(--display-text)"/>
+<use href="#led-30" x="35" y="240" style="fill:var(--display-text)"/>
+<use href="#led-36" x="45" y="240" style="fill:var(--display-text)"/>
+<use href="#led-39" x="50" y="240" style="fill:var(--display-text)"/>
+<use href="#led-31" x="55" y="240" style="fill:var(--display-text)"/>
+<use href="#led-32" x="65" y="240" style="fill:var(--display-text)"/>
+<use href="#led-33" x="70" y="240" style="fill:var(--display-text)"/>
+<use href="#led-34" x="75" y="240" style="fill:var(--display-text)"/>
+<use href="#led-35" x="85" y="240" style="fill:var(--display-text)"/>
+<use href="#led-36" x="90" y="240" style="fill:var(--display-text)"/>
+<use href="#led-37" x="95" y="240" style="fill:var(--display-text)"/>
+<use href="#led-38" x="100" y="240" style="fill:var(--display-text)"/>
+<use href="#p-icon-clear" x="265" y="240" style="fill:var(--display-text)"/>
+<path style="fill:var(--button-face)" d="M21 268h41v17h-41z"/>
+<path style="fill:var(--button-edge)" d="M21 268h40v1h-40z"/>
+<path style="fill:var(--button-corner)" d="M61 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M21 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M22 269h38v1h-38zM22 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M60 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M61 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M59 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M60 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M61 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M23 282h36v1h-36zM22 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M23 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M24 283h36v1h-36z"/>
+<path style="fill:var(--button-corner)" d="M21 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M22 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M23 284h38v1h-38z"/>
+<use href="#led-43" x="27" y="274" style="fill:var(--button-text)"/>
+<use href="#led-41" x="32" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4e" x="37" y="274" style="fill:var(--button-text)"/>
+<use href="#led-43" x="42" y="274" style="fill:var(--button-text)"/>
+<use href="#led-45" x="47" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4c" x="52" y="274" style="fill:var(--button-text)"/>
+<path style="fill:var(--button-face)" d="M241 268h33v17h-33z"/>
+<path style="fill:var(--button-edge)" d="M241 268h32v1h-32z"/>
+<path style="fill:var(--button-corner)" d="M273 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M241 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M242 269h30v1h-30zM242 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M272 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M273 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M271 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M272 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M273 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M243 282h28v1h-28zM242 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M243 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M244 283h28v1h-28z"/>
+<path style="fill:var(--button-corner)" d="M241 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M242 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M243 284h30v1h-30z"/>
+<use href="#led-4e" x="247" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-45" x="252" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-58" x="257" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-54" x="262" y="274" style="fill:var(--button-text-disabled)"/>
+<rect x="100" y="8" width="94.5" height="28" rx="14" fill="#1c1c1e"/>
+<rect x="0" y="387" width="295" height="252" fill="#2a2a2d"/>
+<text x="147" y="513" fill="#b6b6bc" font-size="9" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">The keyboard of digits of iOS, dark</text>
+</svg></figure>
+<figure id="s4"><figcaption>S4. The code, empty<span>The first two lines are the text of this step.</span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 294.75 639.0" shape-rendering="crispEdges" role="img" aria-label="The code, empty" data-task="161,138">
+<use href="#window-main" x="10" y="45"/>
+<use href="#window-sign-in-top" x="10" y="161"/>
+<use href="#window-task-body" transform="translate(10 183) scale(1 106)"/>
+<use href="#window-task-bottom" x="10" y="289"/>
+<use href="#main-p4-ref"/>
+<path style="fill:var(--display-edge-dark)" d="M20 184h254v1h-254zM20 185h1v47h-1z"/>
+<path style="fill:var(--display-edge-light)" d="M274 185h1v46h-1zM21 231h254v1h-254z"/>
+<path style="fill:var(--display-back)" d="M21 185h253v46h-253z"/>
+<use href="#list-54" x="26" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="32" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="37" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="40" y="190" style="fill:var(--display-text)"/>
+<use href="#list-67" x="45" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="50" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="54" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="59" y="190" style="fill:var(--display-text)"/>
+<use href="#list-73" x="68" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="72" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="77" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="82" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="89" y="190" style="fill:var(--display-text)"/>
+<use href="#list-63" x="97" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="102" y="190" style="fill:var(--display-text)"/>
+<use href="#list-64" x="107" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="112" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="120" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="124" y="190" style="fill:var(--display-text)"/>
+<use href="#list-79" x="132" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="137" y="190" style="fill:var(--display-text)"/>
+<use href="#list-75" x="142" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="147" y="190" style="fill:var(--display-text)"/>
+<use href="#list-54" x="154" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="160" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="165" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="168" y="190" style="fill:var(--display-text)"/>
+<use href="#list-67" x="173" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="178" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="182" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="187" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="196" y="190" style="fill:var(--display-text)"/>
+<use href="#list-70" x="201" y="190" style="fill:var(--display-text)"/>
+<use href="#list-70" x="206" y="190" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="211" y="190" style="fill:var(--display-text)"/>
+<use href="#list-54" x="26" y="203" style="fill:var(--display-text)"/>
+<use href="#list-79" x="32" y="203" style="fill:var(--display-text)"/>
+<use href="#list-70" x="37" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="42" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="50" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="54" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="59" y="203" style="fill:var(--display-text)"/>
+<use href="#list-63" x="67" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="72" y="203" style="fill:var(--display-text)"/>
+<use href="#list-64" x="77" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="82" y="203" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="87" y="203" style="fill:var(--display-text)"/>
+<path style="fill:var(--field-edge-focus)" d="M20 236h255v14h-255z"/>
+<path style="fill:var(--display-back)" d="M21 237h253v12h-253z"/>
+<path style="fill:var(--display-text)" d="M24 239h1v8h-1z"/>
+<use href="#led-43" x="26" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-4f" x="31" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-44" x="36" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-45" x="41" y="240" style="fill:var(--display-text-dim)"/>
+<path style="fill:var(--button-face)" d="M21 268h41v17h-41z"/>
+<path style="fill:var(--button-edge)" d="M21 268h40v1h-40z"/>
+<path style="fill:var(--button-corner)" d="M61 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M21 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M22 269h38v1h-38zM22 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M60 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M61 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M59 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M60 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M61 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M23 282h36v1h-36zM22 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M23 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M24 283h36v1h-36z"/>
+<path style="fill:var(--button-corner)" d="M21 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M22 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M23 284h38v1h-38z"/>
+<use href="#led-43" x="27" y="274" style="fill:var(--button-text)"/>
+<use href="#led-41" x="32" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4e" x="37" y="274" style="fill:var(--button-text)"/>
+<use href="#led-43" x="42" y="274" style="fill:var(--button-text)"/>
+<use href="#led-45" x="47" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4c" x="52" y="274" style="fill:var(--button-text)"/>
+<path style="fill:var(--button-face)" d="M241 268h33v17h-33z"/>
+<path style="fill:var(--button-edge)" d="M241 268h32v1h-32z"/>
+<path style="fill:var(--button-corner)" d="M273 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M241 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M242 269h30v1h-30zM242 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M272 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M273 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M271 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M272 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M273 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M243 282h28v1h-28zM242 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M243 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M244 283h28v1h-28z"/>
+<path style="fill:var(--button-corner)" d="M241 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M242 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M243 284h30v1h-30z"/>
+<use href="#led-4e" x="247" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-45" x="252" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-58" x="257" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-54" x="262" y="274" style="fill:var(--button-text-disabled)"/>
+<rect x="100" y="8" width="94.5" height="28" rx="14" fill="#1c1c1e"/>
+<rect x="0" y="387" width="295" height="252" fill="#2a2a2d"/>
+<text x="147" y="513" fill="#b6b6bc" font-size="9" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">The keyboard of digits of iOS, dark</text>
+</svg></figure>
+<figure id="s5"><figcaption>S5. The code, with a text<span></span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 294.75 639.0" shape-rendering="crispEdges" role="img" aria-label="The code, with a text" data-task="161,138">
+<use href="#window-main" x="10" y="45"/>
+<use href="#window-sign-in-top" x="10" y="161"/>
+<use href="#window-task-body" transform="translate(10 183) scale(1 106)"/>
+<use href="#window-task-bottom" x="10" y="289"/>
+<use href="#main-p4-ref"/>
+<path style="fill:var(--display-edge-dark)" d="M20 184h254v1h-254zM20 185h1v47h-1z"/>
+<path style="fill:var(--display-edge-light)" d="M274 185h1v46h-1zM21 231h254v1h-254z"/>
+<path style="fill:var(--display-back)" d="M21 185h253v46h-253z"/>
+<use href="#list-54" x="26" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="32" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="37" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="40" y="190" style="fill:var(--display-text)"/>
+<use href="#list-67" x="45" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="50" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="54" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="59" y="190" style="fill:var(--display-text)"/>
+<use href="#list-73" x="68" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="72" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="77" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="82" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="89" y="190" style="fill:var(--display-text)"/>
+<use href="#list-63" x="97" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="102" y="190" style="fill:var(--display-text)"/>
+<use href="#list-64" x="107" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="112" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="120" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="124" y="190" style="fill:var(--display-text)"/>
+<use href="#list-79" x="132" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="137" y="190" style="fill:var(--display-text)"/>
+<use href="#list-75" x="142" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="147" y="190" style="fill:var(--display-text)"/>
+<use href="#list-54" x="154" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="160" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="165" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="168" y="190" style="fill:var(--display-text)"/>
+<use href="#list-67" x="173" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="178" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="182" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="187" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="196" y="190" style="fill:var(--display-text)"/>
+<use href="#list-70" x="201" y="190" style="fill:var(--display-text)"/>
+<use href="#list-70" x="206" y="190" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="211" y="190" style="fill:var(--display-text)"/>
+<use href="#list-54" x="26" y="203" style="fill:var(--display-text)"/>
+<use href="#list-79" x="32" y="203" style="fill:var(--display-text)"/>
+<use href="#list-70" x="37" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="42" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="50" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="54" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="59" y="203" style="fill:var(--display-text)"/>
+<use href="#list-63" x="67" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="72" y="203" style="fill:var(--display-text)"/>
+<use href="#list-64" x="77" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="82" y="203" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="87" y="203" style="fill:var(--display-text)"/>
+<path style="fill:var(--field-edge-focus)" d="M20 236h255v14h-255z"/>
+<path style="fill:var(--display-back)" d="M21 237h253v12h-253z"/>
+<use href="#led-31" x="25" y="240" style="fill:var(--display-text)"/>
+<use href="#led-32" x="30" y="240" style="fill:var(--display-text)"/>
+<use href="#led-33" x="35" y="240" style="fill:var(--display-text)"/>
+<use href="#led-34" x="40" y="240" style="fill:var(--display-text)"/>
+<use href="#led-35" x="45" y="240" style="fill:var(--display-text)"/>
+<path style="fill:var(--display-text)" d="M50 239h1v8h-1z"/>
+<use href="#p-icon-clear" x="265" y="240" style="fill:var(--display-text)"/>
+<path style="fill:var(--button-face)" d="M21 268h41v17h-41z"/>
+<path style="fill:var(--button-edge)" d="M21 268h40v1h-40z"/>
+<path style="fill:var(--button-corner)" d="M61 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M21 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M22 269h38v1h-38zM22 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M60 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M61 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M59 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M60 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M61 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M23 282h36v1h-36zM22 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M23 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M24 283h36v1h-36z"/>
+<path style="fill:var(--button-corner)" d="M21 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M22 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M23 284h38v1h-38z"/>
+<use href="#led-43" x="27" y="274" style="fill:var(--button-text)"/>
+<use href="#led-41" x="32" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4e" x="37" y="274" style="fill:var(--button-text)"/>
+<use href="#led-43" x="42" y="274" style="fill:var(--button-text)"/>
+<use href="#led-45" x="47" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4c" x="52" y="274" style="fill:var(--button-text)"/>
+<path style="fill:var(--button-face)" d="M241 268h33v17h-33z"/>
+<path style="fill:var(--button-edge)" d="M241 268h32v1h-32z"/>
+<path style="fill:var(--button-corner)" d="M273 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M241 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M242 269h30v1h-30zM242 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M272 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M273 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M271 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M272 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M273 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M243 282h28v1h-28zM242 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M243 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M244 283h28v1h-28z"/>
+<path style="fill:var(--button-corner)" d="M241 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M242 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M243 284h30v1h-30z"/>
+<use href="#led-4e" x="247" y="274" style="fill:var(--button-text)"/>
+<use href="#led-45" x="252" y="274" style="fill:var(--button-text)"/>
+<use href="#led-58" x="257" y="274" style="fill:var(--button-text)"/>
+<use href="#led-54" x="262" y="274" style="fill:var(--button-text)"/>
+<rect x="100" y="8" width="94.5" height="28" rx="14" fill="#1c1c1e"/>
+<rect x="0" y="387" width="295" height="252" fill="#2a2a2d"/>
+<text x="147" y="513" fill="#b6b6bc" font-size="9" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">The keyboard of digits of iOS, dark</text>
+</svg></figure>
+<figure id="s6"><figcaption>S6. The code, busy<span></span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 294.75 639.0" shape-rendering="crispEdges" role="img" aria-label="The code, busy" data-task="161,138">
+<use href="#window-main" x="10" y="45"/>
+<use href="#window-sign-in-top" x="10" y="161"/>
+<use href="#window-task-body" transform="translate(10 183) scale(1 106)"/>
+<use href="#window-task-bottom" x="10" y="289"/>
+<use href="#main-p4-ref"/>
+<path style="fill:var(--display-edge-dark)" d="M20 184h254v1h-254zM20 185h1v47h-1z"/>
+<path style="fill:var(--display-edge-light)" d="M274 185h1v46h-1zM21 231h254v1h-254z"/>
+<path style="fill:var(--display-back)" d="M21 185h253v46h-253z"/>
+<use href="#list-54" x="26" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="32" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="37" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="40" y="190" style="fill:var(--display-text)"/>
+<use href="#list-67" x="45" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="50" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="54" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="59" y="190" style="fill:var(--display-text)"/>
+<use href="#list-73" x="68" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="72" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="77" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="82" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="89" y="190" style="fill:var(--display-text)"/>
+<use href="#list-63" x="97" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="102" y="190" style="fill:var(--display-text)"/>
+<use href="#list-64" x="107" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="112" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="120" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="124" y="190" style="fill:var(--display-text)"/>
+<use href="#list-79" x="132" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="137" y="190" style="fill:var(--display-text)"/>
+<use href="#list-75" x="142" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="147" y="190" style="fill:var(--display-text)"/>
+<use href="#list-54" x="154" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="160" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="165" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="168" y="190" style="fill:var(--display-text)"/>
+<use href="#list-67" x="173" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="178" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="182" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="187" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="196" y="190" style="fill:var(--display-text)"/>
+<use href="#list-70" x="201" y="190" style="fill:var(--display-text)"/>
+<use href="#list-70" x="206" y="190" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="211" y="190" style="fill:var(--display-text)"/>
+<use href="#list-54" x="26" y="203" style="fill:var(--display-text)"/>
+<use href="#list-79" x="32" y="203" style="fill:var(--display-text)"/>
+<use href="#list-70" x="37" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="42" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="50" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="54" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="59" y="203" style="fill:var(--display-text)"/>
+<use href="#list-63" x="67" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="72" y="203" style="fill:var(--display-text)"/>
+<use href="#list-64" x="77" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="82" y="203" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="87" y="203" style="fill:var(--display-text)"/>
+<use href="#list-54" x="35" y="216" style="fill:var(--display-text)"/>
+<use href="#list-65" x="41" y="216" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="46" y="216" style="fill:var(--display-text)"/>
+<use href="#list-65" x="49" y="216" style="fill:var(--display-text)"/>
+<use href="#list-67" x="54" y="216" style="fill:var(--display-text)"/>
+<use href="#list-72" x="59" y="216" style="fill:var(--display-text)"/>
+<use href="#list-61" x="63" y="216" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="68" y="216" style="fill:var(--display-text)"/>
+<use href="#list-72" x="77" y="216" style="fill:var(--display-text)"/>
+<use href="#list-65" x="81" y="216" style="fill:var(--display-text)"/>
+<use href="#list-61" x="86" y="216" style="fill:var(--display-text)"/>
+<use href="#list-64" x="91" y="216" style="fill:var(--display-text)"/>
+<use href="#list-73" x="96" y="216" style="fill:var(--display-text)"/>
+<use href="#list-74" x="103" y="216" style="fill:var(--display-text)"/>
+<use href="#list-68" x="107" y="216" style="fill:var(--display-text)"/>
+<use href="#list-65" x="112" y="216" style="fill:var(--display-text)"/>
+<use href="#list-63" x="120" y="216" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="125" y="216" style="fill:var(--display-text)"/>
+<use href="#list-64" x="130" y="216" style="fill:var(--display-text)"/>
+<use href="#list-65" x="135" y="216" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="140" y="216" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="143" y="216" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="146" y="216" style="fill:var(--display-text)"/>
+<path style="fill:var(--lamp-on)" d="M26 219h3v3h-3z"/>
+<path style="fill:var(--lamp-off)" d="M31 219h3v3h-3z"/>
+<path style="fill:var(--display-edge-dark)" d="M20 236h254v1h-254zM20 237h1v13h-1z"/>
+<path style="fill:var(--display-edge-light)" d="M274 237h1v12h-1zM21 249h254v1h-254z"/>
+<path style="fill:var(--display-back)" d="M21 237h253v12h-253z"/>
+<use href="#led-31" x="25" y="240" style="fill:var(--display-text)"/>
+<use href="#led-32" x="30" y="240" style="fill:var(--display-text)"/>
+<use href="#led-33" x="35" y="240" style="fill:var(--display-text)"/>
+<use href="#led-34" x="40" y="240" style="fill:var(--display-text)"/>
+<use href="#led-35" x="45" y="240" style="fill:var(--display-text)"/>
+<use href="#p-icon-clear" x="265" y="240" style="fill:var(--display-text)"/>
+<path style="fill:var(--button-face)" d="M21 268h41v17h-41z"/>
+<path style="fill:var(--button-edge)" d="M21 268h40v1h-40z"/>
+<path style="fill:var(--button-corner)" d="M61 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M21 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M22 269h38v1h-38zM22 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M60 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M61 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M59 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M60 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M61 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M23 282h36v1h-36zM22 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M23 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M24 283h36v1h-36z"/>
+<path style="fill:var(--button-corner)" d="M21 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M22 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M23 284h38v1h-38z"/>
+<use href="#led-43" x="27" y="274" style="fill:var(--button-text)"/>
+<use href="#led-41" x="32" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4e" x="37" y="274" style="fill:var(--button-text)"/>
+<use href="#led-43" x="42" y="274" style="fill:var(--button-text)"/>
+<use href="#led-45" x="47" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4c" x="52" y="274" style="fill:var(--button-text)"/>
+<path style="fill:var(--button-face)" d="M241 268h33v17h-33z"/>
+<path style="fill:var(--button-edge)" d="M241 268h32v1h-32z"/>
+<path style="fill:var(--button-corner)" d="M273 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M241 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M242 269h30v1h-30zM242 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M272 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M273 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M271 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M272 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M273 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M243 282h28v1h-28zM242 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M243 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M244 283h28v1h-28z"/>
+<path style="fill:var(--button-corner)" d="M241 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M242 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M243 284h30v1h-30z"/>
+<use href="#led-4e" x="247" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-45" x="252" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-58" x="257" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-54" x="262" y="274" style="fill:var(--button-text-disabled)"/>
+<rect x="100" y="8" width="94.5" height="28" rx="14" fill="#1c1c1e"/>
+<rect x="0" y="387" width="295" height="252" fill="#2a2a2d"/>
+<text x="147" y="513" fill="#b6b6bc" font-size="9" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">The keyboard of digits of iOS, dark</text>
+</svg></figure>
+<figure id="s7"><figcaption>S7. The two-step password, empty<span>The second line is the hint that the source gives. The action that goes on is Sign in.</span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 294.75 639.0" shape-rendering="crispEdges" role="img" aria-label="The two-step password, empty" data-task="161,138">
+<use href="#window-main" x="10" y="45"/>
+<use href="#window-sign-in-top" x="10" y="161"/>
+<use href="#window-task-body" transform="translate(10 183) scale(1 106)"/>
+<use href="#window-task-bottom" x="10" y="289"/>
+<use href="#main-p4-ref"/>
+<path style="fill:var(--display-edge-dark)" d="M20 184h254v1h-254zM20 185h1v47h-1z"/>
+<path style="fill:var(--display-edge-light)" d="M274 185h1v46h-1zM21 231h254v1h-254z"/>
+<path style="fill:var(--display-back)" d="M21 185h253v46h-253z"/>
+<use href="#list-59" x="26" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="32" y="190" style="fill:var(--display-text)"/>
+<use href="#list-75" x="37" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="42" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="49" y="190" style="fill:var(--display-text)"/>
+<use href="#list-63" x="54" y="190" style="fill:var(--display-text)"/>
+<use href="#list-63" x="59" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="64" y="190" style="fill:var(--display-text)"/>
+<use href="#list-75" x="69" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="74" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="79" y="190" style="fill:var(--display-text)"/>
+<use href="#list-68" x="86" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="91" y="190" style="fill:var(--display-text)"/>
+<use href="#list-73" x="96" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="103" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="111" y="190" style="fill:var(--display-text)"/>
+<use href="#list-77" x="115" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="121" y="190" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="126" y="190" style="fill:var(--display-text)"/>
+<use href="#list-73" x="130" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="134" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="138" y="190" style="fill:var(--display-text)"/>
+<use href="#list-70" x="143" y="190" style="fill:var(--display-text)"/>
+<use href="#list-70" x="151" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="156" y="190" style="fill:var(--display-text)"/>
+<use href="#list-73" x="161" y="190" style="fill:var(--display-text)"/>
+<use href="#list-73" x="165" y="190" style="fill:var(--display-text)"/>
+<use href="#list-77" x="169" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="175" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="180" y="190" style="fill:var(--display-text)"/>
+<use href="#list-64" x="184" y="190" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="189" y="190" style="fill:var(--display-text)"/>
+<use href="#list-48" x="26" y="203" style="fill:var(--display-text)"/>
+<use href="#list-69" x="32" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="35" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="40" y="203" style="fill:var(--display-text)"/>
+<use href="#list-3a" x="44" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="50" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="54" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="59" y="203" style="fill:var(--display-text)"/>
+<use href="#list-73" x="67" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="71" y="203" style="fill:var(--display-text)"/>
+<use href="#list-69" x="76" y="203" style="fill:var(--display-text)"/>
+<use href="#list-70" x="79" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="87" y="203" style="fill:var(--display-text)"/>
+<use href="#list-66" x="92" y="203" style="fill:var(--display-text)"/>
+<use href="#list-43" x="99" y="203" style="fill:var(--display-text)"/>
+<use href="#list-61" x="105" y="203" style="fill:var(--display-text)"/>
+<use href="#list-70" x="110" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="115" y="203" style="fill:var(--display-text)"/>
+<use href="#list-61" x="119" y="203" style="fill:var(--display-text)"/>
+<use href="#list-69" x="124" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="127" y="203" style="fill:var(--display-text)"/>
+<use href="#list-4c" x="135" y="203" style="fill:var(--display-text)"/>
+<use href="#list-61" x="140" y="203" style="fill:var(--display-text)"/>
+<use href="#list-72" x="145" y="203" style="fill:var(--display-text)"/>
+<use href="#list-73" x="149" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="153" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="158" y="203" style="fill:var(--display-text)"/>
+<path style="fill:var(--field-edge-focus)" d="M20 236h255v14h-255z"/>
+<path style="fill:var(--display-back)" d="M21 237h253v12h-253z"/>
+<path style="fill:var(--display-text)" d="M24 239h1v8h-1z"/>
+<use href="#led-50" x="26" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-41" x="31" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-53" x="36" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-53" x="41" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-57" x="46" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-4f" x="52" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-52" x="57" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-44" x="62" y="240" style="fill:var(--display-text-dim)"/>
+<path style="fill:var(--button-face)" d="M21 268h41v17h-41z"/>
+<path style="fill:var(--button-edge)" d="M21 268h40v1h-40z"/>
+<path style="fill:var(--button-corner)" d="M61 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M21 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M22 269h38v1h-38zM22 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M60 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M61 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M59 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M60 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M61 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M23 282h36v1h-36zM22 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M23 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M24 283h36v1h-36z"/>
+<path style="fill:var(--button-corner)" d="M21 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M22 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M23 284h38v1h-38z"/>
+<use href="#led-43" x="27" y="274" style="fill:var(--button-text)"/>
+<use href="#led-41" x="32" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4e" x="37" y="274" style="fill:var(--button-text)"/>
+<use href="#led-43" x="42" y="274" style="fill:var(--button-text)"/>
+<use href="#led-45" x="47" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4c" x="52" y="274" style="fill:var(--button-text)"/>
+<path style="fill:var(--button-face)" d="M232 268h42v17h-42z"/>
+<path style="fill:var(--button-edge)" d="M232 268h41v1h-41z"/>
+<path style="fill:var(--button-corner)" d="M273 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M232 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M233 269h39v1h-39zM233 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M272 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M273 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M271 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M272 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M273 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M234 282h37v1h-37zM233 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M234 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M235 283h37v1h-37z"/>
+<path style="fill:var(--button-corner)" d="M232 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M233 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M234 284h39v1h-39z"/>
+<use href="#led-53" x="238" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-49" x="243" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-47" x="247" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-4e" x="252" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-49" x="260" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-4e" x="264" y="274" style="fill:var(--button-text-disabled)"/>
+<rect x="100" y="8" width="94.5" height="28" rx="14" fill="#1c1c1e"/>
+<rect x="0" y="387" width="295" height="252" fill="#2a2a2d"/>
+<text x="147" y="513" fill="#b6b6bc" font-size="9" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">The keyboard of iOS, dark</text>
+</svg></figure>
+<figure id="s8"><figcaption>S8. The two-step password, with a text<span>The field hides its letters: a small square stands for each letter.</span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 294.75 639.0" shape-rendering="crispEdges" role="img" aria-label="The two-step password, with a text" data-task="161,138">
+<use href="#window-main" x="10" y="45"/>
+<use href="#window-sign-in-top" x="10" y="161"/>
+<use href="#window-task-body" transform="translate(10 183) scale(1 106)"/>
+<use href="#window-task-bottom" x="10" y="289"/>
+<use href="#main-p4-ref"/>
+<path style="fill:var(--display-edge-dark)" d="M20 184h254v1h-254zM20 185h1v47h-1z"/>
+<path style="fill:var(--display-edge-light)" d="M274 185h1v46h-1zM21 231h254v1h-254z"/>
+<path style="fill:var(--display-back)" d="M21 185h253v46h-253z"/>
+<use href="#list-59" x="26" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="32" y="190" style="fill:var(--display-text)"/>
+<use href="#list-75" x="37" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="42" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="49" y="190" style="fill:var(--display-text)"/>
+<use href="#list-63" x="54" y="190" style="fill:var(--display-text)"/>
+<use href="#list-63" x="59" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="64" y="190" style="fill:var(--display-text)"/>
+<use href="#list-75" x="69" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="74" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="79" y="190" style="fill:var(--display-text)"/>
+<use href="#list-68" x="86" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="91" y="190" style="fill:var(--display-text)"/>
+<use href="#list-73" x="96" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="103" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="111" y="190" style="fill:var(--display-text)"/>
+<use href="#list-77" x="115" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="121" y="190" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="126" y="190" style="fill:var(--display-text)"/>
+<use href="#list-73" x="130" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="134" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="138" y="190" style="fill:var(--display-text)"/>
+<use href="#list-70" x="143" y="190" style="fill:var(--display-text)"/>
+<use href="#list-70" x="151" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="156" y="190" style="fill:var(--display-text)"/>
+<use href="#list-73" x="161" y="190" style="fill:var(--display-text)"/>
+<use href="#list-73" x="165" y="190" style="fill:var(--display-text)"/>
+<use href="#list-77" x="169" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="175" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="180" y="190" style="fill:var(--display-text)"/>
+<use href="#list-64" x="184" y="190" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="189" y="190" style="fill:var(--display-text)"/>
+<use href="#list-48" x="26" y="203" style="fill:var(--display-text)"/>
+<use href="#list-69" x="32" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="35" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="40" y="203" style="fill:var(--display-text)"/>
+<use href="#list-3a" x="44" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="50" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="54" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="59" y="203" style="fill:var(--display-text)"/>
+<use href="#list-73" x="67" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="71" y="203" style="fill:var(--display-text)"/>
+<use href="#list-69" x="76" y="203" style="fill:var(--display-text)"/>
+<use href="#list-70" x="79" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="87" y="203" style="fill:var(--display-text)"/>
+<use href="#list-66" x="92" y="203" style="fill:var(--display-text)"/>
+<use href="#list-43" x="99" y="203" style="fill:var(--display-text)"/>
+<use href="#list-61" x="105" y="203" style="fill:var(--display-text)"/>
+<use href="#list-70" x="110" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="115" y="203" style="fill:var(--display-text)"/>
+<use href="#list-61" x="119" y="203" style="fill:var(--display-text)"/>
+<use href="#list-69" x="124" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="127" y="203" style="fill:var(--display-text)"/>
+<use href="#list-4c" x="135" y="203" style="fill:var(--display-text)"/>
+<use href="#list-61" x="140" y="203" style="fill:var(--display-text)"/>
+<use href="#list-72" x="145" y="203" style="fill:var(--display-text)"/>
+<use href="#list-73" x="149" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="153" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="158" y="203" style="fill:var(--display-text)"/>
+<path style="fill:var(--field-edge-focus)" d="M20 236h255v14h-255z"/>
+<path style="fill:var(--display-back)" d="M21 237h253v12h-253z"/>
+<path style="fill:var(--display-text)" d="M25 242h3v3h-3zM30 242h3v3h-3zM35 242h3v3h-3zM40 242h3v3h-3zM45 242h3v3h-3zM50 242h3v3h-3zM55 242h3v3h-3zM60 242h3v3h-3zM65 239h1v8h-1z"/>
+<use href="#p-icon-clear" x="265" y="240" style="fill:var(--display-text)"/>
+<path style="fill:var(--button-face)" d="M21 268h41v17h-41z"/>
+<path style="fill:var(--button-edge)" d="M21 268h40v1h-40z"/>
+<path style="fill:var(--button-corner)" d="M61 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M21 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M22 269h38v1h-38zM22 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M60 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M61 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M59 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M60 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M61 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M23 282h36v1h-36zM22 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M23 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M24 283h36v1h-36z"/>
+<path style="fill:var(--button-corner)" d="M21 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M22 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M23 284h38v1h-38z"/>
+<use href="#led-43" x="27" y="274" style="fill:var(--button-text)"/>
+<use href="#led-41" x="32" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4e" x="37" y="274" style="fill:var(--button-text)"/>
+<use href="#led-43" x="42" y="274" style="fill:var(--button-text)"/>
+<use href="#led-45" x="47" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4c" x="52" y="274" style="fill:var(--button-text)"/>
+<path style="fill:var(--button-face)" d="M232 268h42v17h-42z"/>
+<path style="fill:var(--button-edge)" d="M232 268h41v1h-41z"/>
+<path style="fill:var(--button-corner)" d="M273 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M232 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M233 269h39v1h-39zM233 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M272 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M273 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M271 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M272 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M273 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M234 282h37v1h-37zM233 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M234 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M235 283h37v1h-37z"/>
+<path style="fill:var(--button-corner)" d="M232 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M233 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M234 284h39v1h-39z"/>
+<use href="#led-53" x="238" y="274" style="fill:var(--button-text)"/>
+<use href="#led-49" x="243" y="274" style="fill:var(--button-text)"/>
+<use href="#led-47" x="247" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4e" x="252" y="274" style="fill:var(--button-text)"/>
+<use href="#led-49" x="260" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4e" x="264" y="274" style="fill:var(--button-text)"/>
+<rect x="100" y="8" width="94.5" height="28" rx="14" fill="#1c1c1e"/>
+<rect x="0" y="387" width="295" height="252" fill="#2a2a2d"/>
+<text x="147" y="513" fill="#b6b6bc" font-size="9" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">The keyboard of iOS, dark</text>
+</svg></figure>
+<figure id="s9"><figcaption>S9. The two-step password, busy<span></span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 294.75 639.0" shape-rendering="crispEdges" role="img" aria-label="The two-step password, busy" data-task="161,138">
+<use href="#window-main" x="10" y="45"/>
+<use href="#window-sign-in-top" x="10" y="161"/>
+<use href="#window-task-body" transform="translate(10 183) scale(1 106)"/>
+<use href="#window-task-bottom" x="10" y="289"/>
+<use href="#main-p4-ref"/>
+<path style="fill:var(--display-edge-dark)" d="M20 184h254v1h-254zM20 185h1v47h-1z"/>
+<path style="fill:var(--display-edge-light)" d="M274 185h1v46h-1zM21 231h254v1h-254z"/>
+<path style="fill:var(--display-back)" d="M21 185h253v46h-253z"/>
+<use href="#list-59" x="26" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="32" y="190" style="fill:var(--display-text)"/>
+<use href="#list-75" x="37" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="42" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="49" y="190" style="fill:var(--display-text)"/>
+<use href="#list-63" x="54" y="190" style="fill:var(--display-text)"/>
+<use href="#list-63" x="59" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="64" y="190" style="fill:var(--display-text)"/>
+<use href="#list-75" x="69" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="74" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="79" y="190" style="fill:var(--display-text)"/>
+<use href="#list-68" x="86" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="91" y="190" style="fill:var(--display-text)"/>
+<use href="#list-73" x="96" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="103" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="111" y="190" style="fill:var(--display-text)"/>
+<use href="#list-77" x="115" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="121" y="190" style="fill:var(--display-text)"/>
+<use href="#list-2d" x="126" y="190" style="fill:var(--display-text)"/>
+<use href="#list-73" x="130" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="134" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="138" y="190" style="fill:var(--display-text)"/>
+<use href="#list-70" x="143" y="190" style="fill:var(--display-text)"/>
+<use href="#list-70" x="151" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="156" y="190" style="fill:var(--display-text)"/>
+<use href="#list-73" x="161" y="190" style="fill:var(--display-text)"/>
+<use href="#list-73" x="165" y="190" style="fill:var(--display-text)"/>
+<use href="#list-77" x="169" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="175" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="180" y="190" style="fill:var(--display-text)"/>
+<use href="#list-64" x="184" y="190" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="189" y="190" style="fill:var(--display-text)"/>
+<use href="#list-48" x="26" y="203" style="fill:var(--display-text)"/>
+<use href="#list-69" x="32" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="35" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="40" y="203" style="fill:var(--display-text)"/>
+<use href="#list-3a" x="44" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="50" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="54" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="59" y="203" style="fill:var(--display-text)"/>
+<use href="#list-73" x="67" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="71" y="203" style="fill:var(--display-text)"/>
+<use href="#list-69" x="76" y="203" style="fill:var(--display-text)"/>
+<use href="#list-70" x="79" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="87" y="203" style="fill:var(--display-text)"/>
+<use href="#list-66" x="92" y="203" style="fill:var(--display-text)"/>
+<use href="#list-43" x="99" y="203" style="fill:var(--display-text)"/>
+<use href="#list-61" x="105" y="203" style="fill:var(--display-text)"/>
+<use href="#list-70" x="110" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="115" y="203" style="fill:var(--display-text)"/>
+<use href="#list-61" x="119" y="203" style="fill:var(--display-text)"/>
+<use href="#list-69" x="124" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="127" y="203" style="fill:var(--display-text)"/>
+<use href="#list-4c" x="135" y="203" style="fill:var(--display-text)"/>
+<use href="#list-61" x="140" y="203" style="fill:var(--display-text)"/>
+<use href="#list-72" x="145" y="203" style="fill:var(--display-text)"/>
+<use href="#list-73" x="149" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="153" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="158" y="203" style="fill:var(--display-text)"/>
+<use href="#list-54" x="35" y="216" style="fill:var(--display-text)"/>
+<use href="#list-65" x="41" y="216" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="46" y="216" style="fill:var(--display-text)"/>
+<use href="#list-65" x="49" y="216" style="fill:var(--display-text)"/>
+<use href="#list-67" x="54" y="216" style="fill:var(--display-text)"/>
+<use href="#list-72" x="59" y="216" style="fill:var(--display-text)"/>
+<use href="#list-61" x="63" y="216" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="68" y="216" style="fill:var(--display-text)"/>
+<use href="#list-72" x="77" y="216" style="fill:var(--display-text)"/>
+<use href="#list-65" x="81" y="216" style="fill:var(--display-text)"/>
+<use href="#list-61" x="86" y="216" style="fill:var(--display-text)"/>
+<use href="#list-64" x="91" y="216" style="fill:var(--display-text)"/>
+<use href="#list-73" x="96" y="216" style="fill:var(--display-text)"/>
+<use href="#list-74" x="103" y="216" style="fill:var(--display-text)"/>
+<use href="#list-68" x="107" y="216" style="fill:var(--display-text)"/>
+<use href="#list-65" x="112" y="216" style="fill:var(--display-text)"/>
+<use href="#list-70" x="120" y="216" style="fill:var(--display-text)"/>
+<use href="#list-61" x="125" y="216" style="fill:var(--display-text)"/>
+<use href="#list-73" x="130" y="216" style="fill:var(--display-text)"/>
+<use href="#list-73" x="134" y="216" style="fill:var(--display-text)"/>
+<use href="#list-77" x="138" y="216" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="144" y="216" style="fill:var(--display-text)"/>
+<use href="#list-72" x="149" y="216" style="fill:var(--display-text)"/>
+<use href="#list-64" x="153" y="216" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="158" y="216" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="161" y="216" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="164" y="216" style="fill:var(--display-text)"/>
+<path style="fill:var(--lamp-on)" d="M26 219h3v3h-3z"/>
+<path style="fill:var(--lamp-off)" d="M31 219h3v3h-3z"/>
+<path style="fill:var(--display-edge-dark)" d="M20 236h254v1h-254zM20 237h1v13h-1z"/>
+<path style="fill:var(--display-edge-light)" d="M274 237h1v12h-1zM21 249h254v1h-254z"/>
+<path style="fill:var(--display-back)" d="M21 237h253v12h-253z"/>
+<path style="fill:var(--display-text)" d="M25 242h3v3h-3zM30 242h3v3h-3zM35 242h3v3h-3zM40 242h3v3h-3zM45 242h3v3h-3zM50 242h3v3h-3zM55 242h3v3h-3zM60 242h3v3h-3z"/>
+<use href="#p-icon-clear" x="265" y="240" style="fill:var(--display-text)"/>
+<path style="fill:var(--button-face)" d="M21 268h41v17h-41z"/>
+<path style="fill:var(--button-edge)" d="M21 268h40v1h-40z"/>
+<path style="fill:var(--button-corner)" d="M61 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M21 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M22 269h38v1h-38zM22 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M60 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M61 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M59 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M60 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M61 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M23 282h36v1h-36zM22 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M23 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M24 283h36v1h-36z"/>
+<path style="fill:var(--button-corner)" d="M21 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M22 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M23 284h38v1h-38z"/>
+<use href="#led-43" x="27" y="274" style="fill:var(--button-text)"/>
+<use href="#led-41" x="32" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4e" x="37" y="274" style="fill:var(--button-text)"/>
+<use href="#led-43" x="42" y="274" style="fill:var(--button-text)"/>
+<use href="#led-45" x="47" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4c" x="52" y="274" style="fill:var(--button-text)"/>
+<path style="fill:var(--button-face)" d="M232 268h42v17h-42z"/>
+<path style="fill:var(--button-edge)" d="M232 268h41v1h-41z"/>
+<path style="fill:var(--button-corner)" d="M273 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M232 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M233 269h39v1h-39zM233 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M272 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M273 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M271 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M272 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M273 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M234 282h37v1h-37zM233 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M234 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M235 283h37v1h-37z"/>
+<path style="fill:var(--button-corner)" d="M232 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M233 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M234 284h39v1h-39z"/>
+<use href="#led-53" x="238" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-49" x="243" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-47" x="247" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-4e" x="252" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-49" x="260" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-4e" x="264" y="274" style="fill:var(--button-text-disabled)"/>
+<rect x="100" y="8" width="94.5" height="28" rx="14" fill="#1c1c1e"/>
+<rect x="0" y="387" width="295" height="252" fill="#2a2a2d"/>
+<text x="147" y="513" fill="#b6b6bc" font-size="9" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">The keyboard of iOS, dark</text>
+</svg></figure>
+<figure id="s10"><figcaption>S10. A wrong value<span>The third line names the field, in the warn color. The step stays, with its text.</span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 294.75 639.0" shape-rendering="crispEdges" role="img" aria-label="A wrong value" data-task="161,138">
+<use href="#window-main" x="10" y="45"/>
+<use href="#window-sign-in-top" x="10" y="161"/>
+<use href="#window-task-body" transform="translate(10 183) scale(1 106)"/>
+<use href="#window-task-bottom" x="10" y="289"/>
+<use href="#main-p4-ref"/>
+<path style="fill:var(--display-edge-dark)" d="M20 184h254v1h-254zM20 185h1v47h-1z"/>
+<path style="fill:var(--display-edge-light)" d="M274 185h1v46h-1zM21 231h254v1h-254z"/>
+<path style="fill:var(--display-back)" d="M21 185h253v46h-253z"/>
+<use href="#list-54" x="26" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="32" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="37" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="40" y="190" style="fill:var(--display-text)"/>
+<use href="#list-67" x="45" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="50" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="54" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="59" y="190" style="fill:var(--display-text)"/>
+<use href="#list-73" x="68" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="72" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="77" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="82" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="89" y="190" style="fill:var(--display-text)"/>
+<use href="#list-63" x="97" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="102" y="190" style="fill:var(--display-text)"/>
+<use href="#list-64" x="107" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="112" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="120" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="124" y="190" style="fill:var(--display-text)"/>
+<use href="#list-79" x="132" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="137" y="190" style="fill:var(--display-text)"/>
+<use href="#list-75" x="142" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="147" y="190" style="fill:var(--display-text)"/>
+<use href="#list-54" x="154" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="160" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="165" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="168" y="190" style="fill:var(--display-text)"/>
+<use href="#list-67" x="173" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="178" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="182" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="187" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="196" y="190" style="fill:var(--display-text)"/>
+<use href="#list-70" x="201" y="190" style="fill:var(--display-text)"/>
+<use href="#list-70" x="206" y="190" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="211" y="190" style="fill:var(--display-text)"/>
+<use href="#list-54" x="26" y="203" style="fill:var(--display-text)"/>
+<use href="#list-79" x="32" y="203" style="fill:var(--display-text)"/>
+<use href="#list-70" x="37" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="42" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="50" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="54" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="59" y="203" style="fill:var(--display-text)"/>
+<use href="#list-63" x="67" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="72" y="203" style="fill:var(--display-text)"/>
+<use href="#list-64" x="77" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="82" y="203" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="87" y="203" style="fill:var(--display-text)"/>
+<use href="#list-54" x="26" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-68" x="32" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-65" x="37" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-63" x="45" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-6f" x="50" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-64" x="55" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-65" x="60" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-69" x="68" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-73" x="71" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-77" x="78" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-72" x="84" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-6f" x="88" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-6e" x="93" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-67" x="98" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-2e" x="103" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-54" x="109" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-79" x="115" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-70" x="120" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-65" x="125" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-69" x="133" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-74" x="136" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-61" x="143" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-67" x="148" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-61" x="153" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-69" x="158" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-6e" x="161" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-2e" x="166" y="216" style="fill:var(--display-text-warn)"/>
+<path style="fill:var(--field-edge-focus)" d="M20 236h255v14h-255z"/>
+<path style="fill:var(--display-back)" d="M21 237h253v12h-253z"/>
+<use href="#led-31" x="25" y="240" style="fill:var(--display-text)"/>
+<use href="#led-32" x="30" y="240" style="fill:var(--display-text)"/>
+<use href="#led-33" x="35" y="240" style="fill:var(--display-text)"/>
+<use href="#led-34" x="40" y="240" style="fill:var(--display-text)"/>
+<use href="#led-35" x="45" y="240" style="fill:var(--display-text)"/>
+<path style="fill:var(--display-text)" d="M50 239h1v8h-1z"/>
+<use href="#p-icon-clear" x="265" y="240" style="fill:var(--display-text)"/>
+<path style="fill:var(--button-face)" d="M21 268h41v17h-41z"/>
+<path style="fill:var(--button-edge)" d="M21 268h40v1h-40z"/>
+<path style="fill:var(--button-corner)" d="M61 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M21 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M22 269h38v1h-38zM22 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M60 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M61 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M59 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M60 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M61 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M23 282h36v1h-36zM22 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M23 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M24 283h36v1h-36z"/>
+<path style="fill:var(--button-corner)" d="M21 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M22 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M23 284h38v1h-38z"/>
+<use href="#led-43" x="27" y="274" style="fill:var(--button-text)"/>
+<use href="#led-41" x="32" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4e" x="37" y="274" style="fill:var(--button-text)"/>
+<use href="#led-43" x="42" y="274" style="fill:var(--button-text)"/>
+<use href="#led-45" x="47" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4c" x="52" y="274" style="fill:var(--button-text)"/>
+<path style="fill:var(--button-face)" d="M241 268h33v17h-33z"/>
+<path style="fill:var(--button-edge)" d="M241 268h32v1h-32z"/>
+<path style="fill:var(--button-corner)" d="M273 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M241 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M242 269h30v1h-30zM242 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M272 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M273 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M271 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M272 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M273 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M243 282h28v1h-28zM242 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M243 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M244 283h28v1h-28z"/>
+<path style="fill:var(--button-corner)" d="M241 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M242 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M243 284h30v1h-30z"/>
+<use href="#led-4e" x="247" y="274" style="fill:var(--button-text)"/>
+<use href="#led-45" x="252" y="274" style="fill:var(--button-text)"/>
+<use href="#led-58" x="257" y="274" style="fill:var(--button-text)"/>
+<use href="#led-54" x="262" y="274" style="fill:var(--button-text)"/>
+<rect x="100" y="8" width="94.5" height="28" rx="14" fill="#1c1c1e"/>
+<rect x="0" y="387" width="295" height="252" fill="#2a2a2d"/>
+<text x="147" y="513" fill="#b6b6bc" font-size="9" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">The keyboard of digits of iOS, dark</text>
+</svg></figure>
+<figure id="s11"><figcaption>S11. A wait that the source asks for<span>The third line gives the wait. The action that goes on is disabled until the wait ends.</span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 294.75 639.0" shape-rendering="crispEdges" role="img" aria-label="A wait that the source asks for" data-task="161,138">
+<use href="#window-main" x="10" y="45"/>
+<use href="#window-sign-in-top" x="10" y="161"/>
+<use href="#window-task-body" transform="translate(10 183) scale(1 106)"/>
+<use href="#window-task-bottom" x="10" y="289"/>
+<use href="#main-p4-ref"/>
+<path style="fill:var(--display-edge-dark)" d="M20 184h254v1h-254zM20 185h1v47h-1z"/>
+<path style="fill:var(--display-edge-light)" d="M274 185h1v46h-1zM21 231h254v1h-254z"/>
+<path style="fill:var(--display-back)" d="M21 185h253v46h-253z"/>
+<use href="#list-53" x="26" y="190" style="fill:var(--display-text)"/>
+<use href="#list-69" x="32" y="190" style="fill:var(--display-text)"/>
+<use href="#list-67" x="35" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="40" y="190" style="fill:var(--display-text)"/>
+<use href="#list-69" x="48" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="51" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="59" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="63" y="190" style="fill:var(--display-text)"/>
+<use href="#list-54" x="71" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="77" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="82" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="85" y="190" style="fill:var(--display-text)"/>
+<use href="#list-67" x="90" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="95" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="99" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="104" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="113" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="117" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="125" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="129" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="134" y="190" style="fill:var(--display-text)"/>
+<use href="#list-64" x="139" y="190" style="fill:var(--display-text)"/>
+<use href="#list-79" x="147" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="152" y="190" style="fill:var(--display-text)"/>
+<use href="#list-75" x="157" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="162" y="190" style="fill:var(--display-text)"/>
+<use href="#list-62" x="169" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="174" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="179" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6b" x="184" y="190" style="fill:var(--display-text)"/>
+<use href="#list-73" x="189" y="190" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="193" y="190" style="fill:var(--display-text)"/>
+<use href="#list-54" x="26" y="203" style="fill:var(--display-text)"/>
+<use href="#list-79" x="32" y="203" style="fill:var(--display-text)"/>
+<use href="#list-70" x="37" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="42" y="203" style="fill:var(--display-text)"/>
+<use href="#list-79" x="50" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="55" y="203" style="fill:var(--display-text)"/>
+<use href="#list-75" x="60" y="203" style="fill:var(--display-text)"/>
+<use href="#list-72" x="65" y="203" style="fill:var(--display-text)"/>
+<use href="#list-70" x="72" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="77" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="82" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="87" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="92" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="100" y="203" style="fill:var(--display-text)"/>
+<use href="#list-75" x="105" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="110" y="203" style="fill:var(--display-text)"/>
+<use href="#list-62" x="116" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="121" y="203" style="fill:var(--display-text)"/>
+<use href="#list-72" x="126" y="203" style="fill:var(--display-text)"/>
+<use href="#list-77" x="133" y="203" style="fill:var(--display-text)"/>
+<use href="#list-69" x="139" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="142" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="146" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="154" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="158" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="163" y="203" style="fill:var(--display-text)"/>
+<use href="#list-63" x="171" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="176" y="203" style="fill:var(--display-text)"/>
+<use href="#list-75" x="181" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="186" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="191" y="203" style="fill:var(--display-text)"/>
+<use href="#list-72" x="195" y="203" style="fill:var(--display-text)"/>
+<use href="#list-79" x="199" y="203" style="fill:var(--display-text)"/>
+<use href="#list-63" x="207" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="212" y="203" style="fill:var(--display-text)"/>
+<use href="#list-64" x="217" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="222" y="203" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="227" y="203" style="fill:var(--display-text)"/>
+<use href="#list-54" x="26" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-65" x="32" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-6c" x="37" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-65" x="40" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-67" x="45" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-72" x="50" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-61" x="54" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-6d" x="59" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-61" x="68" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-73" x="73" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-6b" x="77" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-73" x="82" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-74" x="89" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-6f" x="93" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-77" x="101" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-61" x="107" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-69" x="112" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-74" x="115" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-34" x="122" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-6d" x="131" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-69" x="137" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-6e" x="140" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-75" x="145" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-74" x="150" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-65" x="154" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-73" x="159" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-2e" x="163" y="216" style="fill:var(--display-text-warn)"/>
+<path style="fill:var(--field-edge-focus)" d="M20 236h255v14h-255z"/>
+<path style="fill:var(--display-back)" d="M21 237h253v12h-253z"/>
+<use href="#led-2b" x="25" y="240" style="fill:var(--display-text)"/>
+<use href="#led-33" x="30" y="240" style="fill:var(--display-text)"/>
+<use href="#led-30" x="35" y="240" style="fill:var(--display-text)"/>
+<use href="#led-36" x="45" y="240" style="fill:var(--display-text)"/>
+<use href="#led-39" x="50" y="240" style="fill:var(--display-text)"/>
+<use href="#led-31" x="55" y="240" style="fill:var(--display-text)"/>
+<use href="#led-32" x="65" y="240" style="fill:var(--display-text)"/>
+<use href="#led-33" x="70" y="240" style="fill:var(--display-text)"/>
+<use href="#led-34" x="75" y="240" style="fill:var(--display-text)"/>
+<use href="#led-35" x="85" y="240" style="fill:var(--display-text)"/>
+<use href="#led-36" x="90" y="240" style="fill:var(--display-text)"/>
+<use href="#led-37" x="95" y="240" style="fill:var(--display-text)"/>
+<use href="#led-38" x="100" y="240" style="fill:var(--display-text)"/>
+<path style="fill:var(--display-text)" d="M105 239h1v8h-1z"/>
+<use href="#p-icon-clear" x="265" y="240" style="fill:var(--display-text)"/>
+<path style="fill:var(--button-face)" d="M21 268h41v17h-41z"/>
+<path style="fill:var(--button-edge)" d="M21 268h40v1h-40z"/>
+<path style="fill:var(--button-corner)" d="M61 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M21 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M22 269h38v1h-38zM22 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M60 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M61 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M59 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M60 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M61 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M23 282h36v1h-36zM22 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M23 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M24 283h36v1h-36z"/>
+<path style="fill:var(--button-corner)" d="M21 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M22 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M23 284h38v1h-38z"/>
+<use href="#led-43" x="27" y="274" style="fill:var(--button-text)"/>
+<use href="#led-41" x="32" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4e" x="37" y="274" style="fill:var(--button-text)"/>
+<use href="#led-43" x="42" y="274" style="fill:var(--button-text)"/>
+<use href="#led-45" x="47" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4c" x="52" y="274" style="fill:var(--button-text)"/>
+<path style="fill:var(--button-face)" d="M241 268h33v17h-33z"/>
+<path style="fill:var(--button-edge)" d="M241 268h32v1h-32z"/>
+<path style="fill:var(--button-corner)" d="M273 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M241 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M242 269h30v1h-30zM242 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M272 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M273 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M271 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M272 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M273 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M243 282h28v1h-28zM242 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M243 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M244 283h28v1h-28z"/>
+<path style="fill:var(--button-corner)" d="M241 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M242 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M243 284h30v1h-30z"/>
+<use href="#led-4e" x="247" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-45" x="252" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-58" x="257" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-54" x="262" y="274" style="fill:var(--button-text-disabled)"/>
+<rect x="100" y="8" width="94.5" height="28" rx="14" fill="#1c1c1e"/>
+<rect x="0" y="387" width="295" height="252" fill="#2a2a2d"/>
+<text x="147" y="513" fill="#b6b6bc" font-size="9" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">The keyboard of digits of iOS, dark</text>
+</svg></figure>
+<figure id="s12"><figcaption>S12. No network<span>The third line says so. The action that goes on tries again.</span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 294.75 639.0" shape-rendering="crispEdges" role="img" aria-label="No network" data-task="161,138">
+<use href="#window-main" x="10" y="45"/>
+<use href="#window-sign-in-top" x="10" y="161"/>
+<use href="#window-task-body" transform="translate(10 183) scale(1 106)"/>
+<use href="#window-task-bottom" x="10" y="289"/>
+<use href="#main-p4-ref"/>
+<path style="fill:var(--display-edge-dark)" d="M20 184h254v1h-254zM20 185h1v47h-1z"/>
+<path style="fill:var(--display-edge-light)" d="M274 185h1v46h-1zM21 231h254v1h-254z"/>
+<path style="fill:var(--display-back)" d="M21 185h253v46h-253z"/>
+<use href="#list-54" x="26" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="32" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="37" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="40" y="190" style="fill:var(--display-text)"/>
+<use href="#list-67" x="45" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="50" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="54" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="59" y="190" style="fill:var(--display-text)"/>
+<use href="#list-73" x="68" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="72" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="77" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="82" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="89" y="190" style="fill:var(--display-text)"/>
+<use href="#list-63" x="97" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="102" y="190" style="fill:var(--display-text)"/>
+<use href="#list-64" x="107" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="112" y="190" style="fill:var(--display-text)"/>
+<use href="#list-74" x="120" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="124" y="190" style="fill:var(--display-text)"/>
+<use href="#list-79" x="132" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="137" y="190" style="fill:var(--display-text)"/>
+<use href="#list-75" x="142" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="147" y="190" style="fill:var(--display-text)"/>
+<use href="#list-54" x="154" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="160" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="165" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="168" y="190" style="fill:var(--display-text)"/>
+<use href="#list-67" x="173" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="178" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="182" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="187" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="196" y="190" style="fill:var(--display-text)"/>
+<use href="#list-70" x="201" y="190" style="fill:var(--display-text)"/>
+<use href="#list-70" x="206" y="190" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="211" y="190" style="fill:var(--display-text)"/>
+<use href="#list-54" x="26" y="203" style="fill:var(--display-text)"/>
+<use href="#list-79" x="32" y="203" style="fill:var(--display-text)"/>
+<use href="#list-70" x="37" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="42" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="50" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="54" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="59" y="203" style="fill:var(--display-text)"/>
+<use href="#list-63" x="67" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="72" y="203" style="fill:var(--display-text)"/>
+<use href="#list-64" x="77" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="82" y="203" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="87" y="203" style="fill:var(--display-text)"/>
+<use href="#list-4e" x="26" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-6f" x="32" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-6e" x="40" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-65" x="45" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-74" x="50" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-77" x="54" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-6f" x="60" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-72" x="65" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-6b" x="69" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-2e" x="74" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-54" x="80" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-72" x="86" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-79" x="90" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-61" x="98" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-67" x="103" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-61" x="108" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-69" x="113" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-6e" x="116" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-77" x="124" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-68" x="130" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-65" x="135" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-6e" x="140" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-69" x="148" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-74" x="151" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-69" x="158" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-73" x="161" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-62" x="168" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-61" x="173" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-63" x="178" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-6b" x="183" y="216" style="fill:var(--display-text-warn)"/>
+<use href="#list-2e" x="188" y="216" style="fill:var(--display-text-warn)"/>
+<path style="fill:var(--field-edge-focus)" d="M20 236h255v14h-255z"/>
+<path style="fill:var(--display-back)" d="M21 237h253v12h-253z"/>
+<use href="#led-31" x="25" y="240" style="fill:var(--display-text)"/>
+<use href="#led-32" x="30" y="240" style="fill:var(--display-text)"/>
+<use href="#led-33" x="35" y="240" style="fill:var(--display-text)"/>
+<use href="#led-34" x="40" y="240" style="fill:var(--display-text)"/>
+<use href="#led-35" x="45" y="240" style="fill:var(--display-text)"/>
+<path style="fill:var(--display-text)" d="M50 239h1v8h-1z"/>
+<use href="#p-icon-clear" x="265" y="240" style="fill:var(--display-text)"/>
+<path style="fill:var(--button-face)" d="M21 268h41v17h-41z"/>
+<path style="fill:var(--button-edge)" d="M21 268h40v1h-40z"/>
+<path style="fill:var(--button-corner)" d="M61 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M21 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M22 269h38v1h-38zM22 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M60 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M61 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M59 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M60 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M61 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M23 282h36v1h-36zM22 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M23 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M24 283h36v1h-36z"/>
+<path style="fill:var(--button-corner)" d="M21 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M22 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M23 284h38v1h-38z"/>
+<use href="#led-43" x="27" y="274" style="fill:var(--button-text)"/>
+<use href="#led-41" x="32" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4e" x="37" y="274" style="fill:var(--button-text)"/>
+<use href="#led-43" x="42" y="274" style="fill:var(--button-text)"/>
+<use href="#led-45" x="47" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4c" x="52" y="274" style="fill:var(--button-text)"/>
+<path style="fill:var(--button-face)" d="M241 268h33v17h-33z"/>
+<path style="fill:var(--button-edge)" d="M241 268h32v1h-32z"/>
+<path style="fill:var(--button-corner)" d="M273 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M241 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M242 269h30v1h-30zM242 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M272 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M273 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M271 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M272 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M273 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M243 282h28v1h-28zM242 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M243 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M244 283h28v1h-28z"/>
+<path style="fill:var(--button-corner)" d="M241 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M242 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M243 284h30v1h-30z"/>
+<use href="#led-4e" x="247" y="274" style="fill:var(--button-text)"/>
+<use href="#led-45" x="252" y="274" style="fill:var(--button-text)"/>
+<use href="#led-58" x="257" y="274" style="fill:var(--button-text)"/>
+<use href="#led-54" x="262" y="274" style="fill:var(--button-text)"/>
+<rect x="100" y="8" width="94.5" height="28" rx="14" fill="#1c1c1e"/>
+<rect x="0" y="387" width="295" height="252" fill="#2a2a2d"/>
+<text x="147" y="513" fill="#b6b6bc" font-size="9" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">The keyboard of digits of iOS, dark</text>
+</svg></figure>
+<figure id="s13"><figcaption>S13. After the session ended<span>The first line says why the window came. The books stay in the list (library.html, L16).</span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 294.75 639.0" shape-rendering="crispEdges" role="img" aria-label="After the session ended" data-task="161,138">
+<use href="#window-main" x="10" y="45"/>
+<use href="#window-sign-in-top" x="10" y="161"/>
+<use href="#window-task-body" transform="translate(10 183) scale(1 106)"/>
+<use href="#window-task-bottom" x="10" y="289"/>
+<use href="#main-p4-ref"/>
+<path style="fill:var(--display-edge-dark)" d="M20 184h254v1h-254zM20 185h1v47h-1z"/>
+<path style="fill:var(--display-edge-light)" d="M274 185h1v46h-1zM21 231h254v1h-254z"/>
+<path style="fill:var(--display-back)" d="M21 185h253v46h-253z"/>
+<use href="#list-54" x="26" y="190" style="fill:var(--display-text)"/>
+<use href="#list-68" x="32" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="37" y="190" style="fill:var(--display-text)"/>
+<use href="#list-54" x="45" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="51" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="56" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="59" y="190" style="fill:var(--display-text)"/>
+<use href="#list-67" x="64" y="190" style="fill:var(--display-text)"/>
+<use href="#list-72" x="69" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="73" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="78" y="190" style="fill:var(--display-text)"/>
+<use href="#list-73" x="87" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="91" y="190" style="fill:var(--display-text)"/>
+<use href="#list-73" x="96" y="190" style="fill:var(--display-text)"/>
+<use href="#list-73" x="100" y="190" style="fill:var(--display-text)"/>
+<use href="#list-69" x="104" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="107" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="112" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="120" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="125" y="190" style="fill:var(--display-text)"/>
+<use href="#list-64" x="130" y="190" style="fill:var(--display-text)"/>
+<use href="#list-65" x="135" y="190" style="fill:var(--display-text)"/>
+<use href="#list-64" x="140" y="190" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="145" y="190" style="fill:var(--display-text)"/>
+<use href="#list-53" x="151" y="190" style="fill:var(--display-text)"/>
+<use href="#list-69" x="157" y="190" style="fill:var(--display-text)"/>
+<use href="#list-67" x="160" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="165" y="190" style="fill:var(--display-text)"/>
+<use href="#list-69" x="173" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="176" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="184" y="190" style="fill:var(--display-text)"/>
+<use href="#list-67" x="189" y="190" style="fill:var(--display-text)"/>
+<use href="#list-61" x="194" y="190" style="fill:var(--display-text)"/>
+<use href="#list-69" x="199" y="190" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="202" y="190" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="207" y="190" style="fill:var(--display-text)"/>
+<use href="#list-54" x="26" y="203" style="fill:var(--display-text)"/>
+<use href="#list-79" x="32" y="203" style="fill:var(--display-text)"/>
+<use href="#list-70" x="37" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="42" y="203" style="fill:var(--display-text)"/>
+<use href="#list-79" x="50" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="55" y="203" style="fill:var(--display-text)"/>
+<use href="#list-75" x="60" y="203" style="fill:var(--display-text)"/>
+<use href="#list-72" x="65" y="203" style="fill:var(--display-text)"/>
+<use href="#list-70" x="72" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="77" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="82" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="87" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="92" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="100" y="203" style="fill:var(--display-text)"/>
+<use href="#list-75" x="105" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="110" y="203" style="fill:var(--display-text)"/>
+<use href="#list-62" x="116" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="121" y="203" style="fill:var(--display-text)"/>
+<use href="#list-72" x="126" y="203" style="fill:var(--display-text)"/>
+<use href="#list-77" x="133" y="203" style="fill:var(--display-text)"/>
+<use href="#list-69" x="139" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="142" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="146" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="154" y="203" style="fill:var(--display-text)"/>
+<use href="#list-68" x="158" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="163" y="203" style="fill:var(--display-text)"/>
+<use href="#list-63" x="171" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="176" y="203" style="fill:var(--display-text)"/>
+<use href="#list-75" x="181" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="186" y="203" style="fill:var(--display-text)"/>
+<use href="#list-74" x="191" y="203" style="fill:var(--display-text)"/>
+<use href="#list-72" x="195" y="203" style="fill:var(--display-text)"/>
+<use href="#list-79" x="199" y="203" style="fill:var(--display-text)"/>
+<use href="#list-63" x="207" y="203" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="212" y="203" style="fill:var(--display-text)"/>
+<use href="#list-64" x="217" y="203" style="fill:var(--display-text)"/>
+<use href="#list-65" x="222" y="203" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="227" y="203" style="fill:var(--display-text)"/>
+<path style="fill:var(--field-edge-focus)" d="M20 236h255v14h-255z"/>
+<path style="fill:var(--display-back)" d="M21 237h253v12h-253z"/>
+<path style="fill:var(--display-text)" d="M24 239h1v8h-1z"/>
+<use href="#led-50" x="26" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-48" x="31" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-4f" x="36" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-4e" x="41" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-45" x="46" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-4e" x="56" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-55" x="61" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-4d" x="66" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-42" x="72" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-45" x="77" y="240" style="fill:var(--display-text-dim)"/>
+<use href="#led-52" x="82" y="240" style="fill:var(--display-text-dim)"/>
+<path style="fill:var(--button-face)" d="M21 268h41v17h-41z"/>
+<path style="fill:var(--button-edge)" d="M21 268h40v1h-40z"/>
+<path style="fill:var(--button-corner)" d="M61 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M21 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M22 269h38v1h-38zM22 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M60 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M61 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M59 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M60 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M61 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M23 282h36v1h-36zM22 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M23 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M24 283h36v1h-36z"/>
+<path style="fill:var(--button-corner)" d="M21 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M22 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M23 284h38v1h-38z"/>
+<use href="#led-43" x="27" y="274" style="fill:var(--button-text)"/>
+<use href="#led-41" x="32" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4e" x="37" y="274" style="fill:var(--button-text)"/>
+<use href="#led-43" x="42" y="274" style="fill:var(--button-text)"/>
+<use href="#led-45" x="47" y="274" style="fill:var(--button-text)"/>
+<use href="#led-4c" x="52" y="274" style="fill:var(--button-text)"/>
+<path style="fill:var(--button-face)" d="M241 268h33v17h-33z"/>
+<path style="fill:var(--button-edge)" d="M241 268h32v1h-32z"/>
+<path style="fill:var(--button-corner)" d="M273 268h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M241 269h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M242 269h30v1h-30zM242 270h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M272 269h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M273 269h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M271 270h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M272 270h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M273 270h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M243 282h28v1h-28zM242 283h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M243 283h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M244 283h28v1h-28z"/>
+<path style="fill:var(--button-corner)" d="M241 284h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M242 284h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M243 284h30v1h-30z"/>
+<use href="#led-4e" x="247" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-45" x="252" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-58" x="257" y="274" style="fill:var(--button-text-disabled)"/>
+<use href="#led-54" x="262" y="274" style="fill:var(--button-text-disabled)"/>
+<rect x="100" y="8" width="94.5" height="28" rx="14" fill="#1c1c1e"/>
+<rect x="0" y="387" width="295" height="252" fill="#2a2a2d"/>
+<text x="147" y="513" fill="#b6b6bc" font-size="9" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">The keyboard of digits of iOS, dark</text>
+</svg></figure>
+<figure id="s14"><figcaption>S14. S5 at 375 by 667 points<span>The smallest phone: the window and the keyboard both have place.</span></figcaption>
+<svg class="phone" xmlns="http://www.w3.org/2000/svg" width="375" height="667" viewBox="0 0 281.25 500.25" shape-rendering="crispEdges" role="img" aria-label="S5 at 375 by 667 points" data-task="131,138">
+<use href="#window-main" x="3" y="15"/>
+<use href="#window-sign-in-top" x="3" y="131"/>
+<use href="#window-task-body" transform="translate(3 153) scale(1 106)"/>
+<use href="#window-task-bottom" x="3" y="259"/>
+<use href="#main-p4-se"/>
+<path style="fill:var(--display-edge-dark)" d="M13 154h254v1h-254zM13 155h1v47h-1z"/>
+<path style="fill:var(--display-edge-light)" d="M267 155h1v46h-1zM14 201h254v1h-254z"/>
+<path style="fill:var(--display-back)" d="M14 155h253v46h-253z"/>
+<use href="#list-54" x="19" y="160" style="fill:var(--display-text)"/>
+<use href="#list-65" x="25" y="160" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="30" y="160" style="fill:var(--display-text)"/>
+<use href="#list-65" x="33" y="160" style="fill:var(--display-text)"/>
+<use href="#list-67" x="38" y="160" style="fill:var(--display-text)"/>
+<use href="#list-72" x="43" y="160" style="fill:var(--display-text)"/>
+<use href="#list-61" x="47" y="160" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="52" y="160" style="fill:var(--display-text)"/>
+<use href="#list-73" x="61" y="160" style="fill:var(--display-text)"/>
+<use href="#list-65" x="65" y="160" style="fill:var(--display-text)"/>
+<use href="#list-6e" x="70" y="160" style="fill:var(--display-text)"/>
+<use href="#list-74" x="75" y="160" style="fill:var(--display-text)"/>
+<use href="#list-61" x="82" y="160" style="fill:var(--display-text)"/>
+<use href="#list-63" x="90" y="160" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="95" y="160" style="fill:var(--display-text)"/>
+<use href="#list-64" x="100" y="160" style="fill:var(--display-text)"/>
+<use href="#list-65" x="105" y="160" style="fill:var(--display-text)"/>
+<use href="#list-74" x="113" y="160" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="117" y="160" style="fill:var(--display-text)"/>
+<use href="#list-79" x="125" y="160" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="130" y="160" style="fill:var(--display-text)"/>
+<use href="#list-75" x="135" y="160" style="fill:var(--display-text)"/>
+<use href="#list-72" x="140" y="160" style="fill:var(--display-text)"/>
+<use href="#list-54" x="147" y="160" style="fill:var(--display-text)"/>
+<use href="#list-65" x="153" y="160" style="fill:var(--display-text)"/>
+<use href="#list-6c" x="158" y="160" style="fill:var(--display-text)"/>
+<use href="#list-65" x="161" y="160" style="fill:var(--display-text)"/>
+<use href="#list-67" x="166" y="160" style="fill:var(--display-text)"/>
+<use href="#list-72" x="171" y="160" style="fill:var(--display-text)"/>
+<use href="#list-61" x="175" y="160" style="fill:var(--display-text)"/>
+<use href="#list-6d" x="180" y="160" style="fill:var(--display-text)"/>
+<use href="#list-61" x="189" y="160" style="fill:var(--display-text)"/>
+<use href="#list-70" x="194" y="160" style="fill:var(--display-text)"/>
+<use href="#list-70" x="199" y="160" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="204" y="160" style="fill:var(--display-text)"/>
+<use href="#list-54" x="19" y="173" style="fill:var(--display-text)"/>
+<use href="#list-79" x="25" y="173" style="fill:var(--display-text)"/>
+<use href="#list-70" x="30" y="173" style="fill:var(--display-text)"/>
+<use href="#list-65" x="35" y="173" style="fill:var(--display-text)"/>
+<use href="#list-74" x="43" y="173" style="fill:var(--display-text)"/>
+<use href="#list-68" x="47" y="173" style="fill:var(--display-text)"/>
+<use href="#list-65" x="52" y="173" style="fill:var(--display-text)"/>
+<use href="#list-63" x="60" y="173" style="fill:var(--display-text)"/>
+<use href="#list-6f" x="65" y="173" style="fill:var(--display-text)"/>
+<use href="#list-64" x="70" y="173" style="fill:var(--display-text)"/>
+<use href="#list-65" x="75" y="173" style="fill:var(--display-text)"/>
+<use href="#list-2e" x="80" y="173" style="fill:var(--display-text)"/>
+<path style="fill:var(--field-edge-focus)" d="M13 206h255v14h-255z"/>
+<path style="fill:var(--display-back)" d="M14 207h253v12h-253z"/>
+<use href="#led-31" x="18" y="210" style="fill:var(--display-text)"/>
+<use href="#led-32" x="23" y="210" style="fill:var(--display-text)"/>
+<use href="#led-33" x="28" y="210" style="fill:var(--display-text)"/>
+<use href="#led-34" x="33" y="210" style="fill:var(--display-text)"/>
+<use href="#led-35" x="38" y="210" style="fill:var(--display-text)"/>
+<path style="fill:var(--display-text)" d="M43 209h1v8h-1z"/>
+<use href="#p-icon-clear" x="258" y="210" style="fill:var(--display-text)"/>
+<path style="fill:var(--button-face)" d="M14 238h41v17h-41z"/>
+<path style="fill:var(--button-edge)" d="M14 238h40v1h-40z"/>
+<path style="fill:var(--button-corner)" d="M54 238h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M14 239h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M15 239h38v1h-38zM15 240h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M53 239h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M54 239h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M52 240h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M53 240h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M54 240h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M16 252h36v1h-36zM15 253h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M16 253h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M17 253h36v1h-36z"/>
+<path style="fill:var(--button-corner)" d="M14 254h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M15 254h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M16 254h38v1h-38z"/>
+<use href="#led-43" x="20" y="244" style="fill:var(--button-text)"/>
+<use href="#led-41" x="25" y="244" style="fill:var(--button-text)"/>
+<use href="#led-4e" x="30" y="244" style="fill:var(--button-text)"/>
+<use href="#led-43" x="35" y="244" style="fill:var(--button-text)"/>
+<use href="#led-45" x="40" y="244" style="fill:var(--button-text)"/>
+<use href="#led-4c" x="45" y="244" style="fill:var(--button-text)"/>
+<path style="fill:var(--button-face)" d="M234 238h33v17h-33z"/>
+<path style="fill:var(--button-edge)" d="M234 238h32v1h-32z"/>
+<path style="fill:var(--button-corner)" d="M266 238h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M234 239h1v15h-1z"/>
+<path style="fill:var(--button-light)" d="M235 239h30v1h-30zM235 240h1v13h-1z"/>
+<path style="fill:var(--button-edge)" d="M265 239h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M266 239h1v1h-1z"/>
+<path style="fill:var(--button-edge)" d="M264 240h1v13h-1z"/>
+<path style="fill:var(--button-shade)" d="M265 240h1v14h-1z"/>
+<path style="fill:var(--button-dark)" d="M266 240h1v15h-1z"/>
+<path style="fill:var(--button-edge)" d="M236 252h28v1h-28zM235 253h1v1h-1z"/>
+<path style="fill:var(--button-corner)" d="M236 253h1v1h-1z"/>
+<path style="fill:var(--button-shade)" d="M237 253h28v1h-28z"/>
+<path style="fill:var(--button-corner)" d="M234 254h1v1h-1z"/>
+<path style="fill:var(--button-corner-dark)" d="M235 254h1v1h-1z"/>
+<path style="fill:var(--button-dark)" d="M236 254h30v1h-30z"/>
+<use href="#led-4e" x="240" y="244" style="fill:var(--button-text)"/>
+<use href="#led-45" x="245" y="244" style="fill:var(--button-text)"/>
+<use href="#led-58" x="250" y="244" style="fill:var(--button-text)"/>
+<use href="#led-54" x="255" y="244" style="fill:var(--button-text)"/>
+<rect x="0" y="305" width="282" height="195" fill="#2a2a2d"/>
+<text x="141" y="402" fill="#b6b6bc" font-size="9" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif">The keyboard of digits of iOS, dark</text>
+</svg></figure>
+</div>
+<h2>What the window holds</h2>
+<table>
+<tr><th>Part</th><th>What it is</th></tr>
+<tr><td>The title bar</td><td>The title SIGN IN. The square with the cross closes the window, as the action that leaves does. The shell and the two other squares are decoration</td></tr>
+<tr><td>The black panel</td><td>Three lines in the letters of a list. Lines 1 and 2: the text of the step. Line 3: empty, the busy mark with a text, or what is wrong in the warn color</td></tr>
+<tr><td>The text field</td><td>One for each step. The phone number and the code take the keyboard of digits of iOS. The password takes the keyboard of letters and hides its letters</td></tr>
+<tr><td>The action that leaves</td><td>Cancel. The window goes, and the list window returns</td></tr>
+<tr><td>The action that goes on</td><td>Next, or Sign in on the last step. Disabled while the field is empty, while the window is busy and while a wait runs</td></tr>
+</table>
+<h2>Not in a picture: what moves</h2>
+<table>
+<tr><th>What</th><th>How</th></tr>
+<tr><td>A step</td><td>The next step replaces it at once. After the last step the window goes at once.</td></tr>
+<tr><td>The busy mark</td><td>Its two lamps light in turn, each for 0.4 seconds. With Reduce Motion on, the first lamp is lit and stands.</td></tr>
+<tr><td>The keyboard</td><td>It is on the screen while the window is.</td></tr>
+</table>
+<h2>Not in a picture: VoiceOver</h2>
+<table>
+<tr><th>Element</th><th>Label</th><th>Trait and state</th></tr>
+<tr><td>The title bar</td><td>"Sign in"</td><td>Heading</td></tr>
+<tr><td>The square with the cross</td><td>"Close"</td><td>Button</td></tr>
+<tr><td>The lines of the panel</td><td>Each line, as a text</td><td>Text. VoiceOver reads a new third line at once</td></tr>
+<tr><td>The text field</td><td>"Phone number", "Code" or "Password"</td><td>Text field. The password is a secure field</td></tr>
+<tr><td>The clear control</td><td>"Clear the text"</td><td>Button</td></tr>
+<tr><td>The two actions</td><td>"Cancel". "Next" or "Sign in"</td><td>Button. Dimmed when disabled</td></tr>
+</table>
+<h2>Not in a picture: tap targets</h2>
+<table>
+<tr><th>Control</th><th>Picture, in points</th><th>Area, in points</th></tr>
+<tr><td>The square with the cross</td><td>9 by 9</td><td>44 by 44: the corner of the window, over the two other squares</td></tr>
+<tr><td>The text field</td><td>337 by 16</td><td>337 by 44</td></tr>
+<tr><td>The clear control</td><td>7 by 7</td><td>44 by 44, at the end of the field</td></tr>
+<tr><td>Each of the two buttons</td><td>44 or more by 23</td><td>The same width by 44</td></tr>
+</table>
+<h2>A text longer than its place</h2>
+<table>
+<tr><th>Text</th><th>What happens</th></tr>
+<tr><td>A line of the panel</td><td>One line. The end is cut, with three dots. VoiceOver reads the whole line.</td></tr>
+<tr><td>The text of the field</td><td>One line of 46 letters. iOS scrolls a longer text in the field.</td></tr>
+</table>
+</body>
+</html>

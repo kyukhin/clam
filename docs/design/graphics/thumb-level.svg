@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="11" viewBox="0 0 14 11" shape-rendering="crispEdges">
+<title>Clam: thumb-level</title>
+<path fill="#0b0f16" d="M1 0h12v11h-12zM0 1h14v9h-14z"/>
+<path fill="#000000" d="M0 2h14v7h-14z"/>
+<path fill="#dae7ea" d="M1 1h12v1h-12zM1 2h1v7h-1z"/>
+<path fill="#adbcc4" d="M2 2h9v6h-9z"/>
+<path fill="#7b8494" d="M2 8h10v1h-10zM11 2h1v6h-1z"/>
+<path fill="#4a5a6b" d="M12 2h1v7h-1z"/>
+<path fill="#0b0f16" d="M4 3h1v4h-1zM6 3h1v4h-1zM8 3h1v4h-1z"/>
+<path fill="#4a5a6b" d="M1 9h12v1h-12z"/>
+</svg>
