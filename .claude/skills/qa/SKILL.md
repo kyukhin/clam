@@ -86,9 +86,8 @@ You do not fit the spec to the code and do not edit it.
     comments, base UI strings, documents, the CHANGELOG (CLAUDE.md, "Language").
     Russian and Greek appear only in the localization resources listed in OVERVIEW.
     `git diff -U0 -- . ':(exclude)<localization path>' | perl -CSD -ne 'print if /\p{Script=Cyrillic}|\p{Script=Greek}/'`
-    prints nothing; read new untracked files the same way. Any hit is a FAIL.
-    A new or changed UI string without its Russian and Greek translations is a
-    FAIL too.
+    prints nothing. Read new untracked files the same way. Any hit is a FAIL.
+    Until E-06 a new or changed UI string with a translation is a FAIL too.
 13. **Manual check of the player** if the task touches playback: go through the
     applicable items of `references/player-checklist.md`. If running on a
     device is impossible from this environment, say so and list the steps for
