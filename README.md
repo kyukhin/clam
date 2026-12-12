@@ -110,9 +110,9 @@ is an issue, and issues are welcome. A pull request that changes the app
 follows an issue that kyukhin agreed to; without one it may be closed.
 
 Everything in the repository and on GitHub is in English: code, comments,
-documents, commit messages, pull requests and issues. The one exception is the
-Russian and Greek translations of the app, which live only in its localization
-resources and its store listing texts.
+documents, commit messages, pull requests and issues. The app is English only
+for now. Russian and Greek translations come later and live only in its
+localization resources and store listing texts.
 
 Before a pull request run `make check`. `make format` formats the Swift
 sources. A pull request gets an automated review. kyukhin merges it. No response time is promised.

@@ -14,11 +14,12 @@ the books and music is not available on streaming services.
   identifiers, comments, the app's base UI strings, every document under
   `docs/`, `CHANGELOG.md`, this kit (`CLAUDE.md`, skills, agents), branch names,
   commit messages, PR titles and descriptions, review comments and issues.
-- The one exception: the app's interface is translated into Russian and Greek.
-  The translations live only in the localization resources and in the store
-  listing texts for these languages; their paths are fixed by the stack ADR and
-  listed in `docs/architecture/OVERVIEW.md`. Keys, the base language, code and
-  comments stay English.
+- The interface of `v0.1.0` is English only, and so are the localization
+  resources. The one exception comes with E-06 in `v0.2.0`: the Russian and
+  Greek translations. They live only in the localization resources and in the
+  store listing texts for these languages. The stack ADR fixes the paths, and
+  `docs/architecture/OVERVIEW.md` lists them. Keys, the base language, code
+  and comments stay English.
 - kyukhin's words go into documents in English translation, as close to the
   original as possible. Outside the localization resources no Russian or Greek
   text is ever pasted into a file.
@@ -27,6 +28,7 @@ the books and music is not available on streaming services.
 
 2026-11-27 (kyukhin, translated): "All texts on GitHub are in English only."
 2026-11-27 (kyukhin, translated): the interface languages are "English, Russian, Greek".
+2026-12-12 (kyukhin, translated): "No multilingual at all. In the first version we do only English."
 
 The person who runs the project and makes the decisions is written as
 `kyukhin` in every file, never as a role name (2026-11-27, kyukhin's request).

@@ -47,9 +47,9 @@ file: they go into your report, and the dispatcher passes them on.
   environment. If a new secret is needed, add an example to `*.example` and a
   line to .gitignore.
 - **English only.** Code, comments, base UI strings, test names, log lines,
-  documents and the CHANGELOG are in English (CLAUDE.md, "Language"). Every UI
-  string also gets its Russian and Greek translations, and those go only into
-  the localization resources listed in OVERVIEW.
+  documents and the CHANGELOG are in English (CLAUDE.md, "Language"). Until
+  E-06 no UI string gets a Russian or Greek translation: the localization
+  resources listed in OVERVIEW hold English only.
 - **Do not touch what you do not need.** If you see bad code nearby, write it
   into your report as a follow-up instead of fixing it.
 - **Do not commit.** The dispatcher made the task branch; the commit is made
@@ -166,8 +166,8 @@ Go through the checklist yourself; QA will check the same things:
 - [ ] The diff stays within the change scope of the task (`git status`, `git diff --stat`).
 - [ ] There are no imports of a concrete source outside `app` and the source itself.
 - [ ] There are no secrets, no debug logs with personal data, no commented-out code.
-- [ ] There is no non-English text outside the localization resources, and every
-      new UI string has its Russian and Greek translations.
+- [ ] There is no non-English text outside the localization resources, and
+      until E-06 no new UI string has a translation.
 - [ ] There is no trailing whitespace and no tabs, every file ends with exactly
       one newline (`git diff --check` prints nothing).
 - [ ] The CHANGELOG is updated if the task is visible to the user.
