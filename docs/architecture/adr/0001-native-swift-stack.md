@@ -286,3 +286,6 @@ What appears:
   the row "CI and delivery" and the consequence "One Mac decides". No job
   runs on GitHub: all testing runs on kyukhin's Mac (spec E-03, "Decisions",
   2026-12-10). V11 stays as a record, and the status stays `accepted`.
+- 2026-12-12: T2 of E-05 (#143) made the retro skin. The skin has no font file:
+  its letters are bitmap pictures (spec E-05, "The letters"). So the row "Fonts"
+  has no font to wait for. No decision changes, and the status stays `accepted`.
