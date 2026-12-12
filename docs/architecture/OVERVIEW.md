@@ -10,7 +10,7 @@
 > source, the contract suite, the first part of the player and the sound
 > check. The app uses all of them but the contract suite, which is for tests.
 > The repository holds a `Makefile`, the Swift package of the check tool,
-> `Packages/ClamKit` with eight modules, and the Xcode project. The project
+> `Packages/ClamKit` with nine modules, and the Xcode project. The project
 > holds the app target `Clam` and its UI tests.
 > `make testflight` puts a build of the tree into TestFlight on kyukhin's word
 > (spec E-01, "TestFlight delivery"). A build reached the phone that way on
@@ -41,7 +41,7 @@ own the first, the index in `docs/specs/README.md` the second.
 | `App/` | the root | The source of the app target: `ClamApp.swift`, `Assembly.swift`, `CarSceneDelegate.swift`, `Info.plist`, `Clam.entitlements` and `Assets.xcassets` with the placeholder icon. The icon is a plain shape of our own, and E-05 replaces it. See "Modules" |
 | `UITests/` | the root | XCUITest: `AboutScreenUITests` starts the app and finds the three lines of its screen and its one button, and `SoundCheckScreenUITests` taps the button of the sound check. Every UI test launches the app with `-ClamOutputVolume 0`, so that none is heard |
 | `Config/` | the root | `Base.xcconfig`, `Debug.xcconfig`, `Release.xcconfig`, `Local.xcconfig.example` and `allowed-dependencies.txt`. The settings of the build live there; the project file names the files. See "Secrets". `allowed-dependencies.txt` lists the third-party code that the check `dependencies` allows: it has no entry, because the app links none (ADR-0001, "The dependency rule"; spec E-01, "Checks") |
-| `Packages/ClamKit` | | The Swift package of the app's modules, no package dependency: `Localization`, `FeatureAbout`, `SourceAPI`, `ContractSuite`, `SourceFake`, `PlayerCore`, `FeatureSoundCheck` and `CarPlayUI`, each with a test target. See "Modules" |
+| `Packages/ClamKit` | | The Swift package of the app's modules, no package dependency: `Localization`, `DesignSystem`, `FeatureAbout`, `SourceAPI`, `ContractSuite`, `SourceFake`, `PlayerCore`, `FeatureSoundCheck` and `CarPlayUI`, each with a test target. See "Modules" |
 | `Tools/ClamChecks` | | The check tool `clam-checks`: a Swift package for macOS with tests, no dependency. It has the four commands of E-03: `language`, `whitespace`, `tracked-files` and `secrets`, and the commands `dependencies` and `boundaries` of E-01. `boundaries` holds ADR-0002: its layer table is the one file `Sources/ClamChecksCore/LayerTable.swift`. It also has the command `release-guard` of E-01, which `make lint` does not run: the snapshot id of the tree and the conditions of a delivery (spec E-01, "TestFlight delivery"). Spec E-03, "The check tool"; the exceptions of `whitespace`, what `dependencies` counts and what `boundaries` holds are in spec E-01, "Checks"; the rules are ADR-0002 and ADR-0006 |
 | `.coderabbit.yaml` | the root | The settings of the review bot. Spec E-03, "`.coderabbit.yaml`". The bot reads it since 2026-11-29, when kyukhin added `clam` to its installation (#43) |
 | The repository `kyukhin/clam` on GitHub | | Public. Its settings are in force, see "GitHub" |
@@ -107,8 +107,9 @@ the selected and only Xcode. Its simulator runtimes are iOS 26.4 and iOS 17.5.
 
 ## Modules
 
-**Exists:** `Localization`, `FeatureAbout`, `SourceAPI`, `ContractSuite`,
-`SourceFake`, `PlayerCore`, `FeatureSoundCheck` and `CarPlayUI`, in `Packages/ClamKit`.
+**Exists:** `Localization`, `DesignSystem`, `FeatureAbout`, `SourceAPI`,
+`ContractSuite`, `SourceFake`, `PlayerCore`, `FeatureSoundCheck` and `CarPlayUI`,
+in `Packages/ClamKit`.
 **Decided,** ADR-0002: the layers, what each module may import, the eight
 rules and how a violation is caught. Read its sections "The graph" and "Rules"
 before designing or writing a module.
@@ -127,12 +128,14 @@ Phone screens   FeatureAbout       ──► Localization
                 FeatureSoundCheck  ──► PlayerCore, SourceAPI, Localization
 Car screen      CarPlayUI          ──► PlayerCore, SourceAPI, Localization
 UI resources    Localization
+                DesignSystem
 Core            PlayerCore         ──► SourceAPI
 Sources         SourceFake         ──► SourceAPI
 Contract        ContractSuite      ──► SourceAPI     only test targets depend on it
                 SourceAPI
 
 Test targets    LocalizationTests       ──► Localization
+                DesignSystemTests       ──► DesignSystem
                 FeatureAboutTests       ──► FeatureAbout
                 SourceAPITests          ──► SourceAPI
                 ContractSuiteTests      ──► ContractSuite, SourceAPI, SourceFake
@@ -150,6 +153,15 @@ Test targets    LocalizationTests       ──► Localization
   its strings. The access types are `AboutStrings`, `SoundCheckStrings` for the
   five texts of the sound check, and `CarStrings` for the six texts of the car
   scene. It imports Foundation only.
+- `DesignSystem` (layer "UI resources"): the skin contract of
+  `docs/design/skin.md`. A skin is a value of the protocol `Skin`. It gives a
+  color, a number, a place, a picture or an alphabet for each name of a closed
+  list (`ColorName`, `NumberName`, `PlaceName`, `PictureName`, `AlphabetName`).
+  It also names the look of what iOS draws, dark or light. A skin has the
+  numbers and the places of `skin.md` when it gives no other. `PlainSkin` has
+  system colors, the system font and no picture. It is the value of the
+  environment key `skin` when nobody sets one. The module imports SwiftUI and
+  no project module. Spec E-05, "The skin contract" (#142).
 - `FeatureAbout` (layer "Phone screens"): the version model `AboutModel`, made
   from an info dictionary that is handed in, and the screen `AboutView`. Of the
   project it imports `Localization` only. Spec E-01, "On the phone".
@@ -270,13 +282,13 @@ Test targets    LocalizationTests       ──► Localization
   bundle id is `com.kyukhin.clam`, and to nothing for any other bundle id. Spec
   E-09, "The car scene" and "The entitlement and the signing".
 
-The eight modules compile in Swift language mode 6 with warnings as errors.
+The nine modules compile in Swift language mode 6 with warnings as errors.
 Spec E-01, "Layout" and "Project settings". Spec E-02, "Modules". Spec E-09,
 "Modules".
 
 | Modules | Made real by |
 |---|---|
-| `DesignSystem`, `SkinRetro` | E-05 |
+| `SkinRetro` | E-05 |
 | `SourceTelegram`, in its own package `Packages/SourceTelegram` | Stage 3 of `v0.1.0`, "Telegram reads" |
 | `LibraryCore`, the rest of `PlayerCore`, `PositionStore`, `ListeningCore`, further `Feature…` | The epic that fills each. Its spec says so |
 
