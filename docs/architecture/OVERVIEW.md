@@ -10,7 +10,7 @@
 > source, the contract suite, the first part of the player and the sound
 > check. The app uses all of them but the contract suite, which is for tests.
 > The repository holds a `Makefile`, the Swift package of the check tool,
-> `Packages/ClamKit` with nine modules, and the Xcode project. The project
+> `Packages/ClamKit` with ten modules, and the Xcode project. The project
 > holds the app target `Clam` and its UI tests.
 > `make testflight` puts a build of the tree into TestFlight on kyukhin's word
 > (spec E-01, "TestFlight delivery"). A build reached the phone that way on
@@ -35,15 +35,15 @@ own the first, the index in `docs/specs/README.md` the second.
 | `SECURITY.md` | the root | The security policy: how to report a vulnerability privately, what counts, which versions get a fix. Spec E-04, "SECURITY.md" |
 | `.gitignore` | the root | Rewritten by #38 for the Swift stack: it holds the patterns of the table of `tracked-files`, by group, and the check holds it in place. Spec E-03, "The four checks" |
 | `Makefile` | the root | `lint`, `format`, `test-tools`, `build`, `test`, `ui-test`, `archive`, `check`, `clean-check`, `testflight`. `lint` and `format` run `swift format` through `scripts/swift-format.sh` with the rules of `.swift-format`; `build`, `test`, `ui-test` and `archive` run `scripts/build.sh`, `scripts/test.sh`, `scripts/ui-test.sh` and `scripts/archive.sh`, and the first three pick the simulator with `scripts/pick-simulator.sh`. `clean-check` runs `scripts/clean-check.sh`, which takes the clean copy from `scripts/clean-copy.sh`; `testflight` runs `scripts/testflight.sh`. Spec E-03, "Commands"; spec E-01, "Commands", "The clean copy" and "TestFlight delivery" |
-| `scripts/` | the root | The shell scripts behind the `make` targets, which the row of the `Makefile` names. No `make` target runs `testflight-tests.sh` or `make-test-sound.sh`. `testflight-tests.sh` tests `testflight.sh` with stand-ins and fakes and is run by hand. `make-test-sound.sh` writes the test sound of E-02 again (see "Modules"). Spec E-01, "Layout" and "Commands". Spec E-02, "The test sound" |
+| `scripts/` | the root | The scripts behind the `make` targets, which the row of the `Makefile` names. No `make` target runs `testflight-tests.sh`, `make-test-sound.sh` or `make-skin-retro.swift`. `testflight-tests.sh` tests `testflight.sh` with stand-ins and fakes and is run by hand. `make-test-sound.sh` writes the test sound of E-02 again (see "Modules"). `make-skin-retro.swift` makes the pictures of the retro skin again (see "Modules"). Spec E-01, "Layout" and "Commands". Spec E-02, "The test sound". Spec E-05, "The retro skin" |
 | `.swift-format` | the root | The rules of `swift format`. `make lint` checks the Swift files of the checked set against them, and `make format` rewrites those files by them. Spec E-01, "Layout" and "Commands" |
 | `Clam.xcodeproj` | the root | The Xcode project, written and kept by hand: the app target `Clam`, the UI test target `ClamUITests`, the shared scheme `Clam`, and `Packages/ClamKit` as a local package. `App/` and `UITests/` are synchronized folders: a new source file needs no project edit. Spec E-01, "Layout" and "Project settings" |
 | `App/` | the root | The source of the app target: `ClamApp.swift`, `Assembly.swift`, `CarSceneDelegate.swift`, `Info.plist`, `Clam.entitlements` and `Assets.xcassets` with the placeholder icon. The icon is a plain shape of our own, and E-05 replaces it. See "Modules" |
 | `UITests/` | the root | XCUITest: `AboutScreenUITests` starts the app and finds the three lines of its screen and its one button, and `SoundCheckScreenUITests` taps the button of the sound check. Every UI test launches the app with `-ClamOutputVolume 0`, so that none is heard |
 | `Config/` | the root | `Base.xcconfig`, `Debug.xcconfig`, `Release.xcconfig`, `Local.xcconfig.example` and `allowed-dependencies.txt`. The settings of the build live there; the project file names the files. See "Secrets". `allowed-dependencies.txt` lists the third-party code that the check `dependencies` allows: it has no entry, because the app links none (ADR-0001, "The dependency rule"; spec E-01, "Checks") |
-| `Packages/ClamKit` | | The Swift package of the app's modules, no package dependency: `Localization`, `DesignSystem`, `FeatureAbout`, `SourceAPI`, `ContractSuite`, `SourceFake`, `PlayerCore`, `FeatureSoundCheck` and `CarPlayUI`, each with a test target. See "Modules" |
+| `Packages/ClamKit` | | The Swift package of the app's modules, no package dependency: `Localization`, `DesignSystem`, `SkinRetro`, `FeatureAbout`, `SourceAPI`, `ContractSuite`, `SourceFake`, `PlayerCore`, `FeatureSoundCheck` and `CarPlayUI`, each with a test target. See "Modules" |
 | `Tools/ClamChecks` | | The check tool `clam-checks`: a Swift package for macOS with tests, no dependency. It has the four commands of E-03: `language`, `whitespace`, `tracked-files` and `secrets`, and the commands `dependencies` and `boundaries` of E-01. `boundaries` holds ADR-0002: its layer table is the one file `Sources/ClamChecksCore/LayerTable.swift`. It also has the command `release-guard` of E-01, which `make lint` does not run: the snapshot id of the tree and the conditions of a delivery (spec E-01, "TestFlight delivery"). Spec E-03, "The check tool"; the exceptions of `whitespace`, what `dependencies` counts and what `boundaries` holds are in spec E-01, "Checks"; the rules are ADR-0002 and ADR-0006 |
-| `.coderabbit.yaml` | the root | The settings of the review bot. Spec E-03, "`.coderabbit.yaml`". The bot reads it since 2026-11-29, when kyukhin added `clam` to its installation (#43) |
+| `.coderabbit.yaml` | the root | The settings of the review bot, with a path filter for PNG files (#143). Spec E-03, "`.coderabbit.yaml`". The bot reads it since 2026-11-29, when kyukhin added `clam` to its installation (#43) |
 | The repository `kyukhin/clam` on GitHub | | Public. Its settings are in force, see "GitHub" |
 
 `docs/architecture/CONTRACTS.md` exists and is in force since 2026-12-02,
@@ -107,9 +107,9 @@ the selected and only Xcode. Its simulator runtimes are iOS 26.4 and iOS 17.5.
 
 ## Modules
 
-**Exists:** `Localization`, `DesignSystem`, `FeatureAbout`, `SourceAPI`,
-`ContractSuite`, `SourceFake`, `PlayerCore`, `FeatureSoundCheck` and `CarPlayUI`,
-in `Packages/ClamKit`.
+**Exists:** `Localization`, `DesignSystem`, `SkinRetro`, `FeatureAbout`,
+`SourceAPI`, `ContractSuite`, `SourceFake`, `PlayerCore`, `FeatureSoundCheck` and
+`CarPlayUI`, in `Packages/ClamKit`.
 **Decided,** ADR-0002: the layers, what each module may import, the eight
 rules and how a violation is caught. Read its sections "The graph" and "Rules"
 before designing or writing a module.
@@ -129,6 +129,7 @@ Phone screens   FeatureAbout       ──► Localization
 Car screen      CarPlayUI          ──► PlayerCore, SourceAPI, Localization
 UI resources    Localization
                 DesignSystem
+Skins           SkinRetro          ──► DesignSystem
 Core            PlayerCore         ──► SourceAPI
 Sources         SourceFake         ──► SourceAPI
 Contract        ContractSuite      ──► SourceAPI     only test targets depend on it
@@ -136,6 +137,7 @@ Contract        ContractSuite      ──► SourceAPI     only test targets dep
 
 Test targets    LocalizationTests       ──► Localization
                 DesignSystemTests       ──► DesignSystem
+                SkinRetroTests          ──► SkinRetro, DesignSystem
                 FeatureAboutTests       ──► FeatureAbout
                 SourceAPITests          ──► SourceAPI
                 ContractSuiteTests      ──► ContractSuite, SourceAPI, SourceFake
@@ -162,6 +164,12 @@ Test targets    LocalizationTests       ──► Localization
   system colors, the system font and no picture. It is the value of the
   environment key `skin` when nobody sets one. The module imports SwiftUI and
   no project module. Spec E-05, "The skin contract" (#142).
+- `SkinRetro` (layer "Skins"): the retro skin `RetroSkin`, the look of
+  `docs/design/skin.md`. It gives each color, picture and alphabet, and asks for
+  the dark look of iOS. Its pictures are data sets of its asset catalog, made by
+  `scripts/make-skin-retro.swift` from `docs/design/graphics/`. It imports
+  `DesignSystem` only, and only `SkinRetroTests` imports it (ADR-0006). Spec
+  E-05, "The retro skin" (#143).
 - `FeatureAbout` (layer "Phone screens"): the version model `AboutModel`, made
   from an info dictionary that is handed in, and the screen `AboutView`. Of the
   project it imports `Localization` only. Spec E-01, "On the phone".
@@ -282,13 +290,12 @@ Test targets    LocalizationTests       ──► Localization
   bundle id is `com.kyukhin.clam`, and to nothing for any other bundle id. Spec
   E-09, "The car scene" and "The entitlement and the signing".
 
-The nine modules compile in Swift language mode 6 with warnings as errors.
+The ten modules compile in Swift language mode 6 with warnings as errors.
 Spec E-01, "Layout" and "Project settings". Spec E-02, "Modules". Spec E-09,
 "Modules".
 
 | Modules | Made real by |
 |---|---|
-| `SkinRetro` | E-05 |
 | `SourceTelegram`, in its own package `Packages/SourceTelegram` | Stage 3 of `v0.1.0`, "Telegram reads" |
 | `LibraryCore`, the rest of `PlayerCore`, `PositionStore`, `ListeningCore`, further `Feature…` | The epic that fills each. Its spec says so |
 
