@@ -1,7 +1,7 @@
 # PRD: Clam
 
 Status: approved (2026-11-27)
-Version: 1.7
+Version: 1.8
 
 ## 1. Problem
 
@@ -71,7 +71,7 @@ Two CPO decisions that follow from the promises:
 ## 4. Key scenarios
 
 - S1. I listen to a book in the car and switch off the engine. Two days later I
-  open Clam, tap "Continue" and hear the same place (a rollback of no more than
+  open Clam, tap play and hear the same place (a rollback of no more than
   5 seconds).
 - S2. I sign in to my account once and paste a link to a book; it appears in
   the library with its title, number of chapters and duration.
@@ -80,8 +80,8 @@ Two CPO decisions that follow from the promises:
 - S4. Before a flight I download a whole book and listen to it in airplane mode
   from start to finish.
 - S5. Before sleep I set the timer to 30 minutes or "until the end of the
-  chapter". In the morning I return to where I fell asleep: with the −30 s
-  button or by a bookmark.
+  chapter". In the morning I return to where I fell asleep: with −30 s from
+  the lock screen or the headset, or by a bookmark.
 - S6. On the go in headphones I pause, resume and skip ±30 s with the headset
   buttons and from the lock screen, without opening the app.
 - S7. In the car I see Clam on the car screen. I tap "Continue" or pick a book
@@ -215,7 +215,7 @@ Two CPO decisions that follow from the promises:
   skins can be changed in the future and that creating them needs a new agent,
   a designer. The look of the MVP (M13) is the first skin; skins the user
   loads (Q9) belong here too.
-- More of the Winamp feel: an equalizer, a spectrum visualizer.
+- More of the Winamp feel: an equalizer, and a spectrum visualizer that follows the sound.
 - The Russian and Greek interface (E-06, v0.2.0), more interface languages. Android.
 
 ## 7. Non-goals (deliberately not doing)
@@ -296,7 +296,7 @@ Everything in this section is a CPO decision unless a date and kyukhin are named
   immediately on pause, chapter change, a call, the sleep timer firing and the
   app going to the background. After any failure the rollback is no more than
   5 seconds.
-- **Start by "Continue":** up to 2 seconds for a downloaded book, up to
+- **Start by play:** up to 2 seconds for a downloaded book, up to
   5 seconds over LTE for a book that is not downloaded.
 - **Seeking to an arbitrary place** of a 12-hour file: up to 5 seconds over the
   network, without downloading the whole file.
@@ -313,9 +313,9 @@ Everything in this section is a CPO decision unless a date and kyukhin are named
   bookmarks stay, the book is marked as unavailable.
 - **The car screen:** every action available there works with the phone locked
   and without touching it; the list of books opens in up to 2 seconds.
-- **A large library:** with 3,000 books the library opens in up to 1 second,
-  search by title answers in up to 0.5 seconds, and the start by "Continue" is
-  as fast as with one book.
+- **A large library:** with 3,000 books the library opens in up to 1 second.
+  Search by title answers in up to 0.5 seconds. The start by play is as fast
+  as with one book.
 
 ## 11. Success metrics and MVP readiness criteria
 
@@ -482,3 +482,4 @@ Everything in this section is a CPO decision unless a date and kyukhin are named
 | 2026-12-11 | 1.5 | S7, the CarPlay risk row and Q1 are updated. Apple assigned the entitlement. The car scene connects in CarPlay Simulator and in a real car | kyukhin approved the change on 2026-12-11 ("approved") |
 | 2026-12-12 | 1.6 | The first version is English only. M11, the listing, "Later", a criterion, a risk row and Q5 change. A comma in a quote of M14 became a period | kyukhin: "No multilingual at all. In the first version we do only English." |
 | 2026-12-12 | 1.7 | M4, M6 and M13 follow the design of E-05. They name previous and next chapter, the readout, volume and balance, and no "Continue" button. Four touch areas are below 44 points. The spectrum is a decoration | kyukhin's decisions of 2026-12-12 on the pages of E-05. He approved the diff ("yes") |
+| 2026-12-14 | 1.8 | S1, S5, the two quality rows and "Later" follow M4, M6 and M13. They say play instead of "Continue" on the phone, −30 s from the lock screen and the headset, and a working visualizer later. The car screen keeps "Continue" (S7, M10) | the follow-ups of #154. kyukhin approved the diff ("ok") |
