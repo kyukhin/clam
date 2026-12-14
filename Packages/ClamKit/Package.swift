@@ -17,6 +17,7 @@ let package = Package(
     .library(name: "Localization", targets: ["Localization"]),
     .library(name: "DesignSystem", targets: ["DesignSystem"]),
     .library(name: "SkinRetro", targets: ["SkinRetro"]),
+    .library(name: "FeatureKitGallery", targets: ["FeatureKitGallery"]),
     .library(name: "FeatureAbout", targets: ["FeatureAbout"]),
     .library(name: "SourceAPI", targets: ["SourceAPI"]),
     .library(name: "ContractSuite", targets: ["ContractSuite"]),
@@ -61,6 +62,21 @@ let package = Package(
     .testTarget(
       name: "SkinRetroTests",
       dependencies: ["SkinRetro", "DesignSystem"],
+      swiftSettings: strictSettings
+    ),
+    // The kit gallery: the boards of docs/design/screens/kit.html, built from the pieces of
+    // `DesignSystem`. Of the project it imports `DesignSystem` and `Localization` only, so a skin
+    // reaches it through the environment and `import SkinRetro` does not compile here (ADR-0002,
+    // rule 2; ADR-0006). Spec: docs/specs/E-05-retro-design-and-ui-kit.md, "Modules" and "The
+    // gallery and the assembly".
+    .target(
+      name: "FeatureKitGallery",
+      dependencies: ["DesignSystem", "Localization"],
+      swiftSettings: strictSettings
+    ),
+    .testTarget(
+      name: "FeatureKitGalleryTests",
+      dependencies: ["FeatureKitGallery", "DesignSystem", "Localization"],
       swiftSettings: strictSettings
     ),
     .target(

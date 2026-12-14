@@ -242,7 +242,7 @@ but where the table gives another top.
 | `list-bar` | 12, 244 | The bar of a row: its start and its width |
 | `list-thumb` | 260, 20 | The thumb of the list at its highest place |
 | `list-buttons` | 14, 8, 22, 18 | The first button under the list, from the top of `window-list-bottom`. The step to the next button is 29 pixels |
-| `list-button-text` | 3, 6 | A new text on a button, from the start and the top of the button |
+| `list-button-text` | 3, 6 | A new text on a button, from the start and the top of the button. A word stands in the middle of the 22 pixels, and an odd pixel goes after it: `BACK` and `SORT` start at 3, `REm` at 4. The one exception is `add`, which starts at 3, as ADD in the picture of the window. On a pressed button each start is 1 pixel later |
 | `list-button-back` | 2, 4, 17, 9 | The part of a button that the kit fills with `list-button-face` behind a new text |
 | `list-field` | 130, 8, 92, 10 | The black box, from the same top |
 | `list-field-text` | 132, 10 | The first letter of its text |

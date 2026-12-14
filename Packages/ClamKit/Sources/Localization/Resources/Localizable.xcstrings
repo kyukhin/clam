@@ -101,6 +101,326 @@
         }
       }
     },
+    "kitgallery.button.back" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        }
+      }
+    },
+    "kitgallery.button.backWord" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BACK"
+          }
+        }
+      }
+    },
+    "kitgallery.button.play" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play"
+          }
+        }
+      }
+    },
+    "kitgallery.button.rem" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove books"
+          }
+        }
+      }
+    },
+    "kitgallery.button.remWord" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "REm"
+          }
+        }
+      }
+    },
+    "kitgallery.button.remove" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        }
+      }
+    },
+    "kitgallery.button.sort" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort"
+          }
+        }
+      }
+    },
+    "kitgallery.button.sortWord" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SORT"
+          }
+        }
+      }
+    },
+    "kitgallery.button.tryAgain" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        }
+      }
+    },
+    "kitgallery.caption.k1" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "K1. Panel"
+          }
+        }
+      }
+    },
+    "kitgallery.caption.k12" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "K12. Letters: the small lit alphabet"
+          }
+        }
+      }
+    },
+    "kitgallery.caption.k13" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "K13. Letters: the alphabet of a list"
+          }
+        }
+      }
+    },
+    "kitgallery.caption.k14" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "K14. Letters: the alphabet of a title"
+          }
+        }
+      }
+    },
+    "kitgallery.caption.k2" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "K2. Title bar"
+          }
+        }
+      }
+    },
+    "kitgallery.caption.k6" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "K6. Button"
+          }
+        }
+      }
+    },
+    "kitgallery.k1.sunken" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sunken panel of that window"
+          }
+        }
+      }
+    },
+    "kitgallery.k1.window" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A window of the study with no content"
+          }
+        }
+      }
+    },
+    "kitgallery.k2.list" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The list window"
+          }
+        }
+      }
+    },
+    "kitgallery.k2.main" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The main window"
+          }
+        }
+      }
+    },
+    "kitgallery.k6.action" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The action of a message: plain, under the finger, disabled"
+          }
+        }
+      }
+    },
+    "kitgallery.k6.backSort" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With BACK and SORT; with SORT pressed in"
+          }
+        }
+      }
+    },
+    "kitgallery.k6.lamp" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buttons with a lamp: lit, not lit"
+          }
+        }
+      }
+    },
+    "kitgallery.k6.mainButtons" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The buttons of the main window, as the study draws them"
+          }
+        }
+      }
+    },
+    "kitgallery.k6.remPressed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The same, with REM pressed in"
+          }
+        }
+      }
+    },
+    "kitgallery.k6.removes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An action that removes something"
+          }
+        }
+      }
+    },
+    "kitgallery.k6.underList" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The buttons under the list"
+          }
+        }
+      }
+    },
+    "kitgallery.k6.working" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A working button: plain, under the finger, disabled"
+          }
+        }
+      }
+    },
+    "kitgallery.letters.greek" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Greek"
+          }
+        }
+      }
+    },
+    "kitgallery.letters.latin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latin"
+          }
+        }
+      }
+    },
+    "kitgallery.letters.russian" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Russian"
+          }
+        }
+      }
+    },
+    "kitgallery.title.list" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playlist"
+          }
+        }
+      }
+    },
+    "kitgallery.title.main" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clam"
+          }
+        }
+      }
+    },
     "soundcheck.failed" : {
       "localizations" : {
         "en" : {

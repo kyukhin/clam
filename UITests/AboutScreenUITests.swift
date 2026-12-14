@@ -34,12 +34,14 @@ final class AboutScreenUITests: XCTestCase {
     XCTAssertEqual(build.label, "Build 1")
   }
 
-  func testScreenHasTheOneButtonOfTheSoundCheckAndNoOtherControl() {
+  /// The gallery of the kit stands under the stubs (spec E-05) and has ten buttons, and no other
+  /// control yet. `KitGalleryUITests` checks each of them.
+  func testScreenHasTheButtonOfTheSoundCheckAndTheTenButtonsOfTheGalleryAndNoOtherControl() {
     let app = launchApp()
     XCTAssertTrue(app.staticTexts["about.title"].waitForExistence(timeout: 10))
 
-    XCTAssertEqual(app.buttons.count, 1)
-    XCTAssertTrue(app.buttons["soundcheck.button"].exists, "the one button is not the sound check")
+    XCTAssertEqual(app.buttons.count, 1 + 10)
+    XCTAssertTrue(app.buttons["soundcheck.button"].exists, "the sound check has no button")
     XCTAssertEqual(app.switches.count, 0)
     XCTAssertEqual(app.textFields.count, 0)
     XCTAssertEqual(app.sliders.count, 0)

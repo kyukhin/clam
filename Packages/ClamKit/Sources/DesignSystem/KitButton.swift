@@ -1,0 +1,177 @@
+import SwiftUI
+
+/// A button of the kit (spec E-05, "The kit", Button): a part of the picture of a window, or a
+/// text. Its states are plain, pressed, disabled and on. The screen says whether the button can be
+/// on, with `isOn`, and whether it works, with `.disabled(_:)`.
+///
+/// A button of a window stands over the picture of its window at the place the skin gives it, so it
+/// is put inside a `Panel`. A text button has no window: the screen puts it with `pixelPlaced`.
+///
+/// The button answers a tap on an area of 44 by 44 points or more (`tap-min`), whatever the size of
+/// what it draws: the area goes over what is next to the button. VoiceOver reads `label` and the
+/// trait of a button, and reads a button that is on as selected. A skin that has no picture or no
+/// letters for the button gets a plain box with `label` as its text.
+public struct KitButton: View {
+  /// What the button draws.
+  public enum Face: Equatable, Sendable {
+    /// A button of the main window: its place in the row of `main-buttons` from 0, and the picture
+    /// of its pressed state.
+    case mainWindow(index: Int, glyph: PictureName)
+    /// A button under the list with the text that its window picture has: its place from 0 and
+    /// that text, in the letters of `font-button`. The state "plain" is the picture itself.
+    case listOriginal(index: Int, text: String)
+    /// A button under the list with a new text over its picture, in the letters of `font-button`.
+    case listNew(index: Int, text: String)
+    /// A button with a text in capital letters. `removes` makes it the button of an action that
+    /// removes something.
+    case text(String, removes: Bool, width: TextWidth)
+  }
+
+  /// The width of a button with a text.
+  public enum TextWidth: Equatable, Sendable {
+    /// The text and the space at each side of it.
+    case fitsText
+    /// The width of a button of a confirmation: the text stands in the middle.
+    case confirm
+  }
+
+  private let face: Face
+  private let label: String
+  private let isOn: Bool?
+  private let action: () -> Void
+
+  @Environment(\.skin) private var skin
+  @Environment(\.displayScale) private var displayScale
+
+  /// `isOn` is nil for a button that cannot be on.
+  public init(_ face: Face, label: String, isOn: Bool? = nil, action: @escaping () -> Void = {}) {
+    self.face = face
+    self.label = label
+    self.isOn = isOn
+    self.action = action
+  }
+
+  public var body: some View {
+    let art = ButtonArt(face, skin: skin)
+    let grid = PixelGrid(pixel: skin.points(.pixel), scale: displayScale)
+    let size = grid.size(width: art.rect.width, height: art.rect.height)
+    let origin = art.origin.map { grid.point($0) } ?? .zero
+    Button(action: action) { EmptyView() }
+      .buttonStyle(
+        KitButtonStyle(
+          art: art, label: label, isOn: isOn ?? false, size: size,
+          tap: CGFloat(skin.number(.tapMin).value))
+      )
+      .frame(width: size.width, height: size.height)
+      .offset(x: origin.x, y: origin.y)
+      .accessibilityLabel(label)
+      .accessibilityAddTraits(isOn == true ? .isSelected : [])
+  }
+}
+
+private struct KitButtonStyle: ButtonStyle {
+  let art: ButtonArt
+  let label: String
+  let isOn: Bool
+  let size: CGSize
+  let tap: CGFloat
+
+  func makeBody(configuration: Configuration) -> some View {
+    EnabledLook(art: art, label: label, isOn: isOn, isPressed: configuration.isPressed, size: size)
+      .frame(width: max(size.width, tap), height: max(size.height, tap))
+      .contentShape(Rectangle())
+  }
+
+  /// Reads whether the button works from the environment, which a style cannot read by itself.
+  private struct EnabledLook: View {
+    let art: ButtonArt
+    let label: String
+    let isOn: Bool
+    let isPressed: Bool
+    let size: CGSize
+
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+      ButtonLook(
+        art: art, label: label, isPressed: isPressed, isOn: isOn, isEnabled: isEnabled, size: size)
+    }
+  }
+}
+
+/// A button in one state: what the kit draws, or a plain box with the label where the skin has no
+/// look for the button. Both `KitButton` and `KitButtonSample` draw it.
+struct ButtonLook: View {
+  let art: ButtonArt
+  let label: String
+  let isPressed: Bool
+  let isOn: Bool
+  let isEnabled: Bool
+  let size: CGSize
+
+  @Environment(\.skin) private var skin
+
+  var body: some View {
+    if art.hasLook {
+      PixelSurface(
+        drawing: PixelDrawing(
+          width: art.rect.width, height: art.rect.height,
+          ops: art.ops(isPressed: isPressed, isOn: isOn, isEnabled: isEnabled))
+      )
+      .frame(width: size.width, height: size.height, alignment: .topLeading)
+    } else {
+      Text(verbatim: label)
+        .foregroundStyle(skin.color(isEnabled ? .buttonText : .buttonTextDisabled))
+        .minimumScaleFactor(0.5)
+        .lineLimit(2)
+        .padding(2)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(skin.color(fill))
+    }
+  }
+
+  private var fill: ColorName {
+    if case .text(_, true, _) = art.face { return .dangerFace }
+    return isPressed || isOn ? .buttonFacePressed : .buttonFace
+  }
+}
+
+/// A button in a state, as a picture and nothing more: it answers no tap and VoiceOver does not
+/// read it. The kit gallery draws the states that a finger holds for a moment, such as a button
+/// under the finger, with it. A screen uses `KitButton`.
+public struct KitButtonSample: View {
+  /// The state to draw.
+  public enum State: Equatable, Sendable {
+    case plain
+    case pressed
+    case on
+    case disabled
+  }
+
+  private let face: KitButton.Face
+  private let label: String
+  private let state: State
+
+  @Environment(\.skin) private var skin
+  @Environment(\.displayScale) private var displayScale
+
+  public init(_ face: KitButton.Face, label: String, state: State) {
+    self.face = face
+    self.label = label
+    self.state = state
+  }
+
+  public var body: some View {
+    let art = ButtonArt(face, skin: skin)
+    let grid = PixelGrid(pixel: skin.points(.pixel), scale: displayScale)
+    let size = grid.size(width: art.rect.width, height: art.rect.height)
+    let origin = art.origin.map { grid.point($0) } ?? .zero
+    ButtonLook(
+      art: art, label: label, isPressed: state == .pressed, isOn: state == .on,
+      isEnabled: state != .disabled, size: size
+    )
+    .frame(width: size.width, height: size.height)
+    .offset(x: origin.x, y: origin.y)
+    .accessibilityHidden(true)
+  }
+}
