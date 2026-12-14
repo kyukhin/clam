@@ -21,6 +21,8 @@ public struct BitmapAlphabet: Sendable {
   public let letters: [Unicode.Scalar]
   public let widths: [Int]
   private let widthOfLetter: [Unicode.Scalar: Int]
+  /// The letters cut out of the sheet, once each, for the pieces that draw a text.
+  let atlas: LetterAtlas
 
   /// Nil when `letters` and `widths` differ in count, or when a letter stands twice.
   public init?(
@@ -39,6 +41,9 @@ public struct BitmapAlphabet: Sendable {
     self.letters = letters
     self.widths = widths
     self.widthOfLetter = table
+    self.atlas = LetterAtlas(
+      sheet: sheet, cellWidth: cellWidth, letterRows: letterRows, lettersPerLine: lettersPerLine,
+      letters: letters, widths: widths)
   }
 
   /// The width of a letter in pixels, or nil when the alphabet has no such letter.

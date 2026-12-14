@@ -14,6 +14,9 @@
 		5C000000000000000000002D /* PlayerCore in Frameworks */ = {isa = PBXBuildFile; productRef = 5C0000000000000000000029 /* PlayerCore */; };
 		5C000000000000000000002E /* FeatureSoundCheck in Frameworks */ = {isa = PBXBuildFile; productRef = 5C000000000000000000002A /* FeatureSoundCheck */; };
 		5C000000000000000000002F /* CarPlayUI in Frameworks */ = {isa = PBXBuildFile; productRef = 5C0000000000000000000030 /* CarPlayUI */; };
+		5C0000000000000000000034 /* DesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = 5C0000000000000000000031 /* DesignSystem */; };
+		5C0000000000000000000035 /* SkinRetro in Frameworks */ = {isa = PBXBuildFile; productRef = 5C0000000000000000000032 /* SkinRetro */; };
+		5C0000000000000000000036 /* FeatureKitGallery in Frameworks */ = {isa = PBXBuildFile; productRef = 5C0000000000000000000033 /* FeatureKitGallery */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -74,6 +77,9 @@
 				5C000000000000000000002D /* PlayerCore in Frameworks */,
 				5C000000000000000000002E /* FeatureSoundCheck in Frameworks */,
 				5C000000000000000000002F /* CarPlayUI in Frameworks */,
+				5C0000000000000000000034 /* DesignSystem in Frameworks */,
+				5C0000000000000000000035 /* SkinRetro in Frameworks */,
+				5C0000000000000000000036 /* FeatureKitGallery in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -145,6 +151,9 @@
 				5C0000000000000000000029 /* PlayerCore */,
 				5C000000000000000000002A /* FeatureSoundCheck */,
 				5C0000000000000000000030 /* CarPlayUI */,
+				5C0000000000000000000031 /* DesignSystem */,
+				5C0000000000000000000032 /* SkinRetro */,
+				5C0000000000000000000033 /* FeatureKitGallery */,
 			);
 			productName = Clam;
 			productReference = 5C0000000000000000000005 /* Clam.app */;
@@ -381,6 +390,18 @@
 		5C0000000000000000000030 /* CarPlayUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CarPlayUI;
+		};
+		5C0000000000000000000031 /* DesignSystem */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DesignSystem;
+		};
+		5C0000000000000000000032 /* SkinRetro */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SkinRetro;
+		};
+		5C0000000000000000000033 /* FeatureKitGallery */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = FeatureKitGallery;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

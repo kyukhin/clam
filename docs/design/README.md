@@ -203,3 +203,12 @@ reference pictures of kyukhin are not in the repository.
 - 2026-12-12: `skin.md`, "Alphabets", names the 21 letters of `font-button`
   in the order of its sheet, for #143. It is a note: no value and no picture
   changed.
+- 2026-12-14: board K2 of `screens/kit.html` has two title bars: the main
+  window and the list window. The title bar of the equalizer window left the
+  board. That window is a later release, and the skin has no picture of it
+  for `v0.1.0`. The board is 72 pixels high. Each other board did not
+  change. The page is `approved` again after kyukhin's "yes" of 2026-12-14
+  ("yes" to "Board K2 of the kit without the equalizer title bar?").
+- 2026-12-14: `skin.md`, `list-button-text`, says where a word stands on a
+  button under the list, for #144. It is a note: no value and no picture
+  changed.
