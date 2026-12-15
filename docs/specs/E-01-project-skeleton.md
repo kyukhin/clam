@@ -1469,3 +1469,7 @@ Question 5 is closed with option (a), by kyukhin's "yes" of 2026-11-27:
   of "What the Mac does not prove" with its last paragraph. C9 gains one
   sentence, and its "Proved by" gains the proof of #135. The records stay. The
   status stays `implemented`.
+- 2026-12-15: #147 (T6 of E-05) replaced the placeholder icon. The app has the
+  icon of `app-icon.html` in three variants, and `UILaunchScreen` names a color and
+  a picture of the catalog. The records of the placeholder stay. The status
+  stays `implemented`.
