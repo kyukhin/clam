@@ -238,8 +238,14 @@ draws any other letter of a title in the system font, at the height of its
 line.
 
 A text field draws its letters from an alphabet too. So the caret and the
-scrolling of iOS do not fit its text by themselves. T4 finds the way, or the
-designer draws that state again (CLAUDE.md, "Design").
+scrolling of iOS do not fit its text by themselves. T4 found the way. A field
+of iOS takes the typing and the keyboard and draws nothing. Its insertion
+point stays after the last letter: no tap and no menu moves it. The kit draws
+the letters, the edge and the caret, which stands after the last letter. The
+text and the caret end before the control that clears the text. A text that is
+too long moves so that its end stays in the field, as in iOS. A message and a
+confirmation break their text at 174 and 150 pixels, as the pages break it:
+`skin.md` has no name for these two widths.
 
 ### The icon and the first screen
 
@@ -299,10 +305,10 @@ designer draws that state again (CLAUDE.md, "Design").
 | C4 | The retro skin gives each color the value of `skin.md`. Each picture loads and has the pixels of its SVG under `docs/design/graphics/`. No file comes from outside, and the repository has no font file. No file of `App/` or `Packages/` has "winamp" in its name or in a text for the user. | T2 | Unit: `RetroColorTests`, `RetroPictureTests`, `RetroRepositoryTests`. QA reads the values and the files against `skin.md`, and searches |
 | C5 | Each of `font-display`, `font-list` and `font-title` has a picture and a width for each of the 230 code points of "The letters". `font-button` has its 21 letters. A text of the interface has no letter outside Basic Latin. | T2, T3 | Unit: `RetroAlphabetTests`, `RetroTextTests`, `KitGalleryStringsTests` of `LocalizationTests` |
 | C6 | The kit draws `window-main` on a phone of 3 screen pixels for a point. Each pixel of the file is then 4 by 4 screen pixels of its color. | T3 | Unit: `RetroPanelTests`, `RetroTextTests`, `RetroButtonTests` of `SkinRetroTests`, `PixelGridTests`. By hand by QA: a screenshot of the simulator, made larger |
-| C7 | The time display gives the digits of the page for each state of its row in "The kit". The scrolling title stands when the text fits and moves when it does not. It stands with Reduce Motion on. The thumb of a list gives its size and its place for a list and its offset. The slider gives the share for a place of the finger, and its steps. A field that hides its letters gives one square for each letter. | T4, T5 | Unit: `DesignSystemTests` |
-| C8 | Each control of the gallery has an area of 44 by 44 points or more, or the area that `player.html` gives it. | T3, T4, T5 | UI test: `KitGalleryUITests`. Unit: `ButtonArtTests` |
+| C7 | The time display gives the digits of the page for each state of its row in "The kit". The scrolling title stands when the text fits and moves when it does not. It stands with Reduce Motion on. The thumb of a list gives its size and its place for a list and its offset. The slider gives the share for a place of the finger, and its steps. A field that hides its letters gives one square for each letter. | T4, T5 | Unit: `DesignSystemTests`. T4: `FieldArtTests` |
+| C8 | Each control of the gallery has an area of 44 by 44 points or more, or the area that `player.html` gives it. | T3, T4, T5 | UI test: `KitGalleryUITests`. Unit: `ButtonArtTests`, `TaskActionArtTests` |
 | C9 | A UI test finds each control of the gallery by its label, with its trait and its state, and it finds no decoration. The accessibility audit of XCUITest finds no element without a description. | T3, T4, T5 | UI test: `KitGalleryUITests` |
-| C10 | The gallery has the boards K1 to K15 and K17 of `kit.html`, in their order, in the retro look. | T3, T4, T5 | Unit: `KitGalleryTests` of `FeatureKitGalleryTests`, for the list of samples. By hand by QA: screenshots of the simulator next to the page |
+| C10 | The gallery has the boards K1 to K15 and K17 of `kit.html`, in their order, in the retro look. | T3, T4, T5 | Unit: `KitGalleryTests` of `FeatureKitGalleryTests`, for the list of samples. T4: `ProgressMarkTests`, `MessageArtTests`, `ConfirmationArtTests`, `TaskWindowArtTests` and `TextWrapTests` of `DesignSystemTests`, for the lamps and the places. By hand by QA: screenshots of the simulator next to the page |
 | C11 | With `-ClamSkin plain` the gallery has the same controls. | T3 | UI test: `KitGalleryUITests` |
 | C12 | No file outside the four localization paths holds a Russian or a Greek letter. The texts of the gallery are keys of the String Catalog with an English text each and no other language. | T3, T4, T5 | `make lint`. Unit: `KitGalleryStringsTests` of `LocalizationTests` |
 | C13 | The app icon is the one of `app-icon.html`, in its variants, each 1024 by 1024 pixels with no alpha channel. The placeholder of E-01 is gone. The screen before the first frame is as the page says. | T6 | By hand by QA: `sips`, the pictures next to the page |
@@ -361,3 +367,7 @@ None. kyukhin closed the questions of the drafts on 2026-12-12 ("Decisions").
 - 2026-12-14: #144 (T3) built the pieces panel, title bar and button. It also built the
   gallery with the boards K1, K2, K6, K12, K13 and K14, and the skin in the app target.
   The test names of C5, C6, C8 to C12 are in the plan.
+- 2026-12-15: #145 (T4) built the pieces text field, message, confirmation and progress mark,
+  and the task window. It also built the boards K8 to K11 and K17. The test names of C7 to C10
+  are in the plan. "The letters" now says how the text field works. The insertion point of iOS
+  stays at the end of the text, as the caret does (QA B1).

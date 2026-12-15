@@ -191,3 +191,58 @@ import Testing
     #expect(ButtonArt(.text("Try again", removes: false, width: .fitsText), skin: skin).hasLook)
   }
 }
+
+/// The actions of a task window (spec E-05, "The kit", Button; `skin.md`, `task-buttons`). The skin
+/// has letters of 4 pixels, so "Cancel" is 29 pixels wide as in the retro skin.
+@MainActor
+@Suite struct TaskActionArtTests {
+  private let skin = TestSkin.uniform(width: 4)
+
+  @Test func theActionThatLeavesStandsAtTheStartOfTheRow() {
+    let art = ButtonArt(.taskAction("Cancel", end: .leaving, top: 107), skin: skin)
+    // Six letters of a step of 5: 29 pixels and 6 at each side, as the page draws CANCEL.
+    #expect(art.rect == PixelRect(11, 107, 41, 17))
+    #expect(art.origin == PixelPoint(11, 107))
+  }
+
+  @Test func theActionThatGoesOnEndsAtTheEndOfTheRowAndIsAsWideAsATapTargetAtLeast() {
+    let art = ButtonArt(.taskAction("Next", end: .proceeding, top: 107), skin: skin)
+    // Four letters are 19 pixels and 12 pixels go around them: 31, under the 33 of a tap target.
+    #expect(art.rect == PixelRect(231, 107, 33, 17))
+    #expect(art.rect.x + art.rect.width == 264)
+    #expect(art.origin == PixelPoint(231, 107))
+  }
+
+  @Test func aWideActionKeepsItsOwnWidthAndEndsAtTheSamePlace() {
+    let art = ButtonArt(.taskAction("Add a book", end: .proceeding, top: 176), skin: skin)
+    #expect(art.rect.width == 49 + 12)
+    #expect(art.rect.x + art.rect.width == 264)
+    #expect(art.rect.y == 176)
+  }
+
+  @Test func theTextStandsInTheMiddleOfTheButton() {
+    let art = ButtonArt(.taskAction("Next", end: .proceeding, top: 107), skin: skin)
+    let ops = art.ops(isPressed: false, isOn: false, isEnabled: true)
+    let first = ops.compactMap { op -> PixelPoint? in
+      if case .shape(_, let at, _) = op { return at }
+      return nil
+    }.first
+    #expect(first == PixelPoint((33 - 19) / 2, 6))
+  }
+
+  @Test func anActionOfATaskWindowIsARaisedButtonThatPressesIn() {
+    let art = ButtonArt(.taskAction("Cancel", end: .leaving, top: 107), skin: skin)
+    let plain = art.ops(isPressed: false, isOn: false, isEnabled: true)
+    #expect(plain.first == .fill(PixelRect(0, 0, 41, 17), .buttonFace))
+    let pressed = art.ops(isPressed: true, isOn: false, isEnabled: true)
+    #expect(pressed.first == .fill(PixelRect(0, 0, 41, 17), .buttonFacePressed))
+    let disabled = art.ops(isPressed: false, isOn: false, isEnabled: false)
+    #expect(
+      disabled.contains { if case .shape(_, _, .buttonTextDisabled) = $0 { true } else { false } })
+  }
+
+  @Test func theActionOfASkinWithTheSystemFontHasNoLook() {
+    let art = ButtonArt(.taskAction("Next", end: .proceeding, top: 107), skin: PlainSkin())
+    #expect(art.hasLook == false)
+  }
+}

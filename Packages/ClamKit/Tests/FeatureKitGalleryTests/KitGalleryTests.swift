@@ -6,11 +6,14 @@ import Testing
 @testable import FeatureKitGallery
 
 /// The list of the boards of the gallery and their sizes (spec E-05, C10): the boards K1, K2, K6,
-/// K12, K13 and K14 of `docs/design/screens/kit.html`, in the order of the page.
+/// K8 to K14 and K17 of `docs/design/screens/kit.html`, in the order of the page.
 @MainActor
 @Suite struct KitGalleryTests {
   @Test func theGalleryHasTheBoardsOfThisTicketInTheOrderOfThePage() {
-    #expect(KitBoard.allCases.map(\.number) == ["K1", "K2", "K6", "K12", "K13", "K14"])
+    #expect(
+      KitBoard.allCases.map(\.number) == [
+        "K1", "K2", "K6", "K8", "K9", "K10", "K11", "K12", "K13", "K14", "K17",
+      ])
   }
 
   @Test func theGalleryHasNoBoardForTheEqualizerWindow() {
@@ -22,6 +25,11 @@ import Testing
       #expect(KitGalleryView.caption(of: board).hasPrefix(board.number + ". "), "\(board)")
     }
     #expect(KitGalleryView.caption(of: .k6) == "K6. Button")
+    #expect(KitGalleryView.caption(of: .k8) == "K8. Text field")
+    #expect(KitGalleryView.caption(of: .k9) == "K9. Message")
+    #expect(KitGalleryView.caption(of: .k10) == "K10. Confirmation")
+    #expect(KitGalleryView.caption(of: .k11) == "K11. Progress mark")
+    #expect(KitGalleryView.caption(of: .k17) == "K17. Task window")
   }
 
   @Test func theCaptionOfEachBoardHasItsOwnIdentifier() {
@@ -42,14 +50,20 @@ import Testing
 
   @Test func eachBoardIs393PointsWideAndHasTheHeightThePageGives() throws {
     // The heights of the pages in pixels of the look: 200, 72 (104 less the row of the equalizer
-    // window, 32), 308, 162, 182 and 162. Each pixel of the look is 4 screen pixels.
+    // window, 32), 308, 122, 148, 182, 28, 162, 182, 162 and 336. Each pixel of the look is 4
+    // screen pixels.
     let boards: [(String, AnyView, Int)] = [
       ("K1", AnyView(PanelBoard()), 200),
       ("K2", AnyView(TitleBarBoard()), 72),
       ("K6", AnyView(ButtonBoard()), 308),
+      ("K8", AnyView(TextFieldBoard()), 122),
+      ("K9", AnyView(MessageBoard()), 148),
+      ("K10", AnyView(ConfirmationBoard()), 182),
+      ("K11", AnyView(ProgressMarkBoard()), 28),
       ("K12", AnyView(LettersBoard(.display)), 162),
       ("K13", AnyView(LettersBoard(.list)), 182),
       ("K14", AnyView(LettersBoard(.title)), 162),
+      ("K17", AnyView(TaskWindowBoard()), 336),
     ]
     for (name, view, height) in boards {
       let measured = try size(of: view)

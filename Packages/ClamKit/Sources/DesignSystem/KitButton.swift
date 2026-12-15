@@ -5,7 +5,8 @@ import SwiftUI
 /// on, with `isOn`, and whether it works, with `.disabled(_:)`.
 ///
 /// A button of a window stands over the picture of its window at the place the skin gives it, so it
-/// is put inside a `Panel`. A text button has no window: the screen puts it with `pixelPlaced`.
+/// is put inside a `Panel`. An action of a task window stands at its place the same way. A text
+/// button has no window: the screen puts it with `pixelPlaced`.
 ///
 /// The button answers a tap on an area of 44 by 44 points or more (`tap-min`), whatever the size of
 /// what it draws: the area goes over what is next to the button. VoiceOver reads `label` and the
@@ -25,6 +26,19 @@ public struct KitButton: View {
     /// A button with a text in capital letters. `removes` makes it the button of an action that
     /// removes something.
     case text(String, removes: Bool, width: TextWidth)
+    /// An action of a task window, with a text in capital letters, `top` pixels under the top of
+    /// the window. The action that leaves is at the start of the row, and the action that goes on
+    /// ends where the row ends. A button is as wide as `tap-min` at least (`docs/design/skin.md`,
+    /// "Places": `task-buttons`).
+    case taskAction(String, end: TaskEnd, top: Int)
+  }
+
+  /// The end of the row of a task window that an action stands at.
+  public enum TaskEnd: Equatable, Sendable {
+    /// The action that leaves, at the start of the row.
+    case leaving
+    /// The action that goes on, at the end of the row.
+    case proceeding
   }
 
   /// The width of a button with a text.

@@ -55,6 +55,21 @@ struct ButtonArt {
       textStart = laid.map { ((place.width ?? 0) - $0.width) / 2 } ?? 0
       textTop = skin.place(.listButtonText).top
       glyphAt = nil
+    case .taskAction(let label, let end, let top):
+      let laid = TextLayout(label.uppercased(), font: .fontDisplay, in: skin)
+      text = laid
+      let height = Int(skin.number(.buttonHeight).value)
+      // `tap-min` in pixels of the look: 33. The tiny allowance keeps 33.0000001 from becoming 34.
+      let tapPixels = Int(
+        (skin.number(.tapMin).value / skin.number(.pixel).value - 1e-9).rounded(.up))
+      let wide = max((laid?.width ?? 0) + 2 * padding, tapPixels)
+      let start = skin.place(.taskButtons).start
+      let left = end == .leaving ? start : Int(skin.number(.windowWidth).value) - start - wide
+      rect = PixelRect(left, top, wide, height)
+      window = nil
+      textStart = (wide - (laid?.width ?? 0)) / 2
+      textTop = (height - (AlphabetName.fontDisplay.letterRows - 1) + 1) / 2
+      glyphAt = nil
     case .text(let label, _, let width):
       let laid = TextLayout(label.uppercased(), font: .fontDisplay, in: skin)
       text = laid
@@ -79,8 +94,11 @@ struct ButtonArt {
 
   var size: PixelSize { PixelSize(width: rect.width, height: rect.height) }
 
-  /// Where the button starts in its window, or nil for a text button.
-  var origin: PixelPoint? { window == nil ? nil : PixelPoint(rect.x, rect.y) }
+  /// Where the button starts in its window, or nil for a text button, which has no window.
+  var origin: PixelPoint? {
+    if case .taskAction = face { return PixelPoint(rect.x, rect.y) }
+    return window == nil ? nil : PixelPoint(rect.x, rect.y)
+  }
 
   /// Whether the skin has the pictures and the letters that this button is drawn with.
   var hasLook: Bool {
@@ -133,19 +151,31 @@ struct ButtonArt {
           PixelRect(back.start, back.top, back.width ?? 0, back.height ?? 0), .listButtonFace)
       ] + word(at: 0, color: isEnabled ? .buttonText : .buttonTextDisabled)
     case .text(_, let removes, _):
-      var ops: [PixelOp]
-      if isPressed || isOn, isEnabled, !removes {
-        ops = Self.pressedIn(
-          width: width, height: height, face: isPressed ? .buttonFacePressed : .buttonFace)
-      } else {
-        ops =
-          removes
-          ? Self.removing(width: width, height: height) : Self.raised(width: width, height: height)
-      }
-      let color: ColorName =
-        removes ? .dangerText : (isEnabled ? .buttonText : .buttonTextDisabled)
-      return ops + word(at: isEnabled ? shift : 0, color: color)
+      return textButtonOps(
+        removes: removes, shift: shift, isPressed: isPressed, isOn: isOn, isEnabled: isEnabled)
+    case .taskAction:
+      return textButtonOps(
+        removes: false, shift: shift, isPressed: isPressed, isOn: isOn, isEnabled: isEnabled)
     }
+  }
+
+  /// A button with a text of its own.
+  private func textButtonOps(
+    removes: Bool, shift: Int, isPressed: Bool, isOn: Bool, isEnabled: Bool
+  ) -> [PixelOp] {
+    let width = rect.width
+    let height = rect.height
+    var ops: [PixelOp]
+    if isPressed || isOn, isEnabled, !removes {
+      ops = Self.pressedIn(
+        width: width, height: height, face: isPressed ? .buttonFacePressed : .buttonFace)
+    } else {
+      ops =
+        removes
+        ? Self.removing(width: width, height: height) : Self.raised(width: width, height: height)
+    }
+    let color: ColorName = removes ? .dangerText : (isEnabled ? .buttonText : .buttonTextDisabled)
+    return ops + word(at: isEnabled ? shift : 0, color: color)
   }
 
   /// The text of the button, `shift` pixels right and down of its place.
@@ -155,21 +185,7 @@ struct ButtonArt {
 
   /// The silhouette of a picture, in one color: each painted pixel of the picture.
   private func flat(_ name: PictureName, at: PixelPoint, color: ColorName) -> [PixelOp] {
-    guard let image = skin.picture(name), let map = PixelMap(image) else { return [] }
-    var runs: [PixelRun] = []
-    for row in 0..<map.height {
-      var column = 0
-      while column < map.width {
-        guard map.isOpaque(x: column, y: row) else {
-          column += 1
-          continue
-        }
-        let start = column
-        while column < map.width, map.isOpaque(x: column, y: row) { column += 1 }
-        runs.append(PixelRun(row: row, column: start, length: column - start))
-      }
-    }
-    return [.shape(LetterShape(width: map.width, rows: map.height, runs: runs), at: at, color)]
+    flatOps(name, in: skin, at: at, color: color)
   }
 
   // MARK: - The edges

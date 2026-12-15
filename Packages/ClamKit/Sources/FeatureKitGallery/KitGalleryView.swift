@@ -52,9 +52,14 @@ public struct KitGalleryView: View {
     case .k1: KitGalleryStrings.captionPanel
     case .k2: KitGalleryStrings.captionTitleBar
     case .k6: KitGalleryStrings.captionButton
+    case .k8: KitGalleryStrings.captionTextField
+    case .k9: KitGalleryStrings.captionMessage
+    case .k10: KitGalleryStrings.captionConfirmation
+    case .k11: KitGalleryStrings.captionProgressMark
     case .k12: KitGalleryStrings.captionLettersDisplay
     case .k13: KitGalleryStrings.captionLettersList
     case .k14: KitGalleryStrings.captionLettersTitle
+    case .k17: KitGalleryStrings.captionTaskWindow
     }
   }
 
@@ -64,9 +69,14 @@ public struct KitGalleryView: View {
     case .k1: PanelBoard()
     case .k2: TitleBarBoard()
     case .k6: ButtonBoard()
+    case .k8: TextFieldBoard()
+    case .k9: MessageBoard()
+    case .k10: ConfirmationBoard()
+    case .k11: ProgressMarkBoard()
     case .k12: LettersBoard(.display)
     case .k13: LettersBoard(.list)
     case .k14: LettersBoard(.title)
+    case .k17: TaskWindowBoard()
     }
   }
 }
