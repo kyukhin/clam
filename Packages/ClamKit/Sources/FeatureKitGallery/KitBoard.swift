@@ -6,9 +6,14 @@ public enum KitBoard: String, CaseIterable, Sendable {
   case k1
   case k2
   case k6
+  case k8
+  case k9
+  case k10
+  case k11
   case k12
   case k13
   case k14
+  case k17
 
   /// The number as the page writes it, for example `K12`.
   public var number: String { rawValue.uppercased() }

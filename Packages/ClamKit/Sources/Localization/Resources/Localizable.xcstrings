@@ -121,6 +121,46 @@
         }
       }
     },
+    "kitgallery.button.cancel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "kitgallery.button.close" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
+    },
+    "kitgallery.button.next" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        }
+      }
+    },
+    "kitgallery.button.no" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        }
+      }
+    },
     "kitgallery.button.play" : {
       "localizations" : {
         "en" : {
@@ -191,12 +231,42 @@
         }
       }
     },
+    "kitgallery.button.yes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes"
+          }
+        }
+      }
+    },
     "kitgallery.caption.k1" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "K1. Panel"
+          }
+        }
+      }
+    },
+    "kitgallery.caption.k10" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "K10. Confirmation"
+          }
+        }
+      }
+    },
+    "kitgallery.caption.k11" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "K11. Progress mark"
           }
         }
       }
@@ -231,6 +301,16 @@
         }
       }
     },
+    "kitgallery.caption.k17" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "K17. Task window"
+          }
+        }
+      }
+    },
     "kitgallery.caption.k2" : {
       "localizations" : {
         "en" : {
@@ -251,6 +331,166 @@
         }
       }
     },
+    "kitgallery.caption.k8" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "K8. Text field"
+          }
+        }
+      }
+    },
+    "kitgallery.caption.k9" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "K9. Message"
+          }
+        }
+      }
+    },
+    "kitgallery.confirm.removeText" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Robert Louis Stevenson - Treasure Island leaves Clam. Nothing changes in the source."
+          }
+        }
+      }
+    },
+    "kitgallery.confirm.removeTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "REMOVE THE BOOK?"
+          }
+        }
+      }
+    },
+    "kitgallery.confirm.sampleText" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The text of a confirmation, of one sentence or more."
+          }
+        }
+      }
+    },
+    "kitgallery.confirm.sampleTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A TITLE"
+          }
+        }
+      }
+    },
+    "kitgallery.field.clear" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear the text"
+          }
+        }
+      }
+    },
+    "kitgallery.field.code" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code"
+          }
+        }
+      }
+    },
+    "kitgallery.field.codeSample" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12345"
+          }
+        }
+      }
+    },
+    "kitgallery.field.hiddenSample" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "abcdefgh"
+          }
+        }
+      }
+    },
+    "kitgallery.field.link" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link"
+          }
+        }
+      }
+    },
+    "kitgallery.field.linkSample" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://t.me/+AbCdEf123456"
+          }
+        }
+      }
+    },
+    "kitgallery.field.password" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password"
+          }
+        }
+      }
+    },
+    "kitgallery.field.prompt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
+          }
+        }
+      }
+    },
+    "kitgallery.field.sample" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sea"
+          }
+        }
+      }
+    },
+    "kitgallery.field.searchLabel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
+          }
+        }
+      }
+    },
     "kitgallery.k1.sunken" : {
       "localizations" : {
         "en" : {
@@ -267,6 +507,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A window of the study with no content"
+          }
+        }
+      }
+    },
+    "kitgallery.k11.full" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "100 percent"
+          }
+        }
+      }
+    },
+    "kitgallery.k11.partial" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "37 percent"
+          }
+        }
+      }
+    },
+    "kitgallery.k11.zero" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 percent"
+          }
+        }
+      }
+    },
+    "kitgallery.k17.fields" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The field: empty, a text, hidden letters, no keyboard"
+          }
+        }
+      }
+    },
+    "kitgallery.k17.tops" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tops of the three task windows"
+          }
+        }
+      }
+    },
+    "kitgallery.k17.wrong" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A task window, with a line that says what is wrong"
           }
         }
       }
@@ -371,6 +671,76 @@
         }
       }
     },
+    "kitgallery.k8.empty" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty"
+          }
+        }
+      }
+    },
+    "kitgallery.k8.keyboardEmpty" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With the keyboard, empty"
+          }
+        }
+      }
+    },
+    "kitgallery.k8.keyboardText" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With the keyboard and a text"
+          }
+        }
+      }
+    },
+    "kitgallery.k8.withText" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With a text"
+          }
+        }
+      }
+    },
+    "kitgallery.k9.busy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busy"
+          }
+        }
+      }
+    },
+    "kitgallery.k9.textOnly" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The text only"
+          }
+        }
+      }
+    },
+    "kitgallery.k9.withAction" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With an action"
+          }
+        }
+      }
+    },
     "kitgallery.letters.greek" : {
       "localizations" : {
         "en" : {
@@ -397,6 +767,106 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Russian"
+          }
+        }
+      }
+    },
+    "kitgallery.message.addBook" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a book"
+          }
+        }
+      }
+    },
+    "kitgallery.message.intro" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clam plays the audiobooks that you keep in a storage of your own. No book is here yet. Add a book by its link."
+          }
+        }
+      }
+    },
+    "kitgallery.message.loading" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading the books..."
+          }
+        }
+      }
+    },
+    "kitgallery.message.noBook" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No book has \"zzz\" in its title."
+          }
+        }
+      }
+    },
+    "kitgallery.task.about" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About"
+          }
+        }
+      }
+    },
+    "kitgallery.task.addBook" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a book"
+          }
+        }
+      }
+    },
+    "kitgallery.task.lineSent" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telegram sent a code to your Telegram app."
+          }
+        }
+      }
+    },
+    "kitgallery.task.lineType" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type the code."
+          }
+        }
+      }
+    },
+    "kitgallery.task.lineWrong" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The code is wrong. Type it again."
+          }
+        }
+      }
+    },
+    "kitgallery.task.signIn" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in"
           }
         }
       }

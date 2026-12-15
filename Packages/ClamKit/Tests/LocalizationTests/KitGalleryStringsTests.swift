@@ -14,6 +14,11 @@ import Testing
     #expect(KitGalleryStrings.captionLettersDisplay == "K12. Letters: the small lit alphabet")
     #expect(KitGalleryStrings.captionLettersList == "K13. Letters: the alphabet of a list")
     #expect(KitGalleryStrings.captionLettersTitle == "K14. Letters: the alphabet of a title")
+    #expect(KitGalleryStrings.captionTextField == "K8. Text field")
+    #expect(KitGalleryStrings.captionMessage == "K9. Message")
+    #expect(KitGalleryStrings.captionConfirmation == "K10. Confirmation")
+    #expect(KitGalleryStrings.captionProgressMark == "K11. Progress mark")
+    #expect(KitGalleryStrings.captionTaskWindow == "K17. Task window")
   }
 
   @Test func theNotesOfTheBoardsAreThoseOfThePage() {
@@ -46,6 +51,65 @@ import Testing
     #expect(KitGalleryStrings.headingList == "Playlist")
   }
 
+  @Test func theNotesOfTheNewBoardsAreThoseOfThePage() {
+    #expect(KitGalleryStrings.fieldEmpty == "Empty")
+    #expect(KitGalleryStrings.fieldWithText == "With a text")
+    #expect(KitGalleryStrings.fieldKeyboardEmpty == "With the keyboard, empty")
+    #expect(KitGalleryStrings.fieldKeyboardText == "With the keyboard and a text")
+    #expect(KitGalleryStrings.messageTextOnly == "The text only")
+    #expect(KitGalleryStrings.messageWithAction == "With an action")
+    #expect(KitGalleryStrings.messageBusy == "Busy")
+    #expect(KitGalleryStrings.progressZero == "0 percent")
+    #expect(KitGalleryStrings.progressPartial == "37 percent")
+    #expect(KitGalleryStrings.progressFull == "100 percent")
+    #expect(KitGalleryStrings.taskTops == "The tops of the three task windows")
+    #expect(KitGalleryStrings.taskWrong == "A task window, with a line that says what is wrong")
+    #expect(
+      KitGalleryStrings.taskFields == "The field: empty, a text, hidden letters, no keyboard")
+  }
+
+  @Test func theFieldsHaveTheirLabelsTheirPromptsAndTheirSamples() {
+    #expect(KitGalleryStrings.fieldPrompt == "Search")
+    #expect(KitGalleryStrings.fieldSearchLabel == "Search")
+    #expect(KitGalleryStrings.fieldClear == "Clear the text")
+    #expect(KitGalleryStrings.fieldSample == "sea")
+    #expect(KitGalleryStrings.fieldCode == "Code")
+    #expect(KitGalleryStrings.fieldCodeSample == "12345")
+    #expect(KitGalleryStrings.fieldPassword == "Password")
+    #expect(KitGalleryStrings.fieldHiddenSample.count == 8)
+    #expect(KitGalleryStrings.fieldLink == "Link")
+    #expect(KitGalleryStrings.fieldLinkSample == "https://t.me/+AbCdEf123456")
+  }
+
+  @Test func theMessagesTheConfirmationsAndTheTaskWindowHaveTheTextsOfThePage() {
+    #expect(KitGalleryStrings.messageNoBook == "No book has \"zzz\" in its title.")
+    #expect(
+      KitGalleryStrings.messageIntro
+        == "Clam plays the audiobooks that you keep in a storage of your own. No book is here "
+        + "yet. Add a book by its link.")
+    #expect(KitGalleryStrings.messageAddBook == "Add a book")
+    #expect(KitGalleryStrings.messageLoading == "Loading the books...")
+    #expect(KitGalleryStrings.confirmRemoveTitle == "REMOVE THE BOOK?")
+    #expect(
+      KitGalleryStrings.confirmRemoveText
+        == "Robert Louis Stevenson - Treasure Island leaves Clam. Nothing changes in the source.")
+    #expect(KitGalleryStrings.confirmSampleTitle == "A TITLE")
+    #expect(
+      KitGalleryStrings.confirmSampleText
+        == "The text of a confirmation, of one sentence or more.")
+    #expect(KitGalleryStrings.cancel == "Cancel")
+    #expect(KitGalleryStrings.no == "No")
+    #expect(KitGalleryStrings.yes == "Yes")
+    #expect(KitGalleryStrings.next == "Next")
+    #expect(KitGalleryStrings.close == "Close")
+    #expect(KitGalleryStrings.taskSignIn == "Sign in")
+    #expect(KitGalleryStrings.taskAddBook == "Add a book")
+    #expect(KitGalleryStrings.taskAbout == "About")
+    #expect(KitGalleryStrings.taskLineSent == "Telegram sent a code to your Telegram app.")
+    #expect(KitGalleryStrings.taskLineType == "Type the code.")
+    #expect(KitGalleryStrings.taskLineWrong == "The code is wrong. Type it again.")
+  }
+
   // MARK: The whole catalog
 
   /// The String Catalog of the module, read from the source tree: the build compiles it into other
@@ -74,7 +138,7 @@ import Testing
   @Test func eachKeyOfTheGalleryHasAnEnglishTextAndNoOtherLanguage() throws {
     let texts = try englishTexts()
     let gallery = texts.filter { $0.key.hasPrefix("kitgallery.") }
-    #expect(gallery.count == 32)
+    #expect(gallery.count == 79)
     for (key, text) in gallery {
       #expect(!text.isEmpty, "\(key)")
       #expect(text != key, "\(key)")
