@@ -7,6 +7,7 @@ All notable changes to Clam that a user can see are listed here. The format foll
 
 ### Added
 
+- [#147] The app has a placeholder icon, a gold shell over nine bars, in a light, a dark and a tinted look. The screen before the first frame is black with the shell.
 - [#144] An internal build shows the kit gallery under the test screen. It has the panel, the title bar, the buttons and the letters of the retro look, as the mockup draws them. The app now uses the dark look of iOS.
 - [#96] On a CarPlay screen, Now Playing shows the chapter, the book and the time, with play and pause. Clam keeps playing with the phone locked.
 - [#95] Clam appears on a CarPlay screen with a list of its test books, and a tap plays a book.

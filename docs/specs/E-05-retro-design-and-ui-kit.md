@@ -371,3 +371,6 @@ None. kyukhin closed the questions of the drafts on 2026-12-12 ("Decisions").
   and the task window. It also built the boards K8 to K11 and K17. The test names of C7 to C10
   are in the plan. "The letters" now says how the text field works. The insertion point of iOS
   stays at the end of the text, as the caret does (QA B1).
+- 2026-12-15: #147 (T6) replaced the placeholder icon. `scripts/make-icon.swift`
+  makes the PNG files, and its option `--check` is the proof of C13. The picture of the
+  first screen is an image set of three scales.
