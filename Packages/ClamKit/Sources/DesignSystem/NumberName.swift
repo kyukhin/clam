@@ -1,8 +1,8 @@
 /// The names of the numbers of `docs/design/skin.md`, sections "Numbers" and "Places" (the rows of
-/// one number), in camel case. The list is closed. `standard` is the value of `skin.md`: a skin has
-/// it when it gives no other.
+/// one number), in camel case, but `pixel`. The list is closed. `standard` is the value of `skin.md`:
+/// a skin has it when it gives no other. `pixel` is a rule, not a number of a skin: the environment
+/// value `pixel` has it (`PixelRule`).
 public enum NumberName: SkinName {
-  case pixel
   case tapMin
   case windowWidth
   case windowHeight
@@ -56,7 +56,6 @@ public enum NumberName: SkinName {
   /// The value of `skin.md`.
   public var standard: Quantity {
     switch self {
-    case .pixel: .points(4.0 / 3.0)
     case .tapMin: .points(44)
     case .windowWidth: .pixels(275)
     case .windowHeight: .pixels(116)

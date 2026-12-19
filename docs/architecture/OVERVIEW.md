@@ -172,13 +172,23 @@ Test targets    LocalizationTests       ──► Localization
   no project module. Spec E-05, "The skin contract" (#142).
   It also holds the pieces of the kit: `Panel`, `TitleBar`, `KitButton`
   (with `KitButtonSample` for a state that a finger holds for a moment),
-  `PixelText`, `PixelLetterGrid` and `PixelStage`. A piece lists what it draws
-  in pixels of the look, and one surface draws the list on a grid of the
-  screen. Each edge is on a screen pixel, a picture is drawn by nearest
-  neighbor, and no edge is soft. A letter is cut out of its sheet once, as the
-  lit pixels of its cell. A letter that the alphabet lacks comes from the
-  system font. A control has a tap area of 44 by 44 points or more. Spec E-05,
-  "The kit" (#144).
+  `PixelText`, `PixelLetterGrid`, `KitList` and `PixelStage`. A piece lists what
+  it draws in pixels of the look, and one surface draws the list on a grid of the
+  screen. `pixel` is a rule, and no skin gives it (spec E-05, "The skin
+  contract"). The view `PixelStage` holds a window. It is as wide as its parent.
+  It gives its content the environment value `pixel`: that width divided by
+  `window-width`. A piece outside a stage has the `pixel` of the reference
+  phone: 393/275 points. `pixel` is not a whole count of screen pixels. So each
+  edge is on the nearest screen pixel, and no edge is soft. A picture counts its
+  pixels from its own top left pixel. A content over a picture counts them from
+  the top left pixel of that picture: `pixelPlaced` adds up the place of the
+  content. So an edge of the content is on the same screen pixel as the edge of
+  the picture under it (#166). A picture is drawn as a bitmap of screen pixels,
+  and each of its pixels is a block of one color. A letter is cut out of its
+  sheet once, as the lit pixels of its cell. A letter that the alphabet lacks
+  comes from the system font. `tap-min` is a whole count of pixels, 33 at most.
+  A control has a tap area of that size or more: 44 points or more, and 38.4
+  points on a screen 320 points wide. Spec E-05, "The kit" (#144).
 - `SkinRetro` (layer "Skins"): the retro skin `RetroSkin`, the look of
   `docs/design/skin.md`. It gives each color, picture and alphabet, and asks for
   the dark look of iOS. Its pictures are data sets of its asset catalog, made by
@@ -355,8 +365,9 @@ the boards K1, K2, K6, K12, K13 and K14. Each is 393 points wide, with a pixel
 of the look at 4/3 points. The other boards come with the next tickets of E-05.
 **Decided,** spec E-05, "Decisions" of 2026-12-19: each window fills the width
 of the screen. A pixel of the look is then that width divided by 275. kyukhin
-approved the spec on 2026-12-19. The code keeps 4/3 points until the tickets
-that build this rule.
+approved the spec on 2026-12-19. The kit has this rule (#166). The gallery
+keeps 4/3 points on its boards until #167 builds them at the width of the
+screen.
 The gallery is in the internal builds and in no build for App Review (spec
 E-05, "Decisions").
 

@@ -125,7 +125,8 @@ public struct KitSlider: View {
 
   @State private var isHeld = false
   @Environment(\.skin) private var skin
-  @Environment(\.displayScale) private var displayScale
+  @Environment(\.pixelGrid) private var grid
+  @Environment(\.pixel) private var pixel
   @Environment(\.isEnabled) private var isEnabled
 
   public init(
@@ -142,20 +143,18 @@ public struct KitSlider: View {
 
   public var body: some View {
     let art = SliderArt(kind, skin: skin)
-    let grid = PixelGrid(pixel: skin.points(.pixel), scale: displayScale)
     let thumbSize = art.thumbSize
     let share = SliderArt.clamped(value.wrappedValue)
     let thumbTop = grid.edge(art.start.y)
     let thumbHeight = grid.edge(art.start.y + thumbSize.height) - thumbTop
-    let tap = CGFloat(skin.number(.tapMin).value)
+    let tap = PixelRule.tapMinPoints(pixel: pixel, in: skin)
     let bandHeight = max(tap, thumbHeight)
     let areaX = grid.edge(art.start.x)
     let areaWidth = grid.edge(art.start.x + art.areaWidth) - areaX
     let areaY = thumbTop + thumbHeight / 2 - bandHeight / 2 + bandShift
     let look: SliderArt.Look = !isEnabled ? .disabled : (isHeld ? .held : .plain)
-    let pixel = skin.points(.pixel)
     ZStack(alignment: .topLeading) {
-      SliderThumb(art: art, look: look)
+      SliderThumb(art: art, look: look, at: PixelPoint(art.thumbX(share: share), art.start.y))
         .offset(x: grid.edge(art.thumbX(share: share)) - areaX, y: thumbTop - areaY)
     }
     .frame(width: areaWidth, height: bandHeight, alignment: .topLeading)
@@ -262,13 +261,16 @@ final class HorizontalPan: UIPanGestureRecognizer {
 private struct SliderThumb: View {
   let art: SliderArt
   let look: SliderArt.Look
+  /// The place of the top left pixel of the thumb in the pixels of its window.
+  let at: PixelPoint
 
   @Environment(\.skin) private var skin
-  @Environment(\.displayScale) private var displayScale
+  @Environment(\.pixelGrid) private var grid
 
   var body: some View {
-    let grid = PixelGrid(pixel: skin.points(.pixel), scale: displayScale)
     let size = art.thumbSize
+    // The thumb counts its pixels from the top left pixel of its window.
+    let inner = grid.placed(at: at)
     if art.hasLook {
       PixelSurface(
         drawing: PixelDrawing(
@@ -277,9 +279,11 @@ private struct SliderThumb: View {
             .picture(
               art.picture(look), source: PixelRect(0, 0, size.width, size.height),
               at: PixelPoint(0, 0))
-          ]))
+          ])
+      )
+      .environment(\.pixelOrigin, inner.origin)
     } else {
-      let box = grid.size(width: size.width, height: size.height)
+      let box = inner.size(width: size.width, height: size.height)
       Rectangle()
         .fill(skin.color(look == .disabled ? .buttonTextDisabled : .buttonFace))
         .overlay(Rectangle().stroke(skin.color(.buttonDark), lineWidth: 1))
@@ -305,7 +309,7 @@ public struct KitSliderSample: View {
   private let state: State
 
   @Environment(\.skin) private var skin
-  @Environment(\.displayScale) private var displayScale
+  @Environment(\.pixelGrid) private var grid
 
   public init(_ kind: SliderKind, share: Double, state: State = .plain) {
     self.kind = kind
@@ -315,8 +319,7 @@ public struct KitSliderSample: View {
 
   public var body: some View {
     let art = SliderArt(kind, skin: skin)
-    let grid = PixelGrid(pixel: skin.points(.pixel), scale: displayScale)
-    SliderThumb(art: art, look: look)
+    SliderThumb(art: art, look: look, at: PixelPoint(art.thumbX(share: share), art.start.y))
       .offset(x: grid.edge(art.thumbX(share: share)), y: grid.edge(art.start.y))
       .accessibilityHidden(true)
   }

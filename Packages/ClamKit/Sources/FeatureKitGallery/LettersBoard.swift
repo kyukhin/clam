@@ -58,7 +58,7 @@ struct LettersBoard: View {
 
   var body: some View {
     let tops = Self.noteTops(counts: groups.map(\.letters.count), layout: layout)
-    PixelStage(width: boardWidth, height: layout.height) {
+    PixelStage(width: boardWidth, pixel: boardPixel, height: layout.height) {
       ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
         Note(group.name).pixelPlaced(x: 12, y: tops[index])
         PixelLetterGrid(

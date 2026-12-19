@@ -16,7 +16,7 @@ public struct PixelLetterGrid: View {
   private let lineStep: Int
 
   @Environment(\.skin) private var skin
-  @Environment(\.displayScale) private var displayScale
+  @Environment(\.pixelGrid) private var grid
 
   public init(
     _ letters: [Unicode.Scalar], font: AlphabetName, color: ColorName, columns: Int, cell: Int,
@@ -37,21 +37,29 @@ public struct PixelLetterGrid: View {
       if case .bitmap(let alphabet) = skin.alphabet(font) {
         PixelSurface(drawing: drawing(alphabet))
       } else if case .system(let systemFont) = skin.alphabet(font) {
-        let grid = PixelGrid(pixel: skin.points(.pixel), scale: displayScale)
         VStack(alignment: .leading, spacing: 0) {
           ForEach(0..<lineCount, id: \.self) { line in
             Text(verbatim: String(String.UnicodeScalarView(letters[lines(line)])))
               .font(systemFont)
               .foregroundStyle(skin.color(color))
-              .frame(height: grid.edge(lineStep), alignment: .topLeading)
+              .frame(
+                height: Self.rowHeight(line, lineStep: lineStep, grid: grid),
+                alignment: .topLeading)
           }
         }
         .frame(
-          width: grid.edge(columns * cell), height: grid.edge(lineCount * lineStep),
+          width: grid.x(columns * cell), height: grid.y(lineCount * lineStep),
           alignment: .topLeading)
       }
     }
     .accessibilityHidden(true)
+  }
+
+  /// The height in points of the row `line` of the system-font branch: the distance between its two
+  /// edges on the grid, so each row starts where the bitmap branch puts its line and the rows add up
+  /// to the whole height.
+  static func rowHeight(_ line: Int, lineStep: Int, grid: PixelGrid) -> CGFloat {
+    grid.y((line + 1) * lineStep) - grid.y(line * lineStep)
   }
 
   private func lines(_ line: Int) -> Range<Int> {
@@ -60,14 +68,12 @@ public struct PixelLetterGrid: View {
 
   private func drawing(_ alphabet: BitmapAlphabet) -> PixelDrawing {
     var drawing = PixelDrawing(width: columns * cell, height: lineCount * lineStep)
-    let pixel = skin.points(.pixel)
-    let systemPoints = Double(font.letterRows) * pixel
     for (index, letter) in letters.enumerated() {
       let at = PixelPoint(index % columns * cell, index / columns * lineStep)
       if let shape = alphabet.atlas.shape(of: letter) {
         if !shape.runs.isEmpty { drawing.ops.append(.shape(shape, at: at, color)) }
       } else {
-        drawing.ops.append(.system(String(letter), points: systemPoints, at: at, color))
+        drawing.ops.append(.system(String(letter), rows: font.letterRows, at: at, color))
       }
     }
     return drawing

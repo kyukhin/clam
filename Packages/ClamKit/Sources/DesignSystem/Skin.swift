@@ -30,12 +30,12 @@ extension Skin {
 
   public func place(_ name: PlaceName) -> Place { name.standard }
 
-  /// A number in points: a number in pixels of the look is that many times the number `pixel`. A
-  /// number in another unit is the number itself.
-  public func points(_ name: NumberName) -> Double {
+  /// A number in points, for a `pixel` of points: a number in pixels of the look is that many times
+  /// `pixel` (`PixelRule`). A number in another unit is the number itself.
+  public func points(_ name: NumberName, pixel: Double) -> Double {
     let quantity = number(name)
     switch quantity.unit {
-    case .pixels: return quantity.value * number(.pixel).value
+    case .pixels: return quantity.value * pixel
     case .points, .seconds, .count, .perSecond: return quantity.value
     }
   }

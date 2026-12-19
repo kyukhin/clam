@@ -18,7 +18,7 @@ import UIKit
 struct TextLayout: Equatable, Sendable {
   enum Kind: Equatable, Sendable {
     case bitmap(LetterShape)
-    case system(String, points: Double)
+    case system(String, rows: Int)
   }
 
   struct Item: Equatable, Sendable {
@@ -42,8 +42,7 @@ struct TextLayout: Equatable, Sendable {
     in skin: any Skin
   ) {
     guard case .bitmap(let alphabet) = skin.alphabet(font) else { return nil }
-    let pixel = skin.points(.pixel)
-    let systemPoints = Double(font.letterRows) * pixel
+    let systemRows = font.letterRows
     var items: [Item] = []
     var x = 0
     var end = 0
@@ -55,8 +54,8 @@ struct TextLayout: Equatable, Sendable {
         kind = .bitmap(shape)
       } else {
         let letter = String(scalar)
-        width = Self.systemWidth(of: letter, points: systemPoints, pixel: pixel)
-        kind = .system(letter, points: systemPoints)
+        width = Self.systemWidth(of: letter, rows: systemRows)
+        kind = .system(letter, rows: systemRows)
       }
       items.append(Item(x: x, width: width, kind: kind))
       end = x + width
@@ -81,9 +80,14 @@ struct TextLayout: Equatable, Sendable {
     return width + 1
   }
 
-  private static func systemWidth(of letter: String, points: Double, pixel: Double) -> Int {
+  /// The width of a letter of the system font in pixels of the look, up to the next whole pixel. It
+  /// is measured at the pixel of the reference phone: a font is as wide as it is high, so the width
+  /// in pixels hardly changes with `pixel`, and a text breaks into lines in the same place on each
+  /// phone.
+  private static func systemWidth(of letter: String, rows: Int) -> Int {
+    let pixel = PixelRule.referencePixel
     let measured = (letter as NSString).size(
-      withAttributes: [.font: UIFont.systemFont(ofSize: points)]
+      withAttributes: [.font: UIFont.systemFont(ofSize: Double(rows) * pixel)]
     ).width
     return max(1, Int((Double(measured) / pixel).rounded(.up)))
   }
@@ -95,8 +99,8 @@ struct TextLayout: Equatable, Sendable {
       switch item.kind {
       case .bitmap(let shape):
         return shape.runs.isEmpty ? nil : .shape(shape, at: at, color)
-      case .system(let letter, let points):
-        return .system(letter, points: points, at: at, color)
+      case .system(let letter, let rows):
+        return .system(letter, rows: rows, at: at, color)
       }
     }
   }

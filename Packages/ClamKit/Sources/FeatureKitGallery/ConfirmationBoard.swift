@@ -6,7 +6,7 @@ import SwiftUI
 /// removes something. The page draws no note on this board.
 struct ConfirmationBoard: View {
   var body: some View {
-    PixelStage(width: boardWidth, height: 182) {
+    PixelStage(width: boardWidth, pixel: boardPixel, height: 182) {
       KitConfirmation(
         title: KitGalleryStrings.confirmRemoveTitle, text: KitGalleryStrings.confirmRemoveText,
         cancel: KitConfirmation.Action(

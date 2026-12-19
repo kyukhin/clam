@@ -9,7 +9,7 @@ struct TimeBoard: View {
   private let crop = PixelRect(9, 20, 96, 46)
 
   var body: some View {
-    PixelStage(width: boardWidth, height: 184) {
+    PixelStage(width: boardWidth, pixel: boardPixel, height: 184) {
       sample(
         KitGalleryStrings.timeZero, .seconds(0), KitGalleryStrings.timeZeroLabel, x: 12, y: 4)
       sample(

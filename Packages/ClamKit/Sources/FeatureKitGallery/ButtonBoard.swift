@@ -17,7 +17,7 @@ struct ButtonBoard: View {
   }
 
   var body: some View {
-    PixelStage(width: boardWidth, height: 308) {
+    PixelStage(width: boardWidth, pixel: boardPixel, height: 308) {
       Note(KitGalleryStrings.buttonMainButtons).pixelPlaced(x: 12, y: 4)
       Panel(.windowMain, crop: PixelRect(12, 85, 232, 23)).accessibilityHidden(true)
         .pixelPlaced(x: 10, y: 14)

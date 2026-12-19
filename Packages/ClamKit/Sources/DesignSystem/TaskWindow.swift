@@ -167,7 +167,8 @@ public struct TaskWindow<Content: View>: View {
   private let content: Content
 
   @Environment(\.skin) private var skin
-  @Environment(\.displayScale) private var displayScale
+  @Environment(\.pictureGrid) private var grid
+  @Environment(\.pixel) private var pixel
 
   /// `leave` is the action that leaves, at the start of the row, and `proceed` the action that goes
   /// on, at its end.
@@ -188,9 +189,8 @@ public struct TaskWindow<Content: View>: View {
 
   public var body: some View {
     let art = TaskWindowArt(kind: kind, skin: skin)
-    let grid = PixelGrid(pixel: skin.points(.pixel), scale: displayScale)
     let size = grid.size(width: art.width, height: art.height)
-    let tap = CGFloat(skin.number(.tapMin).value)
+    let tap = PixelRule.tapMinPoints(pixel: pixel, in: skin)
     let close = grid.rect(art.closeRect)
     let closeWidth = max(close.width, tap)
     let closeHeight = max(close.height, tap)
@@ -221,6 +221,7 @@ public struct TaskWindow<Content: View>: View {
       .accessibilityLabel(closeLabel)
     }
     .frame(width: size.width, height: size.height, alignment: .topLeading)
+    .pixelPicture()
   }
 
   @ViewBuilder

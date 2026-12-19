@@ -3,7 +3,7 @@ import Testing
 @testable import DesignSystem
 
 /// The names of the contract are the names of `docs/design/skin.md` (spec E-05, C3), but for
-/// `window-equalizer`, which a later release adds.
+/// `window-equalizer`, which a later release adds, and `pixel`, which is a rule (ticket #166).
 @Suite struct SkinNamesTests {
   private let document: SkinDocument
 
@@ -30,8 +30,19 @@ import Testing
   }
 
   @Test func eachNumberNameIsACaseAndEachCaseIsAName() {
-    #expect(Set(NumberName.allCases.map(\.skinName)) == Set(document.numbers.map(\.name)))
-    #expect(NumberName.allCases.count == document.numbers.count)
+    let names = Set(document.numbers.map(\.name)).subtracting(["pixel"])
+    #expect(Set(NumberName.allCases.map(\.skinName)) == names)
+    #expect(NumberName.allCases.count == document.numbers.count - 1)
+  }
+
+  @Test func pixelIsARuleAndNoSkinGivesIt() {
+    // The document names `pixel` in "Numbers" and says that no skin gives it.
+    #expect(document.numbers.map(\.name).contains("pixel"))
+    let row = document.numbers.first { $0.name == "pixel" }
+    #expect(row?.next.contains("no skin gives it") == true)
+    #expect(!NumberName.allCases.map(\.skinName).contains("pixel"))
+    // A skin answers each name of the list and so has no way to answer `pixel`.
+    for name in NumberName.allCases { #expect(PlainSkin().number(name) == name.standard) }
   }
 
   @Test func eachPlaceNameIsACaseAndEachCaseIsAName() {

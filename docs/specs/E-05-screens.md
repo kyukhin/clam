@@ -1,6 +1,6 @@
 # E-05: the screens of v0.1.0
 
-> Status: approved by kyukhin 2026-12-19 (first approval: 2026-12-12, code of the width rule: not yet built) · Milestone: v0.1.0 · Epic: #10 · Tickets: #142 (T1), #143 (T2), #144 (T3), #145 (T4), #146 (T5), #147 (T6) · Updated: 2026-12-19
+> Status: approved by kyukhin 2026-12-19 (first approval: 2026-12-12, code of the width rule: not yet built) · Milestone: v0.1.0 · Epic: #10 · Tickets: #142 (T1), #143 (T2), #144 (T3), #145 (T4), #146 (T5), #147 (T6), #166 (T7), #167 (T8) · Updated: 2026-12-19
 
 This file is a part of the spec `E-05-retro-design-and-ui-kit.md`, and
 kyukhin approves the two together. Read that spec first.
@@ -121,3 +121,4 @@ screen checks at which sizes iOS draws the picture.
   3 yes", to the three questions of the gate of #163. "History" of the spec
   has the questions. The status is `approved`, not `implemented`: the code
   has `pixel` at 4/3 points until the new tickets.
+- 2026-12-19: the header names the issues of the tickets #166 and #167.

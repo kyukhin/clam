@@ -6,10 +6,10 @@ import UIKit
 @testable import DesignSystem
 @testable import SkinRetro
 
-/// A button of the kit is drawn in the colors of the retro skin, each pixel of the look 4 by 4
-/// screen pixels on a phone of 3 screen pixels for a point, with no soft edge (spec E-05, C6 and
-/// C8). The test draws what `ButtonArt` lists into flat pixels by itself, and compares it with the
-/// render of the piece.
+/// A button of the kit is drawn in the colors of the retro skin, each pixel of the look a block of
+/// screen pixels on the grid of the picture under it, with no soft edge (spec E-05, C6 and C8). The
+/// test draws what `ButtonArt` lists into flat pixels by itself, and compares it with the render of
+/// the piece.
 @MainActor
 @Suite struct RetroButtonTests {
   private let skin = RetroSkin()
@@ -25,7 +25,7 @@ import UIKit
   }
 
   /// The flat pixels that the ops make, in the order they are listed.
-  private func flat(_ ops: [PixelOp], width: Int, height: Int) -> Pixels {
+  private func flat(_ ops: [PixelOp], width: Int, height: Int) throws -> Pixels {
     var pixels = Pixels(width: width, height: height)
     for op in ops {
       switch op {
@@ -38,70 +38,74 @@ import UIKit
             x: at.x + run.column, y: at.y + run.row, width: run.length, height: 1,
             color: hex(color))
         }
-      case .picture, .system:
-        Issue.record("this test draws no picture and no letter of the system")
+      case .picture(let name, _, let at):
+        // The picture of a button: its file, from the pixel `at` of the button.
+        pixels = pixels.overlaid(try Pixels.fromSVG(named: name.skinName), x: at.x, y: at.y)
+      case .system:
+        Issue.record("this test draws no letter of the system")
       }
     }
     return pixels
-  }
-
-  private func render(_ view: some View) throws -> Pixels {
-    let renderer = ImageRenderer(
-      content: view.environment(\.skin, skin).environment(\.displayScale, 3))
-    renderer.scale = 3
-    return try Pixels.fromImage(try #require(renderer.cgImage))
-  }
-
-  private func firstBlockDifference(_ screen: Pixels, _ expected: Pixels) -> String? {
-    guard screen.width == expected.width * 4, screen.height == expected.height * 4 else {
-      return "the screen is \(screen.width) by \(screen.height)"
-    }
-    for y in 0..<expected.height {
-      for x in 0..<expected.width {
-        for (dx, dy) in [(0, 0), (3, 0), (0, 3), (3, 3), (1, 2)]
-        where screen.color(x: x * 4 + dx, y: y * 4 + dy) != expected.color(x: x, y: y) {
-          return "pixel \(x), \(y), screen offset \(dx), \(dy)"
-        }
-      }
-    }
-    return nil
   }
 
   private let tryAgain = KitButton.Face.text("Try again", removes: false, width: .fitsText)
   private let remove = KitButton.Face.text("Remove", removes: true, width: .confirm)
 
   private func check(
-    _ face: KitButton.Face, _ state: KitButtonSample.State,
+    _ face: KitButton.Face, _ state: KitButtonSample.State, phone: Phone,
     sourceLocation: SourceLocation = #_sourceLocation
   ) throws {
     let art = ButtonArt(face, skin: skin)
-    let expected = flat(
+    let expected = try flat(
       art.ops(
         isPressed: state == .pressed, isOn: state == .on, isEnabled: state != .disabled),
       width: art.rect.width, height: art.rect.height)
-    let screen = try render(KitButtonSample(face, label: "Label", state: state))
+    let screen = try renderStage(
+      KitButtonSample(face, label: "Label", state: state), rows: art.rect.height, phone: phone,
+      skin: skin)
     #expect(
-      firstBlockDifference(screen, expected) == nil, "\(face) \(state)",
-      sourceLocation: sourceLocation)
+      screen.firstBlockDifference(from: expected, phone: phone) == nil,
+      "\(face) \(state) \(phone)", sourceLocation: sourceLocation)
   }
 
-  @Test func aButtonWithATextIsDrawnInFlatBlocksInEachState() throws {
-    try check(tryAgain, .plain)
-    try check(tryAgain, .pressed)
-    try check(tryAgain, .disabled)
-    try check(tryAgain, .on)
+  @Test(arguments: Phone.all)
+  func aButtonWithATextIsDrawnInFlatBlocksInEachState(phone: Phone) throws {
+    try check(tryAgain, .plain, phone: phone)
+    try check(tryAgain, .pressed, phone: phone)
+    try check(tryAgain, .disabled, phone: phone)
+    try check(tryAgain, .on, phone: phone)
   }
 
-  @Test func theButtonOfAnActionThatRemovesIsDrawnInTheDangerColors() throws {
-    try check(remove, .plain)
+  @Test(arguments: Phone.all)
+  func theButtonOfAnActionThatRemovesIsDrawnInTheDangerColors(phone: Phone) throws {
+    try check(remove, .plain, phone: phone)
+  }
+
+  @Test(arguments: Phone.all)
+  func aButtonOfTheMainWindowIsOnTheGridOfThatWindow(phone: Phone) throws {
+    // The second button stands at 39 of the main window, 88 under its top. Each edge of its pressed
+    // state is the edge `39 + n` of the window, not `n` counted from the button.
+    let face = KitButton.Face.mainWindow(index: 1, glyph: .iconPlay)
+    let art = ButtonArt(face, skin: skin)
+    let pressed = try flat(
+      art.ops(isPressed: true, isOn: false, isEnabled: true), width: art.rect.width,
+      height: art.rect.height)
+    let expected = try Pixels.fromSVG(named: "window-main")
+      .overlaid(pressed, x: art.rect.x, y: art.rect.y)
+    let screen = try renderStage(
+      Panel(.windowMain) { KitButtonSample(face, label: "Play", state: .pressed) }, rows: 116,
+      phone: phone, skin: skin)
+    #expect(screen.firstBlockDifference(from: expected, phone: phone) == nil, "\(phone)")
   }
 
   @Test func theFaceOfAPlainButtonIsTheFaceColorAndTheEdgesAreAroundIt() throws {
-    let screen = try render(KitButtonSample(tryAgain, label: "Label", state: .plain))
+    let phone = Phone.reference
+    let screen = try renderStage(
+      KitButtonSample(tryAgain, label: "Label", state: .plain), rows: 17, phone: phone, skin: skin)
     // The middle of the face, the corner pixel and the first pixel of the lit line.
-    #expect(screen.color(x: 4 * 27 + 1, y: 4 * 2 + 1) == hex(.buttonFace))
-    #expect(screen.color(x: 4 * 1 + 1, y: 4 * 1 + 1) == hex(.buttonLight))
-    #expect(screen.color(x: 4 * 0 + 1, y: 4 * 5 + 1) == hex(.buttonEdge))
+    #expect(screen.color(x: phone.edge(27) + 1, y: phone.edge(2) + 1) == hex(.buttonFace))
+    #expect(screen.color(x: phone.edge(1) + 1, y: phone.edge(1) + 1) == hex(.buttonLight))
+    #expect(screen.color(x: phone.edge(0) + 1, y: phone.edge(5) + 1) == hex(.buttonEdge))
   }
 
   @Test func aTextButtonHasTheWidthThatItsTextAndTheSpaceAtEachSideHave() throws {

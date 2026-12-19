@@ -7,7 +7,7 @@ import SwiftUI
 /// board.
 struct MessageBoard: View {
   var body: some View {
-    PixelStage(width: boardWidth, height: 148) {
+    PixelStage(width: boardWidth, pixel: boardPixel, height: 148) {
       Note(KitGalleryStrings.messageTextOnly).pixelPlaced(x: 12, y: 4)
       KitMessage(KitGalleryStrings.messageNoBook).pixelPlaced(x: 11, y: 10)
 

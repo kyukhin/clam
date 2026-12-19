@@ -2,7 +2,7 @@
 public struct Quantity: Equatable, Sendable {
   /// The unit of a number, as `docs/design/skin.md` gives it.
   public enum Unit: Equatable, Sendable {
-    /// Pixels of the look: one is the number `pixel`, in points.
+    /// Pixels of the look: one is `pixel` points (`PixelRule`).
     case pixels
     case points
     case seconds
