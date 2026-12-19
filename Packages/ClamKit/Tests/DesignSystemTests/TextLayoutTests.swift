@@ -40,13 +40,13 @@ import Testing
       Issue.record("A is not a bitmap letter")
       return
     }
-    guard case .system(let letter, let points) = laid.items[1].kind else {
+    guard case .system(let letter, let rows) = laid.items[1].kind else {
       Issue.record("Z is not from the system font")
       return
     }
     #expect(letter == "Z")
-    // The height of the letters of the alphabet: its rows, in points.
-    #expect(abs(points - Double(AlphabetName.fontDisplay.letterRows) * 4.0 / 3.0) < 1e-9)
+    // The height of the letters of the alphabet: its rows, in pixels of the look.
+    #expect(rows == AlphabetName.fontDisplay.letterRows)
     #expect(laid.items[1].width >= 1)
     #expect(laid.width == laid.items[1].x + laid.items[1].width)
   }

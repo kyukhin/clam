@@ -12,6 +12,9 @@ struct ButtonArt {
   static let mainStep = 23
   /// The step from a button under the list to the next one, in pixels.
   static let listStep = 29
+  /// The least width of an action of a task window, in pixels: 33, whatever `pixel` is
+  /// (`docs/design/skin.md`, "Places": `task-buttons`).
+  static let taskActionLeastWidth = 33
   /// The word that starts at the start of `list-button-text` and is not put in the middle.
   static let addWord = "add"
 
@@ -65,10 +68,7 @@ struct ButtonArt {
       let laid = TextLayout(label.uppercased(), font: .fontDisplay, in: skin)
       text = laid
       let height = Int(skin.number(.buttonHeight).value)
-      // `tap-min` in pixels of the look: 33. The tiny allowance keeps 33.0000001 from becoming 34.
-      let tapPixels = Int(
-        (skin.number(.tapMin).value / skin.number(.pixel).value - 1e-9).rounded(.up))
-      let wide = max((laid?.width ?? 0) + 2 * padding, tapPixels)
+      let wide = max((laid?.width ?? 0) + 2 * padding, Self.taskActionLeastWidth)
       let start = skin.place(.taskButtons).start
       let left = end == .leaving ? start : Int(skin.number(.windowWidth).value) - start - wide
       rect = PixelRect(left, top, wide, height)

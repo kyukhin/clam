@@ -240,7 +240,6 @@ public struct TimeDisplay: View {
   private let busyLamp: Bool
 
   @Environment(\.skin) private var skin
-  @Environment(\.displayScale) private var displayScale
 
   public init(
     _ reading: TimeReading, label: String, sign: TimeSign = .none, playLamp: Bool = false,
@@ -255,8 +254,6 @@ public struct TimeDisplay: View {
 
   public var body: some View {
     let art = TimeArt(reading, sign: sign, playLamp: playLamp, busyLamp: busyLamp, skin: skin)
-    let grid = PixelGrid(pixel: skin.points(.pixel), scale: displayScale)
-    let origin = grid.point(PixelPoint(art.area.x, art.area.y))
     Group {
       if art.hasLook {
         PixelSurface(drawing: art.drawing)
@@ -264,7 +261,7 @@ public struct TimeDisplay: View {
         Text(verbatim: reading.plainText).foregroundStyle(skin.color(.timeText))
       }
     }
-    .offset(x: origin.x, y: origin.y)
+    .pixelPlaced(x: art.area.x, y: art.area.y)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(label)
     .accessibilityAddTraits(.isStaticText)

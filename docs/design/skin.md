@@ -27,11 +27,20 @@ round corner, no shadow and no smooth change of color.
 
 `pixel` is not a whole count of screen pixels. So the kit moves each edge
 to the nearest screen pixel. A picture counts its pixels from its own top
-left pixel, and so does each content that stands over it. Edge `n` of a
-picture is `n` times `pixel` from that pixel, moved to the nearest screen
-pixel. So a pixel of the look is a whole count of screen pixels. That count
-is one more or one less than the count of the pixel next to it. No screen
-pixel has a color between two colors of a picture.
+left pixel. A content that stands over a picture counts its pixels from the
+top left pixel of that picture, not from its own top left pixel. So an edge
+of a content is on the same screen pixel as the edge of the picture under
+it. Edge `n` of a picture is `n` times `pixel` from that pixel, moved to the
+nearest screen pixel. So a pixel of the look is a whole count of screen
+pixels. That count is one more or one less than the count of the pixel next
+to it. No screen pixel has a color between two colors of a picture.
+
+An example: a screen of 393 points has 1179 screen pixels, so `pixel` is
+4.2873 screen pixels. The main window starts at screen pixel 0. The lit word
+stereo stands at 241 of the main window, and its top line starts 5 pixels
+later. So that line starts at edge 246 of the window. 246 times 4.2873 is
+1054.67, so the line starts at screen pixel 1055. It does not start at 1054,
+which is 1033 for the 241 pixels plus 21 for the 5 pixels.
 
 A row of a list is a picture for this rule: it counts its pixels from its
 own top left pixel. So each row has the same height in screen pixels, and

@@ -24,7 +24,7 @@ struct SliderBoard: View {
   @State private var balance = 0.5
 
   var body: some View {
-    PixelStage(width: boardWidth, height: 196) {
+    PixelStage(width: boardWidth, pixel: boardPixel, height: 196) {
       Note(Strings.sliderZero).pixelPlaced(x: 12, y: 4)
       long(y: 14) {
         KitSlider(

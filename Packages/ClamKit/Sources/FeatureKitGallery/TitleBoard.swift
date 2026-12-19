@@ -11,7 +11,7 @@ struct TitleBoard: View {
   private let boxCrop = PixelRect(126, 5, 100, 16)
 
   var body: some View {
-    PixelStage(width: boardWidth, height: 122) {
+    PixelStage(width: boardWidth, pixel: boardPixel, height: 122) {
       Note(KitGalleryStrings.titleFits).pixelPlaced(x: 12, y: 4)
       Panel(.windowMain, crop: titleCrop) {
         ScrollingTitle(KitGalleryStrings.titleFitsText)

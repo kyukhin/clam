@@ -5,6 +5,7 @@ import Testing
 
 /// A list builds a row when the row comes on the screen (spec E-05, "The kit", List and row, C7;
 /// PRD section 10): a list of 3,000 rows asks its screen for the content of the rows of the screen only.
+/// The place of the rows is 329 points high: seven rows of 47 points, on a phone of 393 points.
 @MainActor
 @Suite struct KitListTests {
   /// The rows that the list asked for.
@@ -14,7 +15,7 @@ import Testing
   }
 
   private func render(
-    rowCount: Int, rowsHeight: Int = 231, initialRow: Int = 0, asked: Asked
+    rowCount: Int, rowsHeight: CGFloat = 329, initialRow: Int = 0, asked: Asked
   ) {
     let list = KitList(
       rowCount: rowCount, rowsHeight: rowsHeight, initialRow: initialRow,

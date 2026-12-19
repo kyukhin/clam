@@ -2,7 +2,8 @@ import SwiftUI
 
 /// A window: its picture, or a part of it, and over it the places of what stands there (spec E-05,
 /// "The kit", Panel). The picture is drawn pixel for pixel, so each pixel of the file is
-/// `pixel` points. A skin that has no picture for the window gets a plain box of the same size.
+/// `pixel` points, with each edge on the nearest screen pixel. A skin that has no picture for the
+/// window gets a plain box of the same size.
 ///
 /// `crop` is the part of the picture to show, in pixels of the file. The content is placed from the
 /// top left pixel of the whole picture, as `docs/design/skin.md` counts the places of a window, so
@@ -17,7 +18,7 @@ public struct Panel<Content: View>: View {
   private let content: Content
 
   @Environment(\.skin) private var skin
-  @Environment(\.displayScale) private var displayScale
+  @Environment(\.pictureGrid) private var grid
 
   public init(
     _ picture: PictureName, crop: PixelRect? = nil, @ViewBuilder content: () -> Content
@@ -30,11 +31,14 @@ public struct Panel<Content: View>: View {
   }
 
   public var body: some View {
-    let grid = PixelGrid(pixel: skin.points(.pixel), scale: displayScale)
-    let size = grid.size(width: crop.width, height: crop.height)
+    // The picture counts its pixels from its own top left pixel, so a part of it has the screen
+    // pixels that the whole picture has there.
+    let part = grid.placed(at: PixelPoint(crop.x, crop.y))
+    let size = part.size(width: crop.width, height: crop.height)
     let origin = grid.point(PixelPoint(crop.x, crop.y))
     ZStack(alignment: .topLeading) {
       PixelSurface(drawing: Self.drawing(of: picture, crop: crop, in: skin))
+        .environment(\.pixelOrigin, part.origin)
       content
         .frame(
           width: size.width + origin.x, height: size.height + origin.y, alignment: .topLeading
@@ -42,6 +46,7 @@ public struct Panel<Content: View>: View {
         .offset(x: -origin.x, y: -origin.y)
     }
     .frame(width: size.width, height: size.height, alignment: .topLeading)
+    .pixelPicture()
   }
 
   /// What the panel draws under its content: the picture, or a plain box where the skin has none.

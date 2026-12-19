@@ -240,3 +240,8 @@ reference pictures of kyukhin are not in the repository.
   and the balance are under 44 points up to 402 points wide. With
   `Display Zoom` each area is smaller (spec of E-05, "Decisions"). It is a
   note: no value and no picture changed.
+- 2026-12-19: the edge rule of `skin.md` says that a content counts from the
+  top left pixel of the picture under it. An example gives the lit word
+  stereo on a screen of 393 points. It is a note: no value and no picture
+  changed. kyukhin said "yes" to this text as a note (#166), and each page
+  stays `approved`.

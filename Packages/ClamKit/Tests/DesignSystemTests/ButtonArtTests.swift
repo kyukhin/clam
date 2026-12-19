@@ -221,12 +221,25 @@ import Testing
     #expect(art.origin == PixelPoint(11, 107))
   }
 
-  @Test func theActionThatGoesOnEndsAtTheEndOfTheRowAndIsAsWideAsATapTargetAtLeast() {
+  @Test func theActionThatGoesOnEndsAtTheEndOfTheRowAndIs33PixelsWideAtLeast() {
     let art = ButtonArt(.taskAction("Next", end: .proceeding, top: 107), skin: skin)
-    // Four letters are 19 pixels and 12 pixels go around them: 31, under the 33 of a tap target.
+    // Four letters are 19 pixels and 12 pixels go around them: 31, under the 33 pixels of
+    // `task-buttons`.
     #expect(art.rect == PixelRect(231, 107, 33, 17))
     #expect(art.rect.x + art.rect.width == 264)
     #expect(art.origin == PixelPoint(231, 107))
+  }
+
+  @Test(arguments: [320.0, 375, 393, 440])
+  func anActionIs33PixelsWideAtLeastAtEachWidthEvenWhereTapMinHasFewerPixels(width: Double) {
+    // `tap-min` is 33, 31 and 28 pixels at 375, 393 and 440 points, and 33 at 320. The least width
+    // of an action is 33 pixels at each width.
+    let tapMin = PixelRule.tapMinPixels(pixel: width / 275, in: skin)
+    #expect(tapMin <= 33)
+    for text in ["OK", "Next", "Back"] {
+      let art = ButtonArt(.taskAction(text, end: .proceeding, top: 107), skin: self.skin)
+      #expect(art.rect.width >= 33, "\(text) \(width)")
+    }
   }
 
   @Test func aWideActionKeepsItsOwnWidthAndEndsAtTheSamePlace() {

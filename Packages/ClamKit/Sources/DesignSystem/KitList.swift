@@ -72,8 +72,10 @@ public struct KitRowAction {
 /// the rows, so it is put under the top of its window and over the bottom of it.
 ///
 /// - The list builds a row when the row comes on the screen: a list of 3,000 rows holds the rows of
-///   the screen and two more at each side (`ListWindow`). Each row is `row-height` high, which is
-///   44 points, and as wide as the place of the rows.
+///   the screen and two more at each side (`ListWindow`). Each row is `row-height` pixels high and
+///   as wide as the place of the rows. A row is a picture for the rule of the edges, so each row is
+///   the same count of screen pixels high: 90, 141 and 158 at 375, 393 and 440 points wide. A list
+///   moves by whole screen pixels.
 /// - The thumb follows the list and answers no finger. A list with no row out of the screen has no
 ///   thumb.
 /// - A row is plain, marked or under the finger. The screen says which rows are marked (a list has
@@ -82,12 +84,16 @@ public struct KitRowAction {
 ///   the trait of a button, the state "selected" for the marked row and the actions that the
 ///   screen gives.
 ///
+/// `rowsHeight` is the height of the place of the rows in points. The place of the rows is a count
+/// of screen pixels high, so the list takes the height down to a whole screen pixel: the rows take
+/// the spare height of their window (`docs/design/skin.md`, "The phones").
+///
 /// `held` draws the rows of the set as rows under the finger and as nothing more: they answer no
 /// tap and VoiceOver does not read them. The kit gallery draws a row under the finger with it.
 /// `initialRow` is the row at the top of the list when it comes on the screen.
 public struct KitList: View {
   private let rowCount: Int
-  private let rowsHeight: Int
+  private let rowsHeight: CGFloat
   private let marked: Set<Int>
   private let held: Set<Int>
   private let initialRow: Int
@@ -100,11 +106,12 @@ public struct KitList: View {
   @State private var thumbTop: Int?
   @State private var position = ScrollPosition()
   @Environment(\.skin) private var skin
-  @Environment(\.displayScale) private var displayScale
+  @Environment(\.pictureGrid) private var grid
 
-  /// `rowsHeight` is the height of the place of the rows in pixels of the look.
+  /// `rowsHeight` is the height of the place of the rows in points.
   public init(
-    rowCount: Int, rowsHeight: Int, marked: Set<Int> = [], held: Set<Int> = [], initialRow: Int = 0,
+    rowCount: Int, rowsHeight: CGFloat, marked: Set<Int> = [], held: Set<Int> = [],
+    initialRow: Int = 0,
     row: @escaping (Int) -> KitRowContent, identifier: @escaping (Int) -> String? = { _ in nil },
     actions: @escaping (Int) -> [KitRowAction] = { _ in [] },
     select: @escaping (Int) -> Void = { _ in }
@@ -122,12 +129,18 @@ public struct KitList: View {
   }
 
   public var body: some View {
-    let art = ListArt(skin: skin, rowsHeight: rowsHeight)
-    let grid = PixelGrid(pixel: skin.points(.pixel), scale: displayScale)
-    let pixel = skin.points(.pixel)
     let rowPixels = Int(skin.number(.rowHeight).value)
     let rowHeight = grid.edge(rowPixels)
-    let viewport = grid.edge(rowsHeight)
+    // The tiny allowance keeps 307.99999999 points from losing a screen pixel.
+    let viewport = ((rowsHeight * CGFloat(grid.scale)) + 1e-6).rounded(.down) / CGFloat(grid.scale)
+    // The pixels of the look that cover the place of the rows: the part of the last one that is out
+    // of the place is cut. A stage of width 0 has `pixel` 0 and no row height: nothing is covered,
+    // and nothing divides.
+    let coverPixels = grid.pixel > 0 ? Int((Double(viewport) / grid.pixel).rounded(.up)) : 0
+    // The place of the rows in pixels of a row, so that the thumb moves with the rows.
+    let viewportPixels =
+      rowHeight > 0 ? Int((Double(viewport) / Double(rowHeight) * Double(rowPixels)).rounded()) : 0
+    let art = ListArt(skin: skin, rowsHeight: coverPixels)
     let rows = art.rows
     let rowsX = grid.edge(rows.start)
     let rowsWidth = grid.edge(rows.start + rows.width) - rowsX
@@ -135,10 +148,9 @@ public struct KitList: View {
       first: firstRow, viewport: Double(viewport), rowHeight: Double(rowHeight), count: rowCount)
     let contentPixels = rowCount * rowPixels
     let thumbSize = art.thumbSize
-    let rowsHeightPixels = rowsHeight
     ZStack(alignment: .topLeading) {
       PixelSurface(
-        drawing: PixelDrawing(width: art.width, height: rowsHeight, ops: art.frame)
+        drawing: PixelDrawing(width: art.width, height: coverPixels, ops: art.frame)
       )
       ScrollView {
         ZStack(alignment: .topLeading) {
@@ -160,8 +172,8 @@ public struct KitList: View {
       }
       .onScrollGeometryChange(for: Int.self) { geometry in
         ListThumb.top(
-          offset: Double(geometry.contentOffset.y) / pixel, content: contentPixels,
-          viewport: rowsHeightPixels, thumbHeight: thumbSize.height) ?? -1
+          offset: Double(geometry.contentOffset.y) / Double(rowHeight) * Double(rowPixels),
+          content: contentPixels, viewport: viewportPixels, thumbHeight: thumbSize.height) ?? -1
       } action: { _, top in
         thumbTop = top < 0 ? nil : top
       }
@@ -172,12 +184,15 @@ public struct KitList: View {
           drawing: PixelDrawing(
             width: thumbSize.width, height: thumbSize.height, ops: art.thumb(at: PixelPoint(0, 0)))
         )
+        .environment(\.pixelOrigin, PixelPoint(art.thumbStart, thumbTop))
         .offset(x: grid.edge(art.thumbStart), y: grid.edge(thumbTop))
         .allowsHitTesting(false)
         .accessibilityHidden(true)
       }
     }
     .frame(width: grid.edge(art.width), height: viewport, alignment: .topLeading)
+    .clipped()
+    .pixelPicture()
     .onAppear {
       if initialRow > 0 { position.scrollTo(y: CGFloat(initialRow) * rowHeight) }
     }
@@ -206,15 +221,16 @@ struct KitRowFace: View {
   let look: RowArt.Look
 
   @Environment(\.skin) private var skin
-  @Environment(\.displayScale) private var displayScale
 
   var body: some View {
     let art = RowArt(content, skin: skin)
     if art.hasLook {
+      // A row is a picture for the rule of the edges: it counts from its own top left pixel.
       PixelSurface(
         drawing: PixelDrawing(
           width: art.size.width, height: art.size.height, ops: art.ops(look: look))
       )
+      .pixelPicture()
     } else {
       plain
     }

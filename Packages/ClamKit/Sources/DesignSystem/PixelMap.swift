@@ -39,6 +39,13 @@ struct PixelMap {
     self.bytes = bytes
   }
 
+  /// The four bytes of the pixel, red, green, blue and alpha, with the color premultiplied by its
+  /// alpha.
+  func bytes(x: Int, y: Int) -> (UInt8, UInt8, UInt8, UInt8) {
+    let index = (y * width + x) * 4
+    return (bytes[index], bytes[index + 1], bytes[index + 2], bytes[index + 3])
+  }
+
   /// Whether the pixel is not transparent.
   func isOpaque(x: Int, y: Int) -> Bool {
     bytes[(y * width + x) * 4 + 3] > 0

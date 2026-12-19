@@ -12,8 +12,9 @@ enum PixelOp: Equatable, Sendable {
   /// The painted pixels of a letter, or of the flat form of a picture, in a color, with the top
   /// left of its box at `at`.
   case shape(LetterShape, at: PixelPoint, ColorName)
-  /// A letter that the alphabet lacks, from the system font, in a box that starts at `at`.
-  case system(String, points: Double, at: PixelPoint, ColorName)
+  /// A letter that the alphabet lacks, from the system font, in a box that starts at `at`. The font
+  /// is `rows` pixels of the look high.
+  case system(String, rows: Int, at: PixelPoint, ColorName)
 }
 
 /// What `PixelSurface` draws: the size of the surface in pixels of the look and the list of things
@@ -39,8 +40,8 @@ extension PixelOp {
     case .picture(let name, let source, let at):
       return .picture(name, source: source, at: shift(at))
     case .shape(let shape, let at, let color): return .shape(shape, at: shift(at), color)
-    case .system(let text, let points, let at, let color):
-      return .system(text, points: points, at: shift(at), color)
+    case .system(let text, let rows, let at, let color):
+      return .system(text, rows: rows, at: shift(at), color)
     }
   }
 }
