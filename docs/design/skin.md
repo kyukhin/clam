@@ -1,6 +1,6 @@
 # The skin: the look as named values
 
-> Status: approved. kyukhin approved it on 2026-12-12 and the note of `line-step` on 2026-12-16.
+> Status: approved. kyukhin approved it on 2026-12-12, the note of `line-step` on 2026-12-16, and the windows that fill the width of the screen on 2026-12-19.
 
 This file gives each value of the look a name. The values here are the retro
 skin, the look of `v0.1.0` (PRD M13). It is the look of
@@ -20,13 +20,44 @@ list window. Each window is a picture of flat pixels, pixel for pixel as the
 study draws it. A state changes only the content over a picture: a text, a
 time, a thumb, a lamp, the rows.
 
-One pixel of the look is `pixel`, 4/3 points: 4 screen pixels of the
-reference phone. The kit makes each picture larger with hard edges. It draws
-no soft edge, no round corner, no shadow and no smooth change of color.
+One pixel of the look is `pixel`: the width of the screen divided by
+`window-width`. So each window fills the width of the screen on each phone.
+The kit makes each picture larger with hard edges. It draws no soft edge, no
+round corner, no shadow and no smooth change of color.
 
-The smallest phone has 2 screen pixels for a point. There a pixel of the
-look is 8/3 screen pixels, so one pixel of three is one screen pixel
-narrower than the others.
+`pixel` is not a whole count of screen pixels. So the kit moves each edge
+to the nearest screen pixel. A picture counts its pixels from its own top
+left pixel, and so does each content that stands over it. Edge `n` of a
+picture is `n` times `pixel` from that pixel, moved to the nearest screen
+pixel. So a pixel of the look is a whole count of screen pixels. That count
+is one more or one less than the count of the pixel next to it. No screen
+pixel has a color between two colors of a picture.
+
+A row of a list is a picture for this rule: it counts its pixels from its
+own top left pixel. So each row has the same height in screen pixels, and
+each row draws a letter in the same way. A list moves by whole screen pixels.
+
+A message, a confirmation and a task window are pictures for this rule too.
+`scrim` counts its pixels from the top left pixel of the screen.
+
+The table gives `pixel` for each width of an iPhone that the app is for.
+The list of the phones and Display Zoom are from the memory of the designer.
+
+| Width, points | iPhone | Screen pixels for a point | `pixel`, points | The 275 columns, in screen pixels | A row, in screen pixels and in points |
+|---|---|---|---|---|---|
+| 375 | SE of the 2nd and 3rd generation | 2 | 1.364 | 75 of 2, 200 of 3 | 90: 45 |
+| 375 | 11 Pro, 12 mini, 13 mini | 3 | 1.364 | 250 of 4, 25 of 5 | 135: 45 |
+| 390 | 12, 12 Pro, 13, 13 Pro, 14, 16e | 3 | 1.418 | 205 of 4, 70 of 5 | 140: 46.67 |
+| 393 | 14 Pro, 15, 15 Pro, 16 | 3 | 1.429 | 196 of 4, 79 of 5 | 141: 47 |
+| 402 | 16 Pro, 17, 17 Pro | 3 | 1.462 | 169 of 4, 106 of 5 | 145: 48.33 |
+| 414 | 11 | 2 | 1.505 | 272 of 3, 3 of 4 | 99: 49.5 |
+| 414 | 11 Pro Max | 3 | 1.505 | 133 of 4, 142 of 5 | 149: 49.67 |
+| 420 | Air | 3 | 1.527 | 115 of 4, 160 of 5 | 151: 50.33 |
+| 428 | 12 Pro Max, 13 Pro Max, 14 Plus | 3 | 1.556 | 91 of 4, 184 of 5 | 154: 51.33 |
+| 430 | 14 Pro Max, 15 Plus, 15 Pro Max, 16 Plus | 3 | 1.564 | 85 of 4, 190 of 5 | 155: 51.67 |
+| 440 | 16 Pro Max, 17 Pro Max | 3 | 1.600 | 55 of 4, 220 of 5 | 158: 52.67 |
+| 320 | SE in Display Zoom | 2 | 1.164 | 185 of 2, 90 of 3 | 77: 38.5 |
+| 320 | A phone of 375, 390 or 393 points in Display Zoom | 3 | 1.164 | 140 of 3, 135 of 4 | 115: 38.33 |
 
 The study has a third window, the equalizer window. It is a later release:
 no screen has it. `screens/kit.html` draws it, and `window-equalizer` is its
@@ -60,15 +91,22 @@ app is portrait only.
 | Top inset of iOS, points | 59 | 20 |
 | Bottom inset of iOS, points | 34 | 0 |
 | Keyboard of iOS, points high | 336 | 260 |
-| Screen at each side of a window, points | 13 | 4 |
-| Top of the main window, pixels under the top of the screen | 45 | 15 |
-| Bottom of the list window, pixels over the bottom of the screen | 26 | 0 |
+| `pixel`, points | 393/275: 1.429 | 375/275: 1.364 |
+| Screen at each side of a window, points | 0 | 0 |
+| Top of the main window, points under the top of the screen | 59: the top inset | 20: the top inset |
+| Bottom of the list window, points over the bottom of the screen | 34: the bottom inset | 0 |
 
-The windows keep `window-width` on each phone and stand in the middle of the
-width. The screen around them is `screen-back`. The list window stands under
-the main window and goes down to the bottom inset. The rows of the list take
-the spare height. While the keyboard is on the screen, the list window ends
+A window is `window-width` pixels wide and fills the width of the screen
+on each phone. The main window starts at the top inset of iOS. The screen
+over it and under the list window is `screen-back`. The list window stands
+under the main window and goes down to the bottom inset. The rows of the list
+take the spare height: that height is a count of screen pixels, not of
+pixels of the look. While the keyboard is on the screen, the list window ends
 at the keyboard.
+
+The widest phone is the iPhone 16 Pro Max: 440 by 956 points, at 3 screen
+pixels for a point. Its insets are 62 points at the top and 34 points at the
+bottom, from the memory of the designer.
 
 ## Colors
 
@@ -78,7 +116,7 @@ colors of its file, and those colors have no name.
 
 | Name | Value | Used for |
 |---|---|---|
-| `screen-back` | `#000000` | The screen around the windows |
+| `screen-back` | `#000000` | The screen over the main window and under the list window |
 | `frame-face` | `#292940` | The flat face of the frame at the sides of a list |
 | `frame-light` | `#6a6a7a` | The lit lines of that frame |
 | `frame-dark` | `#1d1d2d` | The dark lines of that frame |
@@ -162,13 +200,13 @@ The unit is `pixel`, but where the table gives another unit.
 
 | Name | Value | Used for |
 |---|---|---|
-| `pixel` | 4/3 pt | One pixel of the look: one pixel of the study |
-| `tap-min` | 44 pt | The width and the height of a tap target where the study has the space: 33 pixels |
-| `window-width` | 275 | The width of each window |
+| `pixel` | screen width / `window-width` | One pixel of the look: one pixel of the study. It is a rule, and no skin gives it. It is 1.429 pt on the reference phone and 1.364 pt on the smallest phone |
+| `tap-min` | 44 pt | The width and the height of a tap target where the study has the space. The kit makes it a whole count of pixels, up: 31 on the reference phone and 33 on the smallest phone. A place of 33 pixels in this file stays 33 pixels |
+| `window-width` | 275 | The width of each window, and the count of pixels of the look in the width of the screen |
 | `window-height` | 116 | The height of the main window |
 | `list-top-height` | 20 | The height of the top of the list window |
 | `list-bottom-height` | 38 | The height of the bottom of the list window |
-| `row-height` | 33 | The height of a row: 44 points. It is the one value for that height. A later release lets the user set it. The other end is the compact list of the study: 13 pixels |
+| `row-height` | 33 | The height of a row: 47 points on the reference phone and 45 points on the smallest phone. It is the one value for that height. A later release lets the user set it. The other end is the compact list of the study: 13 pixels |
 | `row-lines` | 2 | The most lines of text in a row: a book has two, a chapter one. A compact list has one |
 | `row-text-left` | 2 | The space before the first text of a row |
 | `row-text-right` | 3 | The space after the end text and after the progress mark of a row |
@@ -347,6 +385,9 @@ placeholder, accepted by kyukhin on 2026-12-12. The final icon comes later.
 `graphics/app-icon-tinted.svg` and `graphics/launch-mark.svg`.
 `screens/lock-screen.html` draws `graphics/lock-picture.svg`, the square
 picture of a book that iOS has on the lock screen, and gives its values.
+
+These pictures do not follow `pixel`. iOS draws them at its own sizes:
+the shell of the first screen is 120 by 100 points on each phone.
 
 | Name | Value | Used for |
 |---|---|---|

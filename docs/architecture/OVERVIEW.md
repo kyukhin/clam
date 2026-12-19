@@ -353,6 +353,10 @@ Under the two stubs the app target shows the kit gallery of `FeatureKitGallery`
 in the retro skin, in the dark look of iOS. It is `kit.html` as built. It has
 the boards K1, K2, K6, K12, K13 and K14. Each is 393 points wide, with a pixel
 of the look at 4/3 points. The other boards come with the next tickets of E-05.
+**Decided,** spec E-05, "Decisions" of 2026-12-19: each window fills the width
+of the screen. A pixel of the look is then that width divided by 275. kyukhin
+approved the spec on 2026-12-19. The code keeps 4/3 points until the tickets
+that build this rule.
 The gallery is in the internal builds and in no build for App Review (spec
 E-05, "Decisions").
 

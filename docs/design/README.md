@@ -218,3 +218,25 @@ reference pictures of kyukhin are not in the repository.
   them the step 6. No page and no picture changed. `skin.md` is `approved`
   again after kyukhin's "yes" of 2026-12-16 ("yes" to "accept the note with
   the three exceptions?"). kyukhin did not ask to draw `T` and `*` narrower.
+- 2026-12-19 (kyukhin, translated), on build 202612181421: "In the end it
+  must fill the whole width always." The designer gave four options, and
+  kyukhin tried option A. After the trial: "Okay, then let us do A." A window
+  stays 275 pixels wide and fills the width of the screen. `pixel` is the
+  width of the screen divided by 275, and each edge stands on the nearest
+  screen pixel. A row stays 33 pixels. `skin.md` and the six pages that draw
+  a window are `draft` again. `player.html` and `library.html` each have a
+  new frame at 440 by 956 points: P13 and L17.
+- 2026-12-19 (kyukhin, translated), on `skin.md` and the six pages of option
+  A: "1 yes 2 yes 3 yes". Question 1 was to approve `skin.md` and the six
+  pages as they are. The six pages are `kit.html`, `library.html`,
+  `player.html`, `sign-in.html`, `add-book.html` and `about.html`. Question 2
+  was to accept the `Display Zoom` default of the spec of E-05. Question 3 was
+  about a test, and it changes no look. The dispatcher sets `skin.md` and each
+  of the six pages to `approved` in the index. No look and no picture changed
+  after the drafts of 2026-12-19.
+- 2026-12-19: `library.html` and `player.html`, "Not in a picture: tap
+  targets", name the widths at which an area has 44 points, for the review of
+  #165. Play and the long slider are under 44 points at each width. The volume
+  and the balance are under 44 points up to 402 points wide. With
+  `Display Zoom` each area is smaller (spec of E-05, "Decisions"). It is a
+  note: no value and no picture changed.
