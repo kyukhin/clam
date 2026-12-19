@@ -17,6 +17,21 @@ public enum KitGalleryStrings {
   public static var captionTitleBar: String {
     String(localized: "kitgallery.caption.k2", bundle: .module)
   }
+  public static var captionTimeDisplay: String {
+    String(localized: "kitgallery.caption.k3", bundle: .module)
+  }
+  public static var captionScrollingTitle: String {
+    String(localized: "kitgallery.caption.k4", bundle: .module)
+  }
+  public static var captionList: String {
+    String(localized: "kitgallery.caption.k5", bundle: .module)
+  }
+  public static var captionSlider: String {
+    String(localized: "kitgallery.caption.k7", bundle: .module)
+  }
+  public static var captionDigits: String {
+    String(localized: "kitgallery.caption.k15", bundle: .module)
+  }
   public static var captionButton: String {
     String(localized: "kitgallery.caption.k6", bundle: .module)
   }
@@ -253,5 +268,190 @@ public enum KitGalleryStrings {
   }
   public static var taskLineWrong: String {
     String(localized: "kitgallery.task.lineWrong", bundle: .module)
+  }
+
+  // MARK: Texts of the boards K3, K4, K5, K7 and K15
+
+  /// The notes of K3 are the words of the page, and the labels are the words that VoiceOver reads
+  /// for each time: the screen gives them, a piece holds no text of its own.
+  public static var timeZero: String {
+    String(localized: "kitgallery.k3.zero", bundle: .module)
+  }
+  public static var timeMinute: String {
+    String(localized: "kitgallery.k3.minute", bundle: .module)
+  }
+  public static var timeHour: String {
+    String(localized: "kitgallery.k3.hour", bundle: .module)
+  }
+  public static var timeLongest: String {
+    String(localized: "kitgallery.k3.longest", bundle: .module)
+  }
+  public static var timeMinus: String {
+    String(localized: "kitgallery.k3.minus", bundle: .module)
+  }
+  public static var timeNone: String {
+    String(localized: "kitgallery.k3.none", bundle: .module)
+  }
+  public static var timeZeroLabel: String {
+    String(localized: "kitgallery.time.zero", bundle: .module)
+  }
+  public static var timeMinuteLabel: String {
+    String(localized: "kitgallery.time.minute", bundle: .module)
+  }
+  public static var timeHourLabel: String {
+    String(localized: "kitgallery.time.hour", bundle: .module)
+  }
+  public static var timeLongestLabel: String {
+    String(localized: "kitgallery.time.longest", bundle: .module)
+  }
+  public static var timeMinusLabel: String {
+    String(localized: "kitgallery.time.minus", bundle: .module)
+  }
+  public static var timeNoneLabel: String {
+    String(localized: "kitgallery.time.none", bundle: .module)
+  }
+
+  /// The notes of K4 and the three texts of its titles. The long text has the three stars of its own
+  /// between the chapter and the book, as the page draws it.
+  public static var titleFits: String {
+    String(localized: "kitgallery.k4.fits", bundle: .module)
+  }
+  public static var titleStart: String {
+    String(localized: "kitgallery.k4.start", bundle: .module)
+  }
+  public static var titleMoved: String {
+    String(localized: "kitgallery.k4.moved", bundle: .module)
+  }
+  public static var titleCut: String {
+    String(localized: "kitgallery.k4.cut", bundle: .module)
+  }
+  public static var titleFitsText: String {
+    String(localized: "kitgallery.title.fits", bundle: .module)
+  }
+  public static var titleLongText: String {
+    String(localized: "kitgallery.title.long", bundle: .module)
+  }
+  public static var titleBoxText: String {
+    String(localized: "kitgallery.title.box", bundle: .module)
+  }
+
+  /// The texts of the rows of K5. A number and a sample row take the count of the row.
+  public static var listBook1Title: String {
+    String(localized: "kitgallery.list.book1.title", bundle: .module)
+  }
+  public static var listBook1Second: String {
+    String(localized: "kitgallery.list.book1.second", bundle: .module)
+  }
+  public static var listBook1End: String {
+    String(localized: "kitgallery.list.book1.end", bundle: .module)
+  }
+  public static var listBook2Title: String {
+    String(localized: "kitgallery.list.book2.title", bundle: .module)
+  }
+  public static var listBook2Second: String {
+    String(localized: "kitgallery.list.book2.second", bundle: .module)
+  }
+  public static var listBook2End: String {
+    String(localized: "kitgallery.list.book2.end", bundle: .module)
+  }
+  public static var listBook3Title: String {
+    String(localized: "kitgallery.list.book3.title", bundle: .module)
+  }
+  public static var listBook3Second: String {
+    String(localized: "kitgallery.list.book3.second", bundle: .module)
+  }
+  public static var listBook3End: String {
+    String(localized: "kitgallery.list.book3.end", bundle: .module)
+  }
+  public static func listNumber(_ value: Int) -> String {
+    String(format: String(localized: "kitgallery.list.number", bundle: .module), value)
+  }
+  public static var listChapter1Title: String {
+    String(localized: "kitgallery.list.chapter1.title", bundle: .module)
+  }
+  public static var listChapter1End: String {
+    String(localized: "kitgallery.list.chapter1.end", bundle: .module)
+  }
+  public static var listChapter3Title: String {
+    String(localized: "kitgallery.list.chapter3.title", bundle: .module)
+  }
+  public static var listChapter3End: String {
+    String(localized: "kitgallery.list.chapter3.end", bundle: .module)
+  }
+  public static var listChapter8Title: String {
+    String(localized: "kitgallery.list.chapter8.title", bundle: .module)
+  }
+  public static var listChapter8End: String {
+    String(localized: "kitgallery.list.chapter8.end", bundle: .module)
+  }
+  public static var listTitleOnly: String {
+    String(localized: "kitgallery.list.only", bundle: .module)
+  }
+  public static func listSample(_ value: Int) -> String {
+    String(format: String(localized: "kitgallery.list.sample", bundle: .module), value)
+  }
+
+  /// The notes and the labels of K7. A value reads as a percent.
+  public static var sliderZero: String {
+    String(localized: "kitgallery.k7.zero", bundle: .module)
+  }
+  public static var sliderMiddle: String {
+    String(localized: "kitgallery.k7.middle", bundle: .module)
+  }
+  public static var sliderOne: String {
+    String(localized: "kitgallery.k7.one", bundle: .module)
+  }
+  public static var sliderHeld: String {
+    String(localized: "kitgallery.k7.held", bundle: .module)
+  }
+  public static var sliderDisabled: String {
+    String(localized: "kitgallery.k7.disabled", bundle: .module)
+  }
+  public static var sliderGreen: String {
+    String(localized: "kitgallery.k7.green", bundle: .module)
+  }
+  public static var sliderPosition: String {
+    String(localized: "kitgallery.slider.position", bundle: .module)
+  }
+  public static var sliderVolume: String {
+    String(localized: "kitgallery.slider.volume", bundle: .module)
+  }
+  public static var sliderBalance: String {
+    String(localized: "kitgallery.slider.balance", bundle: .module)
+  }
+  public static func sliderPercent(_ value: Int) -> String {
+    String(format: String(localized: "kitgallery.slider.percent", bundle: .module), value)
+  }
+
+  /// The notes and the labels of K15.
+  public static var digitsStudy: String {
+    String(localized: "kitgallery.k15.study", bundle: .module)
+  }
+  public static var digitsNarrow: String {
+    String(localized: "kitgallery.k15.narrow", bundle: .module)
+  }
+  public static var digitsStereo: String {
+    String(localized: "kitgallery.k15.stereo", bundle: .module)
+  }
+  public static var digitsMono: String {
+    String(localized: "kitgallery.k15.mono", bundle: .module)
+  }
+  public static var digitsSmall: String {
+    String(localized: "kitgallery.k15.small", bundle: .module)
+  }
+  public static var digitsNone: String {
+    String(localized: "kitgallery.k15.none", bundle: .module)
+  }
+  public static func readoutBitRate(_ value: Int) -> String {
+    String(format: String(localized: "kitgallery.readout.bitRate", bundle: .module), value)
+  }
+  public static func readoutSampleRate(_ value: Int) -> String {
+    String(format: String(localized: "kitgallery.readout.sampleRate", bundle: .module), value)
+  }
+  public static var readoutMono: String {
+    String(localized: "kitgallery.readout.mono", bundle: .module)
+  }
+  public static var readoutStereo: String {
+    String(localized: "kitgallery.readout.stereo", bundle: .module)
   }
 }

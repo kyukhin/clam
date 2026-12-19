@@ -5,7 +5,11 @@
 public enum KitBoard: String, CaseIterable, Sendable {
   case k1
   case k2
+  case k3
+  case k4
+  case k5
   case k6
+  case k7
   case k8
   case k9
   case k10
@@ -13,6 +17,7 @@ public enum KitBoard: String, CaseIterable, Sendable {
   case k12
   case k13
   case k14
+  case k15
   case k17
 
   /// The number as the page writes it, for example `K12`.

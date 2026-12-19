@@ -212,3 +212,9 @@ reference pictures of kyukhin are not in the repository.
 - 2026-12-14: `skin.md`, `list-button-text`, says where a word stands on a
   button under the list, for #144. It is a note: no value and no picture
   changed.
+- 2026-12-15: `skin.md`, `line-step`, names three exceptions, for #146. In a
+  scrolling title, a number and a text field the letters `T`, `*` and `/`
+  have the step 5, as the study and each page draw them. The old note gave
+  them the step 6. No page and no picture changed. `skin.md` is `approved`
+  again after kyukhin's "yes" of 2026-12-16 ("yes" to "accept the note with
+  the three exceptions?"). kyukhin did not ask to draw `T` and `*` narrower.

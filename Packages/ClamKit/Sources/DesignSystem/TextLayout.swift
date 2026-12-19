@@ -8,7 +8,13 @@ import UIKit
 /// the space and a letter of one column have a step of 3 pixels (`docs/design/skin.md`,
 /// "Alphabets"). A letter that the alphabet lacks comes from the system font, at the height of the
 /// letters of the alphabet, and its width is the width of that letter in the system font, up to the
-/// next whole pixel.
+/// next whole pixel. A text with a `minimumStep` has that step for each letter, or the width of the
+/// letter and 1 pixel when that is more: a scrolling title has the step `line-step`.
+///
+/// `touching` is for a text with the step `line-step` (a scrolling title, a number, the text of a
+/// text field): its letters `T`, `*` and `/` of `font-display` are 5 pixels wide and have the step 5,
+/// so each touches the letter after it (`docs/design/skin.md`, `line-step`). A button keeps the
+/// width and 1 pixel for each letter.
 struct TextLayout: Equatable, Sendable {
   enum Kind: Equatable, Sendable {
     case bitmap(LetterShape)
@@ -24,12 +30,17 @@ struct TextLayout: Equatable, Sendable {
   let items: [Item]
   /// The width of the text in pixels: from the start of the first letter to the end of the last.
   let width: Int
+  /// Where a letter after the text would start: the step after the last letter included.
+  let advance: Int
   /// The height of a letter of the alphabet in pixels, with the rows under the line.
   let rows: Int
 
   /// Nil when the alphabet of the skin for `font` is not a bitmap alphabet.
   @MainActor
-  init?(_ text: String, font: AlphabetName, in skin: any Skin) {
+  init?(
+    _ text: String, font: AlphabetName, minimumStep: Int? = nil, touching: Bool = false,
+    in skin: any Skin
+  ) {
     guard case .bitmap(let alphabet) = skin.alphabet(font) else { return nil }
     let pixel = skin.points(.pixel)
     let systemPoints = Double(font.letterRows) * pixel
@@ -49,14 +60,23 @@ struct TextLayout: Equatable, Sendable {
       }
       items.append(Item(x: x, width: width, kind: kind))
       end = x + width
-      x += Self.step(of: scalar, width: width, in: font)
+      x += Self.step(
+        of: scalar, width: width, in: font, minimum: minimumStep, touching: touching)
     }
     self.items = items
     self.width = end
+    self.advance = x
     self.rows = font.letterRows
   }
 
-  private static func step(of scalar: Unicode.Scalar, width: Int, in font: AlphabetName) -> Int {
+  /// The letters of `font-display` that fill their cell and touch the next letter.
+  static let touchingLetters: Set<Unicode.Scalar> = ["T", "*", "/"]
+
+  private static func step(
+    of scalar: Unicode.Scalar, width: Int, in font: AlphabetName, minimum: Int?, touching: Bool
+  ) -> Int {
+    if touching, font == .fontDisplay, Self.touchingLetters.contains(scalar) { return width }
+    if let minimum { return max(minimum, width + 1) }
     if font == .fontList && (scalar == " " || width == 1) { return 3 }
     return width + 1
   }

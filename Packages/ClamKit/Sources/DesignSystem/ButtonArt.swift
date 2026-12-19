@@ -12,6 +12,8 @@ struct ButtonArt {
   static let mainStep = 23
   /// The step from a button under the list to the next one, in pixels.
   static let listStep = 29
+  /// The word that starts at the start of `list-button-text` and is not put in the middle.
+  static let addWord = "add"
 
   let face: KitButton.Face
   let skin: any Skin
@@ -51,9 +53,13 @@ struct ButtonArt {
       let laid = TextLayout(label, font: .fontButton, in: skin)
       text = laid
       // The text stands in the middle of the button, a pixel to the left when the room is odd:
-      // `SORT` starts 3 pixels from the button and `REm` 4 (`skin.md`, "Places").
-      textStart = laid.map { ((place.width ?? 0) - $0.width) / 2 } ?? 0
-      textTop = skin.place(.listButtonText).top
+      // `SORT` starts 3 pixels from the button and `REm` 4. The one exception is `add`, which starts
+      // at 3, as ADD does in the picture of the window (`skin.md`, "Places": `list-button-text`).
+      let textPlace = skin.place(.listButtonText)
+      textStart =
+        label == Self.addWord
+        ? textPlace.start : laid.map { ((place.width ?? 0) - $0.width) / 2 } ?? 0
+      textTop = textPlace.top
       glyphAt = nil
     case .taskAction(let label, let end, let top):
       let laid = TextLayout(label.uppercased(), font: .fontDisplay, in: skin)

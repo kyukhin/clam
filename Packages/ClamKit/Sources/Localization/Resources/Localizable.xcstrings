@@ -301,6 +301,16 @@
         }
       }
     },
+    "kitgallery.caption.k15" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "K15. Digits of the time display, the two numbers and the two words"
+          }
+        }
+      }
+    },
     "kitgallery.caption.k17" : {
       "localizations" : {
         "en" : {
@@ -321,12 +331,52 @@
         }
       }
     },
+    "kitgallery.caption.k3" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "K3. Time display"
+          }
+        }
+      }
+    },
+    "kitgallery.caption.k4" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "K4. Scrolling title"
+          }
+        }
+      }
+    },
+    "kitgallery.caption.k5" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "K5. List and row"
+          }
+        }
+      }
+    },
     "kitgallery.caption.k6" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "K6. Button"
+          }
+        }
+      }
+    },
+    "kitgallery.caption.k7" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "K7. Slider"
           }
         }
       }
@@ -541,6 +591,66 @@
         }
       }
     },
+    "kitgallery.k15.mono" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "64 and 22, mono"
+          }
+        }
+      }
+    },
+    "kitgallery.k15.narrow" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The narrow digits of a time with hours"
+          }
+        }
+      }
+    },
+    "kitgallery.k15.none" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No file: no value and no lit word"
+          }
+        }
+      }
+    },
+    "kitgallery.k15.small" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 and 8, stereo"
+          }
+        }
+      }
+    },
+    "kitgallery.k15.stereo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "128 and 44, stereo"
+          }
+        }
+      }
+    },
+    "kitgallery.k15.study" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The digits of the study"
+          }
+        }
+      }
+    },
     "kitgallery.k17.fields" : {
       "localizations" : {
         "en" : {
@@ -587,6 +697,106 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The main window"
+          }
+        }
+      }
+    },
+    "kitgallery.k3.hour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1:00:00"
+          }
+        }
+      }
+    },
+    "kitgallery.k3.longest" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "99:59:59"
+          }
+        }
+      }
+    },
+    "kitgallery.k3.minus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A minus sign"
+          }
+        }
+      }
+    },
+    "kitgallery.k3.minute" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "59:59"
+          }
+        }
+      }
+    },
+    "kitgallery.k3.none" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No time"
+          }
+        }
+      }
+    },
+    "kitgallery.k3.zero" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 seconds"
+          }
+        }
+      }
+    },
+    "kitgallery.k4.cut" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cut text, in the box under the list"
+          }
+        }
+      }
+    },
+    "kitgallery.k4.fits" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A text that fits"
+          }
+        }
+      }
+    },
+    "kitgallery.k4.moved" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The same text, 31 letters on its way"
+          }
+        }
+      }
+    },
+    "kitgallery.k4.start" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A longer text, at its start"
           }
         }
       }
@@ -667,6 +877,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A working button: plain, under the finger, disabled"
+          }
+        }
+      }
+    },
+    "kitgallery.k7.disabled" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disabled"
+          }
+        }
+      }
+    },
+    "kitgallery.k7.green" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The green one"
+          }
+        }
+      }
+    },
+    "kitgallery.k7.held" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under the finger"
+          }
+        }
+      }
+    },
+    "kitgallery.k7.middle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The middle"
+          }
+        }
+      }
+    },
+    "kitgallery.k7.one" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1"
+          }
+        }
+      }
+    },
+    "kitgallery.k7.zero" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0"
           }
         }
       }
@@ -771,6 +1041,186 @@
         }
       }
     },
+    "kitgallery.list.book1.end" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0%"
+          }
+        }
+      }
+    },
+    "kitgallery.list.book1.second" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "34 chapters"
+          }
+        }
+      }
+    },
+    "kitgallery.list.book1.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Robert Louis Stevenson - Treasure Island"
+          }
+        }
+      }
+    },
+    "kitgallery.list.book2.end" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "37%"
+          }
+        }
+      }
+    },
+    "kitgallery.list.book2.second" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "80 chapters"
+          }
+        }
+      }
+    },
+    "kitgallery.list.book2.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jules Verne - Twenty Thousand Leagues Under the Sea"
+          }
+        }
+      }
+    },
+    "kitgallery.list.book3.end" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12%"
+          }
+        }
+      }
+    },
+    "kitgallery.list.book3.second" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "19 chapters"
+          }
+        }
+      }
+    },
+    "kitgallery.list.book3.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jerome K. Jerome - Three Men in a Boat (To Say Nothing of the Dog)"
+          }
+        }
+      }
+    },
+    "kitgallery.list.chapter1.end" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "21:07"
+          }
+        }
+      }
+    },
+    "kitgallery.list.chapter1.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chapter 01. A Shifting Reef"
+          }
+        }
+      }
+    },
+    "kitgallery.list.chapter3.end" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "42:10"
+          }
+        }
+      }
+    },
+    "kitgallery.list.chapter3.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chapter 03. I Form My Resolution"
+          }
+        }
+      }
+    },
+    "kitgallery.list.chapter8.end" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "38:54"
+          }
+        }
+      }
+    },
+    "kitgallery.list.chapter8.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chapter 08. Mobilis in Mobili (second recording)"
+          }
+        }
+      }
+    },
+    "kitgallery.list.number" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld."
+          }
+        }
+      }
+    },
+    "kitgallery.list.only" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A row with a title only"
+          }
+        }
+      }
+    },
+    "kitgallery.list.sample" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sample row %lld"
+          }
+        }
+      }
+    },
     "kitgallery.message.addBook" : {
       "localizations" : {
         "en" : {
@@ -807,6 +1257,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No book has \"zzz\" in its title."
+          }
+        }
+      }
+    },
+    "kitgallery.readout.bitRate" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kilobits per second"
+          }
+        }
+      }
+    },
+    "kitgallery.readout.mono" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mono"
+          }
+        }
+      }
+    },
+    "kitgallery.readout.sampleRate" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kilohertz"
+          }
+        }
+      }
+    },
+    "kitgallery.readout.stereo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stereo"
+          }
+        }
+      }
+    },
+    "kitgallery.slider.balance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balance"
+          }
+        }
+      }
+    },
+    "kitgallery.slider.percent" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld percent"
+          }
+        }
+      }
+    },
+    "kitgallery.slider.position" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position in the chapter"
+          }
+        }
+      }
+    },
+    "kitgallery.slider.volume" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume"
           }
         }
       }
@@ -871,12 +1401,102 @@
         }
       }
     },
+    "kitgallery.time.hour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 hour 0 minutes 0 seconds"
+          }
+        }
+      }
+    },
+    "kitgallery.time.longest" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "99 hours 59 minutes 59 seconds"
+          }
+        }
+      }
+    },
+    "kitgallery.time.minus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minus 12 minutes 34 seconds"
+          }
+        }
+      }
+    },
+    "kitgallery.time.minute" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "59 minutes 59 seconds"
+          }
+        }
+      }
+    },
+    "kitgallery.time.none" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No time"
+          }
+        }
+      }
+    },
+    "kitgallery.time.zero" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 seconds"
+          }
+        }
+      }
+    },
+    "kitgallery.title.box" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jules Verne - Twenty Thousand Leagues Under the Sea"
+          }
+        }
+      }
+    },
+    "kitgallery.title.fits" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chapter 01. A Shifting Reef"
+          }
+        }
+      }
+    },
     "kitgallery.title.list" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Playlist"
+          }
+        }
+      }
+    },
+    "kitgallery.title.long" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Chapter 03. I Form My Resolution <42:10>  ***  Jules Verne"
           }
         }
       }

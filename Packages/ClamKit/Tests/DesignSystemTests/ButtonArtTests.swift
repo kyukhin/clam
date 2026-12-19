@@ -165,6 +165,22 @@ import Testing
     #expect(shapes(plain).first?.0 == PixelPoint(3, 6))
   }
 
+  @Test func theWordAddStartsAtThreeAsTheWordOfTheWindowPictureDoes() {
+    // a, d and d are 4 pixels wide: with their two steps the word is 14 pixels, so in the middle of
+    // 22 it would start at 4. The page starts it at 3 (`skin.md`, `list-button-text`). Another word
+    // of the same width stays in the middle.
+    let wide = TestSkin(letters: ["a": 4, "d": 4])
+    let add = ButtonArt(.listNew(index: 0, text: "add"), skin: wide)
+    let dad = ButtonArt(.listNew(index: 0, text: "dad"), skin: wide)
+    #expect(
+      shapes(add.ops(isPressed: false, isOn: false, isEnabled: true)).first?.0 == PixelPoint(3, 6))
+    #expect(
+      shapes(dad.ops(isPressed: false, isOn: false, isEnabled: true)).first?.0 == PixelPoint(4, 6))
+    // A pressed button moves the text one pixel right and down, from its place.
+    #expect(
+      shapes(add.ops(isPressed: true, isOn: false, isEnabled: true)).first?.0 == PixelPoint(4, 7))
+  }
+
   @Test func aNewTextHasTheBackOfTheListButtonBehindIt() throws {
     let art = ButtonArt(.listNew(index: 0, text: "BACK"), skin: skin)
     let ops = art.ops(isPressed: false, isOn: false, isEnabled: true)

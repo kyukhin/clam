@@ -30,6 +30,15 @@ public struct KitGalleryView: View {
     public static let tryAgainPlain = "kitgallery.k6.tryagain.plain"
     public static let tryAgainDisabled = "kitgallery.k6.tryagain.disabled"
     public static let removesSomething = "kitgallery.k6.remove"
+    public static let sliderLongStart = "kitgallery.k7.long.start"
+    public static let sliderLongEnd = "kitgallery.k7.long.end"
+    public static let sliderLongDisabled = "kitgallery.k7.long.disabled"
+    public static let sliderVolumeStart = "kitgallery.k7.volume.start"
+    public static let sliderVolumeMiddle = "kitgallery.k7.volume.middle"
+    public static let sliderBalance = "kitgallery.k7.balance"
+
+    /// A row of the list of K5, for example `kitgallery.k5.row.4`: the row of the list from 0.
+    public static func listRow(_ index: Int) -> String { "kitgallery.k5.row.\(index)" }
   }
 
   public init() {}
@@ -51,7 +60,11 @@ public struct KitGalleryView: View {
     switch board {
     case .k1: KitGalleryStrings.captionPanel
     case .k2: KitGalleryStrings.captionTitleBar
+    case .k3: KitGalleryStrings.captionTimeDisplay
+    case .k4: KitGalleryStrings.captionScrollingTitle
+    case .k5: KitGalleryStrings.captionList
     case .k6: KitGalleryStrings.captionButton
+    case .k7: KitGalleryStrings.captionSlider
     case .k8: KitGalleryStrings.captionTextField
     case .k9: KitGalleryStrings.captionMessage
     case .k10: KitGalleryStrings.captionConfirmation
@@ -59,6 +72,7 @@ public struct KitGalleryView: View {
     case .k12: KitGalleryStrings.captionLettersDisplay
     case .k13: KitGalleryStrings.captionLettersList
     case .k14: KitGalleryStrings.captionLettersTitle
+    case .k15: KitGalleryStrings.captionDigits
     case .k17: KitGalleryStrings.captionTaskWindow
     }
   }
@@ -68,7 +82,11 @@ public struct KitGalleryView: View {
     switch board {
     case .k1: PanelBoard()
     case .k2: TitleBarBoard()
+    case .k3: TimeBoard()
+    case .k4: TitleBoard()
+    case .k5: ListBoard()
     case .k6: ButtonBoard()
+    case .k7: SliderBoard()
     case .k8: TextFieldBoard()
     case .k9: MessageBoard()
     case .k10: ConfirmationBoard()
@@ -76,6 +94,7 @@ public struct KitGalleryView: View {
     case .k12: LettersBoard(.display)
     case .k13: LettersBoard(.list)
     case .k14: LettersBoard(.title)
+    case .k15: DigitsBoard()
     case .k17: TaskWindowBoard()
     }
   }

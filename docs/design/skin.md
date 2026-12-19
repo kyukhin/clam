@@ -1,6 +1,6 @@
 # The skin: the look as named values
 
-> Status: approved by kyukhin on 2026-12-12, with `screens/kit.html`.
+> Status: approved. kyukhin approved it on 2026-12-12 and the note of `line-step` on 2026-12-16.
 
 This file gives each value of the look a name. The values here are the retro
 skin, the look of `v0.1.0` (PRD M13). It is the look of
@@ -150,7 +150,8 @@ The first three sources have the letters in the order of "The letters", 23
 in a line. A cell is 8 pixels wide, and 10 pixels in `letters-title`. The
 gray line under a letter gives its width. The step to the next letter is
 that width and 1 pixel. In `font-list` a letter of one column, and the
-space, have a step of 3 pixels. A scrolling title has the step `line-step`.
+space, have a step of 3 pixels. A scrolling title, a number and the text of
+a text field have the step `line-step`.
 
 A button, a scrolling title and the prompt of a text field write their text
 in capital letters. A text field writes its text as the user typed it.
@@ -177,7 +178,7 @@ The unit is `pixel`, but where the table gives another unit.
 | `row-second-top` | 18 | The top of the second text of a row: 13 pixels under the title, as the lines of the study |
 | `row-single-top` | 12 | The top of the title in a row with one line |
 | `row-progress-top` | 20 | The top of the progress mark of a row |
-| `line-step` | 5 | The step of a letter of a scrolling title. A letter wider than 4 pixels has its width and 1 pixel |
+| `line-step` | 5 | The step of a letter in a scrolling title, in a number and in a text field. A letter wider than 4 pixels has its width and 1 pixel. The letters `T`, `*` and `/` are exceptions. Each is 5 pixels wide and has the step 5, as in the study. So each touches the letter after it |
 | `line-letters` | 31 | The count of letters in the title line |
 | `field-letters` | 18 | The count of letters in the black box under the list. 16 with the control that clears the text |
 | `digit-step` | 12 | The distance from a digit of the time to the digit after it |
