@@ -3,7 +3,8 @@ import Testing
 @testable import DesignSystem
 
 /// The lamps of a progress mark (spec E-05, "The kit", Progress mark, C10): one lamp for each 10
-/// percent, a share over 0 lights one lamp at least, and only 100 percent lights all ten.
+/// percent, to the nearest lamp, a share over 0 lights one lamp at least, and only 100 percent
+/// lights all ten.
 @MainActor
 @Suite struct ProgressMarkTests {
   @Test func theThreeStatesOfThePageLightNoneFourAndTenLamps() {
@@ -16,7 +17,19 @@ import Testing
     #expect(ProgressLamps.lit(percent: 0.001, of: 10) == 1)
     #expect(ProgressLamps.lit(percent: 1, of: 10) == 1)
     #expect(ProgressLamps.lit(percent: 10, of: 10) == 1)
-    #expect(ProgressLamps.lit(percent: 10.5, of: 10) == 2)
+    #expect(ProgressLamps.lit(percent: 14, of: 10) == 1)
+    #expect(ProgressLamps.lit(percent: 15, of: 10) == 2)
+  }
+
+  /// The rows of the pages: 37, 92, 12, 64, 5 and 81 percent (`kit.html`, K5, and `library.html`,
+  /// L2). A rule that rounds up lights 2 lamps for 12, 7 for 64 and 9 for 81 percent.
+  @Test func theSharesOfTheRowsOfThePagesLightTheLampsThePagesDraw() {
+    let page: [(Double, Int)] = [
+      (0, 0), (5, 1), (12, 1), (37, 4), (64, 6), (81, 8), (92, 9), (100, 10),
+    ]
+    for (percent, lit) in page {
+      #expect(ProgressLamps.lit(percent: percent, of: 10) == lit, "\(percent) percent")
+    }
   }
 
   @Test func onlyAHundredPercentLightsAllTheLamps() {

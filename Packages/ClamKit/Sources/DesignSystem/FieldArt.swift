@@ -95,7 +95,8 @@ struct FieldArt {
     var scalars = Array(text.unicodeScalars.suffix(max(room, 1)))
     while !scalars.isEmpty {
       let shown = String(String.UnicodeScalarView(scalars))
-      let width = TextLayout(shown, font: .fontDisplay, in: skin).map { $0.width + 1 } ?? 0
+      let width =
+        TextLayout(shown, font: .fontDisplay, touching: true, in: skin).map { $0.width + 1 } ?? 0
       if width < room { return shown }
       scalars.removeFirst()
     }
@@ -111,7 +112,7 @@ struct FieldArt {
   var caretX: Int {
     if text.isEmpty { return textAt.x - 1 }
     if hidesLetters { return textAt.x + Self.squareStep * squares }
-    let width = TextLayout(shownText, font: .fontDisplay, in: skin)?.width ?? 0
+    let width = TextLayout(shownText, font: .fontDisplay, touching: true, in: skin)?.width ?? 0
     return textAt.x + width + 1
   }
 
@@ -125,7 +126,7 @@ struct FieldArt {
       // The prompt stands one pixel later while the keyboard is on, next to the caret.
       let shift = hasKeyboard ? 1 : 0
       ops +=
-        TextLayout(prompt.uppercased(), font: .fontDisplay, in: skin)?
+        TextLayout(prompt.uppercased(), font: .fontDisplay, touching: true, in: skin)?
         .ops(at: PixelPoint(textAt.x + shift, textAt.y), color: .displayTextDim) ?? []
     } else if hidesLetters {
       for index in 0..<squares {
@@ -137,7 +138,7 @@ struct FieldArt {
       }
     } else {
       ops +=
-        TextLayout(shownText, font: .fontDisplay, in: skin)?
+        TextLayout(shownText, font: .fontDisplay, touching: true, in: skin)?
         .ops(at: textAt, color: .displayText) ?? []
     }
     if hasKeyboard {

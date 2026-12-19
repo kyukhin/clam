@@ -11,6 +11,13 @@ import Testing
     #expect(KitGalleryStrings.captionPanel == "K1. Panel")
     #expect(KitGalleryStrings.captionTitleBar == "K2. Title bar")
     #expect(KitGalleryStrings.captionButton == "K6. Button")
+    #expect(KitGalleryStrings.captionTimeDisplay == "K3. Time display")
+    #expect(KitGalleryStrings.captionScrollingTitle == "K4. Scrolling title")
+    #expect(KitGalleryStrings.captionList == "K5. List and row")
+    #expect(KitGalleryStrings.captionSlider == "K7. Slider")
+    #expect(
+      KitGalleryStrings.captionDigits
+        == "K15. Digits of the time display, the two numbers and the two words")
     #expect(KitGalleryStrings.captionLettersDisplay == "K12. Letters: the small lit alphabet")
     #expect(KitGalleryStrings.captionLettersList == "K13. Letters: the alphabet of a list")
     #expect(KitGalleryStrings.captionLettersTitle == "K14. Letters: the alphabet of a title")
@@ -110,6 +117,85 @@ import Testing
     #expect(KitGalleryStrings.taskLineWrong == "The code is wrong. Type it again.")
   }
 
+  @Test func theNotesAndTheLabelsOfTheTimeDisplayAreThoseOfThePage() {
+    #expect(KitGalleryStrings.timeZero == "0 seconds")
+    #expect(KitGalleryStrings.timeMinute == "59:59")
+    #expect(KitGalleryStrings.timeHour == "1:00:00")
+    #expect(KitGalleryStrings.timeLongest == "99:59:59")
+    #expect(KitGalleryStrings.timeMinus == "A minus sign")
+    #expect(KitGalleryStrings.timeNone == "No time")
+    #expect(KitGalleryStrings.timeZeroLabel == "0 seconds")
+    #expect(KitGalleryStrings.timeMinuteLabel == "59 minutes 59 seconds")
+    #expect(KitGalleryStrings.timeHourLabel == "1 hour 0 minutes 0 seconds")
+    #expect(KitGalleryStrings.timeLongestLabel == "99 hours 59 minutes 59 seconds")
+    #expect(KitGalleryStrings.timeMinusLabel == "Minus 12 minutes 34 seconds")
+    #expect(KitGalleryStrings.timeNoneLabel == "No time")
+  }
+
+  @Test func theNotesAndTheTextsOfTheScrollingTitleAreThoseOfThePage() {
+    #expect(KitGalleryStrings.titleFits == "A text that fits")
+    #expect(KitGalleryStrings.titleStart == "A longer text, at its start")
+    #expect(KitGalleryStrings.titleMoved == "The same text, 31 letters on its way")
+    #expect(KitGalleryStrings.titleCut == "A cut text, in the box under the list")
+    #expect(KitGalleryStrings.titleFitsText == "Chapter 01. A Shifting Reef")
+    #expect(
+      KitGalleryStrings.titleLongText
+        == "3. Chapter 03. I Form My Resolution <42:10>  ***  Jules Verne")
+    #expect(
+      KitGalleryStrings.titleBoxText == "Jules Verne - Twenty Thousand Leagues Under the Sea")
+  }
+
+  @Test func theRowsOfTheListHaveTheTextsOfThePage() {
+    #expect(KitGalleryStrings.listBook1Title == "Robert Louis Stevenson - Treasure Island")
+    #expect(KitGalleryStrings.listBook1Second == "34 chapters")
+    #expect(KitGalleryStrings.listBook1End == "0%")
+    #expect(
+      KitGalleryStrings.listBook2Title == "Jules Verne - Twenty Thousand Leagues Under the Sea")
+    #expect(KitGalleryStrings.listBook2Second == "80 chapters")
+    #expect(KitGalleryStrings.listBook2End == "37%")
+    #expect(
+      KitGalleryStrings.listBook3Title
+        == "Jerome K. Jerome - Three Men in a Boat (To Say Nothing of the Dog)")
+    #expect(KitGalleryStrings.listBook3Second == "19 chapters")
+    #expect(KitGalleryStrings.listBook3End == "12%")
+    #expect(KitGalleryStrings.listNumber(8) == "8.")
+    #expect(KitGalleryStrings.listChapter1Title == "Chapter 01. A Shifting Reef")
+    #expect(KitGalleryStrings.listChapter1End == "21:07")
+    #expect(KitGalleryStrings.listChapter3Title == "Chapter 03. I Form My Resolution")
+    #expect(KitGalleryStrings.listChapter3End == "42:10")
+    #expect(
+      KitGalleryStrings.listChapter8Title == "Chapter 08. Mobilis in Mobili (second recording)")
+    #expect(KitGalleryStrings.listChapter8End == "38:54")
+    #expect(KitGalleryStrings.listTitleOnly == "A row with a title only")
+    #expect(KitGalleryStrings.listSample(12) == "Sample row 12")
+  }
+
+  @Test func theNotesAndTheLabelsOfTheSlidersAreThoseOfThePage() {
+    #expect(KitGalleryStrings.sliderZero == "0")
+    #expect(KitGalleryStrings.sliderMiddle == "The middle")
+    #expect(KitGalleryStrings.sliderOne == "1")
+    #expect(KitGalleryStrings.sliderHeld == "Under the finger")
+    #expect(KitGalleryStrings.sliderDisabled == "Disabled")
+    #expect(KitGalleryStrings.sliderGreen == "The green one")
+    #expect(KitGalleryStrings.sliderPosition == "Position in the chapter")
+    #expect(KitGalleryStrings.sliderVolume == "Volume")
+    #expect(KitGalleryStrings.sliderBalance == "Balance")
+    #expect(KitGalleryStrings.sliderPercent(50) == "50 percent")
+  }
+
+  @Test func theNotesAndTheLabelsOfTheDigitsBoardAreThoseOfThePage() {
+    #expect(KitGalleryStrings.digitsStudy == "The digits of the study")
+    #expect(KitGalleryStrings.digitsNarrow == "The narrow digits of a time with hours")
+    #expect(KitGalleryStrings.digitsStereo == "128 and 44, stereo")
+    #expect(KitGalleryStrings.digitsMono == "64 and 22, mono")
+    #expect(KitGalleryStrings.digitsSmall == "8 and 8, stereo")
+    #expect(KitGalleryStrings.digitsNone == "No file: no value and no lit word")
+    #expect(KitGalleryStrings.readoutBitRate(128) == "128 kilobits per second")
+    #expect(KitGalleryStrings.readoutSampleRate(44) == "44 kilohertz")
+    #expect(KitGalleryStrings.readoutMono == "Mono")
+    #expect(KitGalleryStrings.readoutStereo == "Stereo")
+  }
+
   // MARK: The whole catalog
 
   /// The String Catalog of the module, read from the source tree: the build compiles it into other
@@ -138,7 +224,7 @@ import Testing
   @Test func eachKeyOfTheGalleryHasAnEnglishTextAndNoOtherLanguage() throws {
     let texts = try englishTexts()
     let gallery = texts.filter { $0.key.hasPrefix("kitgallery.") }
-    #expect(gallery.count == 79)
+    #expect(gallery.count == 141)
     for (key, text) in gallery {
       #expect(!text.isEmpty, "\(key)")
       #expect(text != key, "\(key)")

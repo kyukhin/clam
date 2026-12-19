@@ -1,6 +1,6 @@
 # E-05: the screens of v0.1.0
 
-> Status: approved by kyukhin 2026-12-12 · Milestone: v0.1.0 · Epic: #10 · Tickets: #142 (T1), #143 (T2), #144 (T3), #145 (T4), #146 (T5), #147 (T6) · Updated: 2026-12-12
+> Status: implemented (approved by kyukhin 2026-12-12) · Milestone: v0.1.0 · Epic: #10 · Tickets: #142 (T1), #143 (T2), #144 (T3), #145 (T4), #146 (T5), #147 (T6) · Updated: 2026-12-19
 
 This file is a part of the spec `E-05-retro-design-and-ui-kit.md`, and
 kyukhin approves the two together. Read that spec first.
@@ -109,3 +109,4 @@ screen checks at which sizes iOS draws the picture.
 - 2026-12-12: approved by kyukhin: "yes", to the gate of the two spec files,
   `skin.md` and the nine pages.
 - 2026-12-12: the header names the issues of the tickets #142 to #147.
+- 2026-12-19: all tickets done. The device check of #146 passed. The status is `implemented`.

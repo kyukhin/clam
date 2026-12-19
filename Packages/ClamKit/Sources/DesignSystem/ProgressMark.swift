@@ -1,15 +1,16 @@
 import SwiftUI
 
-/// The lamps of a progress mark that are lit for a share. One lamp lights for each 10 percent, a
-/// share over 0 lights one lamp at least, and only 100 percent lights all of them
-/// (`docs/design/screens/kit.html`, board K11). Under 0 and over 100 percent the share is cut to
-/// that range.
+/// The lamps of a progress mark that are lit for a share. One lamp lights for each 10 percent, to
+/// the nearest lamp: the pages light 4 lamps for 37, 1 for 12, 6 for 64 and 8 for 81 percent
+/// (`docs/design/screens/kit.html`, boards K5 and K11, and `library.html`, frame L2). A share over
+/// 0 lights one lamp at least, and only 100 percent lights all of them. Under 0 and over 100
+/// percent the share is cut to that range.
 enum ProgressLamps {
   static func lit(percent: Double, of count: Int) -> Int {
     guard percent > 0 else { return 0 }
     guard percent < 100 else { return count }
-    let tenths = Int((percent * Double(count) / 100).rounded(.up))
-    return min(count - 1, max(1, tenths))
+    let nearest = Int((percent * Double(count) / 100).rounded())
+    return min(count - 1, max(1, nearest))
   }
 }
 

@@ -1,6 +1,6 @@
 # E-05: Retro design and UI kit
 
-> Status: approved by kyukhin 2026-12-12 · Milestone: v0.1.0 · Epic: #10 · Tickets: #142 (T1), #143 (T2), #144 (T3), #145 (T4), #146 (T5), #147 (T6) · Updated: 2026-12-12
+> Status: implemented (approved by kyukhin 2026-12-12) · Milestone: v0.1.0 · Epic: #10 · Tickets: #142 (T1), #143 (T2), #144 (T3), #145 (T4), #146 (T5), #147 (T6) · Updated: 2026-12-19
 
 Read first: `docs/architecture/OVERVIEW.md`, `docs/design/README.md` and
 `docs/design/skin.md`. PRD M13, Q9 and §14. ADR-0002: the graph, the rows "UI
@@ -305,10 +305,10 @@ confirmation break their text at 174 and 150 pixels, as the pages break it:
 | C4 | The retro skin gives each color the value of `skin.md`. Each picture loads and has the pixels of its SVG under `docs/design/graphics/`. No file comes from outside, and the repository has no font file. No file of `App/` or `Packages/` has "winamp" in its name or in a text for the user. | T2 | Unit: `RetroColorTests`, `RetroPictureTests`, `RetroRepositoryTests`. QA reads the values and the files against `skin.md`, and searches |
 | C5 | Each of `font-display`, `font-list` and `font-title` has a picture and a width for each of the 230 code points of "The letters". `font-button` has its 21 letters. A text of the interface has no letter outside Basic Latin. | T2, T3 | Unit: `RetroAlphabetTests`, `RetroTextTests`, `KitGalleryStringsTests` of `LocalizationTests` |
 | C6 | The kit draws `window-main` on a phone of 3 screen pixels for a point. Each pixel of the file is then 4 by 4 screen pixels of its color. | T3 | Unit: `RetroPanelTests`, `RetroTextTests`, `RetroButtonTests` of `SkinRetroTests`, `PixelGridTests`. By hand by QA: a screenshot of the simulator, made larger |
-| C7 | The time display gives the digits of the page for each state of its row in "The kit". The scrolling title stands when the text fits and moves when it does not. It stands with Reduce Motion on. The thumb of a list gives its size and its place for a list and its offset. The slider gives the share for a place of the finger, and its steps. A field that hides its letters gives one square for each letter. | T4, T5 | Unit: `DesignSystemTests`. T4: `FieldArtTests` |
-| C8 | Each control of the gallery has an area of 44 by 44 points or more, or the area that `player.html` gives it. | T3, T4, T5 | UI test: `KitGalleryUITests`. Unit: `ButtonArtTests`, `TaskActionArtTests` |
+| C7 | The time display gives the digits of the page for each state of its row in "The kit". The scrolling title stands when the text fits and moves when it does not. It stands with Reduce Motion on. The thumb of a list gives its size and its place for a list and its offset. The slider gives the share for a place of the finger, and its steps. A field that hides its letters gives one square for each letter. | T4, T5 | Unit: `DesignSystemTests`. T4: `FieldArtTests`. T5: `TimeDisplayTests`, `ScrollingTitleTests`, `SliderArtTests`, `ListMathTests`, `KitListTests` |
+| C8 | Each control of the gallery has an area of 44 by 44 points or more, or the area that `player.html` gives it. | T3, T4, T5 | UI test: `KitGalleryUITests`. Unit: `ButtonArtTests`, `TaskActionArtTests`, `SliderArtTests` |
 | C9 | A UI test finds each control of the gallery by its label, with its trait and its state, and it finds no decoration. The accessibility audit of XCUITest finds no element without a description. | T3, T4, T5 | UI test: `KitGalleryUITests` |
-| C10 | The gallery has the boards K1 to K15 and K17 of `kit.html`, in their order, in the retro look. | T3, T4, T5 | Unit: `KitGalleryTests` of `FeatureKitGalleryTests`, for the list of samples. T4: `ProgressMarkTests`, `MessageArtTests`, `ConfirmationArtTests`, `TaskWindowArtTests` and `TextWrapTests` of `DesignSystemTests`, for the lamps and the places. By hand by QA: screenshots of the simulator next to the page |
+| C10 | The gallery has the boards K1 to K15 and K17 of `kit.html`, in their order, in the retro look. | T3, T4, T5 | Unit: `KitGalleryTests` of `FeatureKitGalleryTests`, for the list of samples. T4: `ProgressMarkTests`, `MessageArtTests`, `ConfirmationArtTests`, `TaskWindowArtTests` and `TextWrapTests` of `DesignSystemTests`, for the lamps and the places. T5: `RowArtTests`, `ReadoutTests`, `ProgressMarkTests`. By hand by QA: screenshots of the simulator next to the page |
 | C11 | With `-ClamSkin plain` the gallery has the same controls. | T3 | UI test: `KitGalleryUITests` |
 | C12 | No file outside the four localization paths holds a Russian or a Greek letter. The texts of the gallery are keys of the String Catalog with an English text each and no other language. | T3, T4, T5 | `make lint`. Unit: `KitGalleryStringsTests` of `LocalizationTests` |
 | C13 | The app icon is the one of `app-icon.html`, in its variants, each 1024 by 1024 pixels with no alpha channel. The placeholder of E-01 is gone. The screen before the first frame is as the page says. | T6 | By hand by QA: `sips`, the pictures next to the page |
@@ -371,6 +371,14 @@ None. kyukhin closed the questions of the drafts on 2026-12-12 ("Decisions").
   and the task window. It also built the boards K8 to K11 and K17. The test names of C7 to C10
   are in the plan. "The letters" now says how the text field works. The insertion point of iOS
   stays at the end of the text, as the caret does (QA B1).
+- 2026-12-15: #146 (T5) built the time display, the scrolling title, the slider and the list,
+  and the boards K3, K4, K5, K7 and K15. The test names of C7, C8 and C10 are in the plan. The
+  progress mark lights the nearest lamp, as K5 and L2 draw it. The word `add` starts at 3. On K7 six
+  sliders work, and the others are pictures, because their areas of 44 points would touch.
+  The list of K5 has 23 rows and comes scrolled by three rows.
 - 2026-12-15: #147 (T6) replaced the placeholder icon. `scripts/make-icon.swift`
   makes the PNG files, and its option `--check` is the proof of C13. The picture of the
   first screen is an image set of three scales.
+- 2026-12-16: the letters `T`, `*` and `/` have the step 5 in a scrolling title, a number and the
+  text of a text field, as `skin.md` says now. K4 and K17 agree with the pages.
+- 2026-12-19: all tickets done. The device check of #146 passed. The status is `implemented`.
