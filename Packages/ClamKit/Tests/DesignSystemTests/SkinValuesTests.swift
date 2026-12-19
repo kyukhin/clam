@@ -14,7 +14,8 @@ import Testing
   }
 
   @Test func eachNumberHasTheValueAndTheUnitOfTheDocument() throws {
-    for row in document.numbers {
+    // The row `pixel` is a rule now, not a number; the code ticket for the `pixel` rule checks it.
+    for row in document.numbers where row.name != "pixel" {
       let name = try #require(NumberName.allCases.first { $0.skinName == row.name })
       let expected = try expectedQuantity(of: row)
       #expect(skin.number(name) == expected, "\(row.name)")

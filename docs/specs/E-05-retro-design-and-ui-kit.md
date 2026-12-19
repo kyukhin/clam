@@ -1,6 +1,6 @@
 # E-05: Retro design and UI kit
 
-> Status: implemented (approved by kyukhin 2026-12-12) · Milestone: v0.1.0 · Epic: #10 · Tickets: #142 (T1), #143 (T2), #144 (T3), #145 (T4), #146 (T5), #147 (T6) · Updated: 2026-12-19
+> Status: approved by kyukhin 2026-12-19 (first approval: 2026-12-12, code of the width rule: not yet built) · Milestone: v0.1.0 · Epic: #10 · Tickets: #142 (T1), #143 (T2), #144 (T3), #145 (T4), #146 (T5), #147 (T6) · Updated: 2026-12-19
 
 Read first: `docs/architecture/OVERVIEW.md`, `docs/design/README.md` and
 `docs/design/skin.md`. PRD M13, Q9 and §14. ADR-0002: the graph, the rows "UI
@@ -30,8 +30,8 @@ of them together with this spec, and their statuses are in the index of
 | Page, under `docs/design/screens/` | Draws | Built by |
 |---|---|---|
 | `player-demo.html` | The study of the look: the three windows of the reference, drawn by us ("Decisions") | Nothing |
-| `player.html` | The main screen in the 12 states of its main window | E-08, E-13 |
-| `library.html` | The main screen in the 16 states of its list window, in 18 frames | E-07, E-10, E-11 |
+| `player.html` | The main screen in the 13 states of its main window | E-08, E-13 |
+| `library.html` | The main screen in the 17 states of its list window, in 19 frames | E-07, E-10, E-11 |
 | `kit.html` | The 11 pieces of the kit in each state, the letters and the pictures, on 17 boards: the kit gallery of the phone | E-05 |
 | `app-icon.html` | The icon of the app, and the screen that iOS draws before the first frame of the app | E-05 |
 | `sign-in.html` | The sign-in window in 13 states, in 14 frames | E-10 |
@@ -44,8 +44,8 @@ What each page follows, besides `docs/design/README.md`:
 - **The reference phone** is the iPhone 16: 393 by 852 points, 3 screen
   pixels for a point. It is kyukhin's phone by the spec of E-01, question 4.
 - **The smallest screen** is 375 by 667 points, the iPhone SE of the 2nd
-  generation (ADR-0001). `library.html` and `player.html` each have a frame
-  of that size.
+  generation (ADR-0001). **The widest** is 440 by 956 points, the iPhone 16
+  Pro Max. `library.html` and `player.html` each have a frame of each size.
 - **States.** A page draws the frames that `E-05-screens.md` names, and no
   other.
 
@@ -79,7 +79,7 @@ A screen has these pieces and nothing else.
 | Piece | Holds | Does, and its states |
 |---|---|---|
 | Panel | A window: its picture, and the places of what stands over it. A task window is a panel of parts of the main window, with its own title and with lines of text. A panel in a panel is a sunken box | A line that says what is wrong has the warn color |
-| Title bar | A part of the picture of its window, with the title of that picture | VoiceOver reads a heading that the screen gives. The squares of a title bar answer no tap. The one exception is the square with the cross of a task window. It closes that window, on an area of 44 by 44 points, with the label "Close" |
+| Title bar | A part of the picture of its window, with the title of that picture | VoiceOver reads a heading that the screen gives. The squares of a title bar answer no tap. The one exception is the square with the cross of a task window. It closes that window, on an area of 33 by 33 pixels, with the label "Close" |
 | Time display | A time from 0 seconds to 99:59:59, with or without a minus sign. A sign and two lamps before the time. The page says how it writes a time | States: 0 seconds, 59:59, 1:00:00, 99:59:59, a minus sign, no time. VoiceOver reads the words that the screen gives |
 | Scrolling title | One line of text of any length | A text that fits stands. A longer text moves, as the page says. With Reduce Motion on, it stands. VoiceOver reads the whole text once. The piece also serves a number and a message of the main window |
 | List and row | A row holds a number, a title, a second text, a text at its end and a progress mark. Each but the title can be absent. The list has a thumb at the side of its rows | States of a row: plain, marked, under the finger. A list of 3,000 rows scrolls (PRD §10). The thumb follows the list and answers no finger. VoiceOver reads a row as one element with its actions |
@@ -95,7 +95,7 @@ Rules of every piece:
 - **Tap targets.** A control answers a tap on an area of 44 by 44 points or
   more (PRD M13). The area can go over a decoration next to it. kyukhin
   accepted four smaller areas of the main window ("Decisions"). No skin makes
-  an area smaller.
+  an area smaller. Display Zoom gives an area fewer points ("Decisions").
 - **VoiceOver.** No control exists without a label. A control has its trait
   and its state: on, disabled, marked.
 - **Texts.** A piece holds no text of its own. The screen gives each text and
@@ -130,8 +130,8 @@ kyukhin's decisions, in translation. The epic #10 holds the words.
 | 2026-12-12 | "And this will be in the next versions, I said so." | No screen has the equalizer window. The button EQ is a decoration until a later release, which makes it open and close that window |
 | 2026-12-12 | Previous and next change chapters. The readout is "all as in the original". Mono and stereo: "yes, it depends on the track" | The functions of the main window |
 | 2026-12-12 | "Let us not do it for now, we postpone it to the next releases." | No window has a control for back and forward 30 seconds |
-| 2026-12-12 | "Yes, make it larger of course. We must record that it can be set in the future." | A row is 44 points high: 33 pixels, two lines. `row-height` is the one value for it, and a later release lets the user set it |
-| 2026-12-12 | Accepted: play at 31 points wide, the long slider at 21 points high, the volume and the balance at 40 points high | The four tap areas under 44 points |
+| 2026-12-12 | "Yes, make it larger of course. We must record that it can be set in the future." | A row is 33 pixels high, with two lines. `row-height` is the one value for it, and a later release lets the user set it |
+| 2026-12-12 | Accepted: play at 31 points wide, the long slider at 21 points high, the volume and the balance at 40 points high | The four smaller tap areas: 23, 16 and 30 pixels. Only Display Zoom gives them fewer points |
 | 2026-12-12 | "For now yes, accept it, later we will fantasize." | The icon of E-05 is a placeholder. The final icon comes from kyukhin, and E-15 checks that no build for the App Store has the placeholder |
 | 2026-12-11 | "And in future we should be able to change the skins from presets and maybe even from user files." | A later release (#32). `skin.md`, "A skin from a file", says what such a skin gives |
 | 2026-12-12 | To question 1, the volume and the balance: "Both work" | E-08 builds both. An `AVPlayer` has no balance (ADR-0001, "Audio"), so an ADR for that audio processing comes before E-08 builds it |
@@ -144,6 +144,8 @@ kyukhin's decisions, in translation. The epic #10 holds the words.
 | 2026-12-12 | The About window opens from the shell in the corner of the main window: "yes" | As `player.html` draws it |
 | 2026-12-12 | A task window stands in the place of the list: "yes, probably it can be so". The square with the cross also closes it: "yes" | The sign-in, add-a-book and About windows. The action "Cancel" or "Close" stays |
 | 2026-12-12 | The lock screen has the same picture for every book: "yes, for a start" | One picture. A cover for each book from the internet is a later wish (#34) |
+| 2026-12-19 | On build 202612181421: "In the end it must fill the whole width always." On option A: "Okay, then let us do A." | Each window stays 275 pixels wide and fills the width of each phone. So `pixel` is that width divided by 275, with each edge on the nearest screen pixel (`skin.md`). A row stays 33 pixels |
+| 2026-12-19 | To the Display Zoom default: "2 yes" | With Display Zoom a screen is as narrow as 320 points. The windows fit. Each tap area keeps its size in the hand. On the smallest phone a row has 38.5 points, and the four smaller areas 27, 18.5 and 35 |
 
 Decisions of the architect, approved with this spec:
 
@@ -187,9 +189,9 @@ does not change: its layer table has the three rows already.
 
 ### The skin contract
 
-A skin is one value. It gives a value for each name of `skin.md`, but for
-`window-equalizer`, which a later release adds. A value is of one of five
-kinds.
+A skin is one value. It gives a value for each name of `skin.md` but two:
+`window-equalizer`, which a later release adds, and `pixel`, a rule. A value
+is of one of five kinds.
 
 | Kind | What it is |
 |---|---|
@@ -204,6 +206,10 @@ kinds.
   the compiler refuses a skin that lacks a value.
 - The numbers and the places of `skin.md` are in `DesignSystem`. A skin has
   them when it gives no other (`skin.md`, "A skin from a file").
+- **`pixel` is a rule** (architect, 2026-12-19). The contract has no name
+  for it, so no skin changes the size of a window. The view that holds a
+  window divides its width by `window-width`. Its pieces read the result
+  from the SwiftUI environment.
 - A piece reads the skin from the SwiftUI environment. The app target sets it
   at the root of the phone scene.
 - A skin also names the look of what iOS draws, dark or light (`kit.html`,
@@ -301,14 +307,14 @@ confirmation break their text at 174 and 150 pixels, as the pages break it:
 |---|---|---|---|
 | C1 | The index of `docs/design/README.md` has `skin.md` and each page of "The pages" as `approved`. Each page draws the frames of `E-05-screens.md`. `skin.md` names every value that a page uses. | — | The gate: kyukhin's "yes" in "History" of that file |
 | C2 | `DesignSystem`, `SkinRetro` and `FeatureKitGallery` are in `Packages/ClamKit` with the imports of "Modules". `make lint` passes, and `Tools/ClamChecks` does not change. `import SkinRetro` in a file of `FeatureKitGallery` or of `DesignSystemTests` fails the build and `make lint`. | T1, T2, T3 | `make lint`. By hand by QA: the two imports, one at a time |
-| C3 | The contract has each name of `skin.md` but `window-equalizer`, in camel case. Each number and each place in `DesignSystem` has the value of `skin.md`. The plain skin has system colors, the system font and no picture. | T1 | Unit: `SkinNamesTests`, `SkinValuesTests`, `PlainSkinTests`. QA reads the names and the values against `skin.md` |
+| C3 | The contract has each name of `skin.md` but `window-equalizer` and `pixel`, in camel case. Each number and each place in `DesignSystem` has the value of `skin.md`. The plain skin has system colors, the system font and no picture. | T1 | Unit: `SkinNamesTests`, `SkinValuesTests`, `PlainSkinTests`. QA reads the names and the values against `skin.md` |
 | C4 | The retro skin gives each color the value of `skin.md`. Each picture loads and has the pixels of its SVG under `docs/design/graphics/`. No file comes from outside, and the repository has no font file. No file of `App/` or `Packages/` has "winamp" in its name or in a text for the user. | T2 | Unit: `RetroColorTests`, `RetroPictureTests`, `RetroRepositoryTests`. QA reads the values and the files against `skin.md`, and searches |
 | C5 | Each of `font-display`, `font-list` and `font-title` has a picture and a width for each of the 230 code points of "The letters". `font-button` has its 21 letters. A text of the interface has no letter outside Basic Latin. | T2, T3 | Unit: `RetroAlphabetTests`, `RetroTextTests`, `KitGalleryStringsTests` of `LocalizationTests` |
-| C6 | The kit draws `window-main` on a phone of 3 screen pixels for a point. Each pixel of the file is then 4 by 4 screen pixels of its color. | T3 | Unit: `RetroPanelTests`, `RetroTextTests`, `RetroButtonTests` of `SkinRetroTests`, `PixelGridTests`. By hand by QA: a screenshot of the simulator, made larger |
+| C6 | The kit draws `window-main` as wide as the screen at 375 points (2 screen pixels for a point) and at 393 and 440 points (3). Each pixel of the file is a block of one color, with each edge where `skin.md` puts it. A row of a list is 90, 141 and 158 screen pixels high there. A list moves by whole screen pixels. | T3 | Unit: `RetroPanelTests`, `RetroTextTests`, `RetroButtonTests` of `SkinRetroTests`, `PixelGridTests`, `KitListTests`. By hand by QA: a screenshot at each width, checked against the rule |
 | C7 | The time display gives the digits of the page for each state of its row in "The kit". The scrolling title stands when the text fits and moves when it does not. It stands with Reduce Motion on. The thumb of a list gives its size and its place for a list and its offset. The slider gives the share for a place of the finger, and its steps. A field that hides its letters gives one square for each letter. | T4, T5 | Unit: `DesignSystemTests`. T4: `FieldArtTests`. T5: `TimeDisplayTests`, `ScrollingTitleTests`, `SliderArtTests`, `ListMathTests`, `KitListTests` |
-| C8 | Each control of the gallery has an area of 44 by 44 points or more, or the area that `player.html` gives it. | T3, T4, T5 | UI test: `KitGalleryUITests`. Unit: `ButtonArtTests`, `TaskActionArtTests`, `SliderArtTests` |
+| C8 | Each control of the gallery has an area of 44 by 44 points or more, or the area that `player.html` gives it. | T3, T4, T5 | UI test: `KitGalleryUITests`. Unit: `ButtonArtTests`, `TaskActionArtTests`, `SliderArtTests`. By hand by QA: the UI test at each width of C6 |
 | C9 | A UI test finds each control of the gallery by its label, with its trait and its state, and it finds no decoration. The accessibility audit of XCUITest finds no element without a description. | T3, T4, T5 | UI test: `KitGalleryUITests` |
-| C10 | The gallery has the boards K1 to K15 and K17 of `kit.html`, in their order, in the retro look. | T3, T4, T5 | Unit: `KitGalleryTests` of `FeatureKitGalleryTests`, for the list of samples. T4: `ProgressMarkTests`, `MessageArtTests`, `ConfirmationArtTests`, `TaskWindowArtTests` and `TextWrapTests` of `DesignSystemTests`, for the lamps and the places. T5: `RowArtTests`, `ReadoutTests`, `ProgressMarkTests`. By hand by QA: screenshots of the simulator next to the page |
+| C10 | The gallery has the boards K1 to K15 and K17 of `kit.html`, in their order, in the retro look. Each board fills the width of the screen. | T3, T4, T5 | Unit: `KitGalleryTests` of `FeatureKitGalleryTests`, for the list of samples. T4: `ProgressMarkTests`, `MessageArtTests`, `ConfirmationArtTests`, `TaskWindowArtTests` and `TextWrapTests` of `DesignSystemTests`, for the lamps and the places. T5: `RowArtTests`, `ReadoutTests`, `ProgressMarkTests`. By hand by QA: screenshots at each width of C6 next to the page |
 | C11 | With `-ClamSkin plain` the gallery has the same controls. | T3 | UI test: `KitGalleryUITests` |
 | C12 | No file outside the four localization paths holds a Russian or a Greek letter. The texts of the gallery are keys of the String Catalog with an English text each and no other language. | T3, T4, T5 | `make lint`. Unit: `KitGalleryStringsTests` of `LocalizationTests` |
 | C13 | The app icon is the one of `app-icon.html`, in its variants, each 1024 by 1024 pixels with no alpha channel. The placeholder of E-01 is gone. The screen before the first frame is as the page says. | T6 | By hand by QA: `sips`, the pictures next to the page |
@@ -319,7 +325,7 @@ confirmation break their text at 174 and 150 pixels, as the pages break it:
 
 1. The home screen has the icon of `app-icon.html`.
 2. Clam is open next to `kit.html` on the Mac. Each board looks as on the
-   page, pixel for pixel.
+   page. A window has no black at its sides.
 3. Each letter of the boards K12 to K14 reads well.
 4. The scrolling title moves as the page says. With Reduce Motion on, it
    stands.
@@ -328,6 +334,8 @@ confirmation break their text at 174 and 150 pixels, as the pages break it:
    list.
 6. With VoiceOver on, a swipe reaches each control, and VoiceOver reads its
    label. It reaches no decoration.
+7. With Display Zoom at Larger Text, each board fills the width, with nothing
+   outside the screen.
 
 ### The ticket cut
 
@@ -382,3 +390,15 @@ None. kyukhin closed the questions of the drafts on 2026-12-12 ("Decisions").
 - 2026-12-16: the letters `T`, `*` and `/` have the step 5 in a scrolling title, a number and the
   text of a text field, as `skin.md` says now. K4 and K17 agree with the pages.
 - 2026-12-19: all tickets done. The device check of #146 passed. The status is `implemented`.
+- 2026-12-19: back to `draft` (#163). kyukhin: "Okay, then let us do A." The
+  windows fill the width ("Decisions"). The code has `pixel` at 4/3 points
+  until the new tickets.
+- 2026-12-19: approved by kyukhin (translated): "1 yes, 2 yes, 3 yes", to the
+  three questions of the gate of #163. Question 1: the two spec files of
+  E-05, the PRD 1.9, `skin.md` and the six pages that #163 names, as they
+  are. Question 2: the Display Zoom default of "Decisions", with areas of 27,
+  18.5 and 35 points. Question 3: #163 also changes one test,
+  `SkinValuesTests`. Earlier on that day kyukhin wrote "Spec ok." on #163.
+- 2026-12-19: the status is `approved`, not `implemented`. The first approval
+  was on 2026-12-12. The code has `pixel` at 4/3 points until the new
+  tickets, and the last of them sets `implemented`.

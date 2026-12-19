@@ -1,7 +1,7 @@
 # PRD: Clam
 
 Status: approved (2026-11-27)
-Version: 1.8
+Version: 1.9
 
 ## 1. Problem
 
@@ -163,8 +163,14 @@ Two CPO decisions that follow from the promises:
   Cyrillic and Greek letters for book titles. VoiceOver reads every control.
   The car screen keeps Apple's standard look, because CarPlay does not allow a
   custom one (the architect confirms). `2026-12-12 (kyukhin)`: four touch
-  areas stay below 44 points. They are Play at 31 points, the long slider at
-  21 points, and the volume and the balance at 40 points. The look is built as a
+  areas stay smaller. They are Play, the long slider, the volume and the
+  balance: 23, 16, 30 and 30 pixels of the look. `2026-12-19 (kyukhin)`: "In
+  the end it must fill the whole width always." Each window stays 275 pixels
+  wide and fills the width of the phone. So one pixel of the look is that width
+  divided by 275, and a size in points follows the phone. On a phone 375 points
+  wide or wider, no touch area has fewer points than kyukhin accepted. With
+  Display Zoom each area has fewer points and the same size in the hand.
+  `2026-12-19 (kyukhin)`: "2 yes" to this. The look is built as a
   skin, a replaceable set of graphics, colors and fonts, so that other skins
   can follow without reworking the screens. An equalizer and a choice of skins
   are not in the MVP. The spectrum is only a decoration that moves.
@@ -483,3 +489,4 @@ Everything in this section is a CPO decision unless a date and kyukhin are named
 | 2026-12-12 | 1.6 | The first version is English only. M11, the listing, "Later", a criterion, a risk row and Q5 change. A comma in a quote of M14 became a period | kyukhin: "No multilingual at all. In the first version we do only English." |
 | 2026-12-12 | 1.7 | M4, M6 and M13 follow the design of E-05. They name previous and next chapter, the readout, volume and balance, and no "Continue" button. Four touch areas are below 44 points. The spectrum is a decoration | kyukhin's decisions of 2026-12-12 on the pages of E-05. He approved the diff ("yes") |
 | 2026-12-14 | 1.8 | S1, S5, the two quality rows and "Later" follow M4, M6 and M13. They say play instead of "Continue" on the phone, −30 s from the lock screen and the headset, and a working visualizer later. The car screen keeps "Continue" (S7, M10) | the follow-ups of #154. kyukhin approved the diff ("ok") |
+| 2026-12-19 | 1.9 | M13: each window fills the width of the phone. The four smaller touch areas are in pixels of the look: 23, 16, 30 and 30. Display Zoom gives each touch area fewer points | kyukhin's decision of 2026-12-19 on #10: "Okay, then let us do A." |

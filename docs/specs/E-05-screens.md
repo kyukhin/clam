@@ -1,6 +1,6 @@
 # E-05: the screens of v0.1.0
 
-> Status: implemented (approved by kyukhin 2026-12-12) · Milestone: v0.1.0 · Epic: #10 · Tickets: #142 (T1), #143 (T2), #144 (T3), #145 (T4), #146 (T5), #147 (T6) · Updated: 2026-12-19
+> Status: approved by kyukhin 2026-12-19 (first approval: 2026-12-12, code of the width rule: not yet built) · Milestone: v0.1.0 · Epic: #10 · Tickets: #142 (T1), #143 (T2), #144 (T3), #145 (T4), #146 (T5), #147 (T6) · Updated: 2026-12-19
 
 This file is a part of the spec `E-05-retro-design-and-ui-kit.md`, and
 kyukhin approves the two together. Read that spec first.
@@ -17,9 +17,10 @@ texts of their windows.
 
 ## The main screen
 
-The spec says what its two windows hold.
+The spec says what its two windows hold. In each frame they fill the width of
+the screen.
 
-Frames of `library.html`: 16 states in 18 frames, because L7 and L13 have two
+Frames of `library.html`: 17 states in 19 frames, because L7 and L13 have two
 frames each. The main window is in P4 in each.
 
 | No. | State of the list window |
@@ -40,8 +41,9 @@ frames each. The main window is in P4 in each.
 | L14 | The way to add a book: the button ADD under the finger (E-11) |
 | L15 | A book that the source no longer has: its row has a mark, and its progress stays (E-11, E-12, PRD §10) |
 | L16 | The session ended: the books stay, and a tap on a chapter brings the sign-in window (E-10, PRD §9) |
+| L17 | L2 at 440 by 956 points |
 
-Frames of `player.html`: 12 states. The list window is in L2 in each.
+Frames of `player.html`: 13 states. The list window is in L2 in each.
 
 | No. | State of the main window |
 |---|---|
@@ -57,14 +59,15 @@ Frames of `player.html`: 12 states. The list window is in L2 in each.
 | P10 | P3 at 375 by 667 points |
 | P11 | After the app opens: the last book stands at its place, paused, and play continues it (E-13, PRD M6) |
 | P12 | The way to About: a tap on the shell in the corner (E-14) |
+| P13 | P3 at 440 by 956 points |
 
 ## The task windows
 
 Sign in, add a book and About are task windows of the kit. A task window
 stands in the place of the list window, and the main window stays and works.
 The action that leaves closes it, and so does the square with the cross in
-its title ("Decisions" of the spec). That square answers a tap on 44 by 44
-points and has the label "Close". The squares of the main window and of the
+its title ("Decisions" of the spec). That square answers a tap on 33 by 33
+pixels and has the label "Close". The squares of the main window and of the
 list window stay decorations.
 
 | Window and page | Built by | Holds | Does |
@@ -110,3 +113,11 @@ screen checks at which sizes iOS draws the picture.
   `skin.md` and the nine pages.
 - 2026-12-12: the header names the issues of the tickets #142 to #147.
 - 2026-12-19: all tickets done. The device check of #146 passed. The status is `implemented`.
+- 2026-12-19: back to `draft` with the spec (#163). The windows fill the
+  width of each frame. L17 and P13 are new: the designer asked for these two
+  frames at 440 points, accepted by default. The square with the cross has 33
+  by 33 pixels.
+- 2026-12-19: approved by kyukhin (translated) with the spec: "1 yes, 2 yes,
+  3 yes", to the three questions of the gate of #163. "History" of the spec
+  has the questions. The status is `approved`, not `implemented`: the code
+  has `pixel` at 4/3 points until the new tickets.
