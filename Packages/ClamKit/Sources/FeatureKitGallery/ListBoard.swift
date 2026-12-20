@@ -27,10 +27,11 @@ struct ListBoard: View {
   static let held: Set<Int> = [5, 8]
 
   var body: some View {
-    PixelStage(width: boardWidth, height: 297) {
+    PixelStage(width: boardWidth, pixel: boardPixel, height: 297) {
       Panel(.windowListTop).accessibilityHidden(true).pixelPlaced(x: 10, y: 4)
       KitList(
-        rowCount: Self.rowCount, rowsHeight: Self.rowsHeight, marked: Self.marked,
+        rowCount: Self.rowCount, rowsHeight: CGFloat(Double(Self.rowsHeight) * boardPixel),
+        marked: Self.marked,
         held: Self.held, initialRow: Self.firstPageRow, row: Self.row,
         identifier: { Identifier.listRow($0) }
       )

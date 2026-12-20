@@ -35,7 +35,8 @@ public struct KitTextField: View {
 
   @State private var isFocused = false
   @Environment(\.skin) private var skin
-  @Environment(\.displayScale) private var displayScale
+  @Environment(\.pixelGrid) private var grid
+  @Environment(\.pixel) private var pixel
 
   /// `showsKeyboardLook` draws the field as it is with the keyboard even while it has no focus.
   /// The kit gallery uses it for a state that its page draws with the keyboard; a screen leaves it
@@ -59,9 +60,8 @@ public struct KitTextField: View {
     let art = FieldArt(
       style, skin: skin, text: text.wrappedValue, prompt: prompt, hidesLetters: hidesLetters,
       hasKeyboard: isFocused || showsKeyboardLook)
-    let grid = PixelGrid(pixel: skin.points(.pixel), scale: displayScale)
     let origin = grid.point(PixelPoint(art.rect.x, art.rect.y))
-    let tap = CGFloat(skin.number(.tapMin).value)
+    let tap = PixelRule.tapMinPoints(pixel: pixel, in: skin)
     let box = grid.rect(art.box).offsetBy(dx: -origin.x, dy: -origin.y)
     let inputHeight = max(box.height, tap)
     let clear = grid.rect(art.clearRect).offsetBy(dx: -origin.x, dy: -origin.y)
@@ -99,7 +99,7 @@ public struct KitTextField: View {
         .offset(x: box.minX, y: box.midY - inputHeight / 2)
       }
     }
-    .offset(x: origin.x, y: origin.y)
+    .pixelPlaced(x: art.rect.x, y: art.rect.y)
   }
 
   /// The field of iOS. While the skin draws the letters, it draws nothing: no text, no caret and no
@@ -143,7 +143,6 @@ public struct KitTextFieldSample: View {
   private let hidesLetters: Bool
 
   @Environment(\.skin) private var skin
-  @Environment(\.displayScale) private var displayScale
 
   public init(
     _ style: KitTextField.Style, text: String = "", prompt: String, hasKeyboard: Bool,
@@ -160,8 +159,6 @@ public struct KitTextFieldSample: View {
     let art = FieldArt(
       style, skin: skin, text: text, prompt: prompt, hidesLetters: hidesLetters,
       hasKeyboard: hasKeyboard)
-    let grid = PixelGrid(pixel: skin.points(.pixel), scale: displayScale)
-    let origin = grid.point(PixelPoint(art.rect.x, art.rect.y))
     Group {
       if art.hasLook {
         PixelSurface(
@@ -171,7 +168,7 @@ public struct KitTextFieldSample: View {
           .foregroundStyle(skin.color(.displayText))
       }
     }
-    .offset(x: origin.x, y: origin.y)
+    .pixelPlaced(x: art.rect.x, y: art.rect.y)
     .accessibilityHidden(true)
   }
 }

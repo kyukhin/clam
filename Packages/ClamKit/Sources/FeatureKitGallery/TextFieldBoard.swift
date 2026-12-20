@@ -13,7 +13,7 @@ struct TextFieldBoard: View {
   private let crop = PixelRect(126, 4, 100, 18)
 
   var body: some View {
-    PixelStage(width: boardWidth, height: 122) {
+    PixelStage(width: boardWidth, pixel: boardPixel, height: 122) {
       Note(KitGalleryStrings.fieldEmpty).pixelPlaced(x: 12, y: 4)
       Panel(.windowListBottom, crop: crop) { field($empty) }
         .pixelPlaced(x: 10, y: 14)

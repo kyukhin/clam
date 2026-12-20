@@ -61,7 +61,6 @@ public struct ReadoutNumber: View {
   private let label: String
 
   @Environment(\.skin) private var skin
-  @Environment(\.displayScale) private var displayScale
 
   public init(_ number: Number, value: Int?, label: String) {
     self.number = number
@@ -72,8 +71,6 @@ public struct ReadoutNumber: View {
   public var body: some View {
     if let value {
       let art = ReadoutArt(number, value: value, skin: skin)
-      let grid = PixelGrid(pixel: skin.points(.pixel), scale: displayScale)
-      let origin = grid.point(PixelPoint(art.origin.x, art.origin.y))
       Group {
         if let drawing = art.drawing {
           PixelSurface(drawing: drawing)
@@ -81,7 +78,7 @@ public struct ReadoutNumber: View {
           Text(verbatim: art.text).foregroundStyle(skin.color(.displayText))
         }
       }
-      .offset(x: origin.x, y: origin.y)
+      .pixelPlaced(x: art.origin.x, y: art.origin.y)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(label)
       .accessibilityAddTraits(.isStaticText)
@@ -140,7 +137,6 @@ public struct ChannelWords: View {
   private let label: String
 
   @Environment(\.skin) private var skin
-  @Environment(\.displayScale) private var displayScale
 
   public init(_ lit: Lit, label: String) {
     self.lit = lit
@@ -149,8 +145,6 @@ public struct ChannelWords: View {
 
   public var body: some View {
     let art = ChannelArt(lit, skin: skin)
-    let grid = PixelGrid(pixel: skin.points(.pixel), scale: displayScale)
-    let origin = grid.point(PixelPoint(art.area.x, art.area.y))
     Group {
       if art.hasLook {
         PixelSurface(drawing: art.drawing)
@@ -158,7 +152,7 @@ public struct ChannelWords: View {
         Text(verbatim: label).foregroundStyle(skin.color(.displayText))
       }
     }
-    .offset(x: origin.x, y: origin.y)
+    .pixelPlaced(x: art.area.x, y: art.area.y)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(label)
     .accessibilityAddTraits(.isStaticText)

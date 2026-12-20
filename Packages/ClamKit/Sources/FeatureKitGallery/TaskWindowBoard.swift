@@ -10,7 +10,7 @@ struct TaskWindowBoard: View {
   @State private var hidden = KitGalleryStrings.fieldHiddenSample
 
   var body: some View {
-    PixelStage(width: boardWidth, height: 336) {
+    PixelStage(width: boardWidth, pixel: boardPixel, height: 336) {
       Note(KitGalleryStrings.taskTops).pixelPlaced(x: 12, y: 4)
       TitleBar(.windowSignInTop, heading: KitGalleryStrings.taskSignIn).pixelPlaced(x: 10, y: 14)
       TitleBar(.windowAddBookTop, heading: KitGalleryStrings.taskAddBook).pixelPlaced(x: 10, y: 40)

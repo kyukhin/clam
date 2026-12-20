@@ -96,13 +96,149 @@ import Testing
     }
   }
 
-  @Test func theThumbGivesItsSizeAndItsPlace() {
-    let rect = ListThumb.rect(
-      offset: 99, content: 759, viewport: 231, start: 260, size: PixelSize(width: 8, height: 18))
-    #expect(rect == PixelRect(260, 40, 8, 18))
+  // MARK: The thumb on the screen pixels
+
+  /// The thumb of a list of 23 rows of 33 pixels of the look, with seven rows on the screen, which
+  /// is the list of the kit gallery. A row is 90, 141 and 158 screen pixels high at 375, 393 and 440
+  /// points wide, so the place of the rows is 630, 987 and 1,106 screen pixels high and the list is
+  /// scrolled by whole rows. The number of the screen pixels of a row is a literal.
+  private func place(
+    _ phone: Phone, rows: Int = 23, scrolled: Int = 0, offsetScreen: Double? = nil,
+    rowsHeightScreen: Int? = nil
+  ) -> ListThumb.Place? {
+    let row = [375.0: 90, 393: 141, 440: 158][phone.width] ?? 0
+    let height = Double(rowsHeightScreen ?? 7 * row) / phone.scale
+    let offset = (offsetScreen ?? Double(scrolled * row)) / phone.scale
+    return ListThumb.place(
+      grid: phone.grid, rowCount: rows, rowPixels: 33, thumbPixels: 18, rowsHeight: height,
+      offset: offset)
+  }
+
+  @Test func theThumbIs49And77And86ScreenPixelsHigh() {
+    #expect(place(.smallest)?.height == 49)
+    #expect(place(.reference)?.height == 77)
+    #expect(place(.widest)?.height == 86)
+  }
+
+  @Test func theThumbStartsAtTheTopOfTheRowsOnEveryPhone() {
+    #expect(place(.smallest)?.top == 0)
+    #expect(place(.reference)?.top == 0)
+    #expect(place(.widest)?.top == 0)
+  }
+
+  @Test func theThumbEndsAtTheLastScreenPixelOfTheRowsOnEveryPhone() {
+    // 23 rows scrolled by 16 rows show the last seven.
+    #expect(place(.smallest, scrolled: 16)?.top == 581)
+    #expect(place(.reference, scrolled: 16)?.top == 910)
+    #expect(place(.widest, scrolled: 16)?.top == 1_020)
+    #expect(581 + 49 == 630)
+    #expect(910 + 77 == 987)
+    #expect(1_020 + 86 == 1_106)
+    // A list pulled over its end has the thumb at the end.
+    #expect(place(.reference, scrolled: 20)?.top == 910)
+  }
+
+  @Test func aListOf23RowsScrolledBy3RowsHasTheThumbInProportionToTheNearestScreenPixel() {
+    // The share is 3 rows of 16, which is 3/16. 581 * 3/16 is 108.94, 910 * 3/16 is 170.63 and
+    // 1,020 * 3/16 is 191.25.
+    #expect(place(.smallest, scrolled: 3)?.top == 109)
+    #expect(place(.reference, scrolled: 3)?.top == 171)
+    #expect(place(.widest, scrolled: 3)?.top == 191)
+  }
+
+  @Test func theThumbAtHalfOfTheListIsAtHalfOfItsTravel() {
+    // 8 rows of 16 are half. The travel is 910 and 1,020 screen pixels. At 375 points the half of
+    // 581 is a tie, so there is no test of it.
+    #expect(place(.reference, scrolled: 8)?.top == 455)
+    #expect(place(.widest, scrolled: 8)?.top == 510)
+  }
+
+  @Test func aPlaceOfRowsThatIsNotWholeRowsStillEndsTheThumbAtTheEndOfTheRows() {
+    // 1,000 screen pixels at 440 points and 636 at 375 are not seven rows. The thumb at the end of
+    // the list is 86 and 49 screen pixels high, so its top is 914 and 587.
+    #expect(place(.widest, offsetScreen: 100_000, rowsHeightScreen: 1_000)?.top == 914)
+    #expect(place(.smallest, offsetScreen: 100_000, rowsHeightScreen: 636)?.top == 587)
+    #expect(place(.widest, offsetScreen: 0, rowsHeightScreen: 1_000)?.top == 0)
+  }
+
+  @MainActor @Test func theLinesOfTheThumbAreTheSameAtEachPlace() {
+    let lines: [Double: [Int]] = [
+      375: [3, 2, 3, 3, 3, 2, 3, 3, 3, 2, 3, 3, 2, 3, 3, 3, 2, 3],
+      393: [4, 5, 4, 4, 4, 5, 4, 4, 5, 4, 4, 4, 5, 4, 4, 5, 4, 4],
+      440: [5, 5, 4, 5, 5, 5, 5, 4, 5, 5, 5, 5, 4, 5, 5, 5, 5, 4],
+    ]
+    for phone in Phone.all {
+      let wanted = lines[phone.width] ?? []
+      #expect(wanted.reduce(0, +) == place(phone)?.height, "\(phone)")
+      // The origin of the thumb is its own top, so its rows count from there, at each place.
+      let origin = ListArt(skin: TestSkin.listWidths, rowsHeight: 0).thumbOrigin
+      #expect(origin.y == 0)
+      let grid = PixelGrid(pixel: phone.pixel, scale: phone.scale, origin: origin)
+      let own = (0..<18).map { Int(((grid.y($0 + 1) - grid.y($0)) * phone.scale).rounded()) }
+      #expect(own == wanted, "\(phone)")
+      for scrolled in 0...16 {
+        #expect(place(phone, scrolled: scrolled)?.height == wanted.reduce(0, +), "\(phone)")
+      }
+    }
+  }
+
+  @MainActor @Test func theColumnsOfTheThumbStayOnTheGridOfTheWindow() {
+    // The thumb starts at the pixel 260 of the window and is 8 pixels wide.
+    let columns: [Double: (Int, Int)] = [375: (709, 731), 393: (1_115, 1_149), 440: (1_248, 1_286)]
+    let art = ListArt(skin: TestSkin.listWidths, rowsHeight: 0)
+    #expect(art.thumbOrigin.x == 260)
+    #expect(art.thumbSize.width == 8)
+    for phone in Phone.all {
+      let wanted = columns[phone.width] ?? (0, 0)
+      let grid = PixelGrid(pixel: phone.pixel, scale: phone.scale, origin: art.thumbOrigin)
+      #expect(phone.grid.screenEdge(art.thumbStart) == wanted.0, "\(phone)")
+      #expect(phone.grid.screenEdge(art.thumbStart + art.thumbSize.width) == wanted.1, "\(phone)")
+      // The surface of the thumb is as wide as those columns.
+      #expect(
+        Int(((grid.x(art.thumbSize.width) - grid.x(0)) * phone.scale).rounded())
+          == wanted.1 - wanted.0, "\(phone)")
+    }
+  }
+
+  @Test func theThumbStaysInTheRowsNeverMovesBackAndKeepsItsHeight() {
+    for phone in Phone.all {
+      let first = place(phone)
+      var before = -1
+      // The list moves by one screen pixel at a time, over its whole length and a little beyond.
+      let viewport = (phone.width == 375 ? 630 : phone.width == 393 ? 987 : 1_106)
+      let rowHeight = viewport / 7
+      for offset in 0...(16 * rowHeight + 5) {
+        guard let thumb = place(phone, offsetScreen: Double(offset)) else {
+          Issue.record("no thumb at \(offset), \(phone)")
+          continue
+        }
+        #expect(thumb.top >= before, "\(offset), \(phone)")
+        #expect(thumb.top >= 0, "\(offset), \(phone)")
+        #expect(thumb.top + thumb.height <= viewport, "\(offset), \(phone)")
+        #expect(thumb.height == first?.height, "\(offset), \(phone)")
+        before = thumb.top
+      }
+    }
+  }
+
+  @Test func aListWithNoRowOutOfTheScreenHasNoThumbAtAnyWidth() {
+    for phone in Phone.all {
+      #expect(place(phone, rows: 7) == nil, "\(phone)")
+      #expect(place(phone, rows: 3) == nil, "\(phone)")
+      #expect(place(phone, rows: 0) == nil, "\(phone)")
+      #expect(place(phone, rows: 8) != nil, "\(phone)")
+    }
+  }
+
+  @Test func aStageOfWidth0HasNoThumbAndNoDivision() {
+    let grid = PixelGrid(pixel: 0, scale: 3)
     #expect(
-      ListThumb.rect(
-        offset: 0, content: 231, viewport: 231, start: 260, size: PixelSize(width: 8, height: 18))
+      ListThumb.place(
+        grid: grid, rowCount: 23, rowPixels: 33, thumbPixels: 18, rowsHeight: 329, offset: 50)
         == nil)
+    #expect(
+      ListThumb.place(
+        grid: PixelGrid(pixel: 1.4, scale: 0), rowCount: 23, rowPixels: 33, thumbPixels: 18,
+        rowsHeight: 329, offset: 50) == nil)
   }
 }
