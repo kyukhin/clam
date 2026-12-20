@@ -1,6 +1,6 @@
 # E-05: Retro design and UI kit
 
-> Status: approved by kyukhin 2026-12-19 (first approval: 2026-12-12, code of the width rule: not yet built) · Milestone: v0.1.0 · Epic: #10 · Tickets: #142 (T1), #143 (T2), #144 (T3), #145 (T4), #146 (T5), #147 (T6) · Updated: 2026-12-19
+> Status: approved by kyukhin 2026-12-19 (first approval: 2026-12-12, code of the width rule: not yet built) · Milestone: v0.1.0 · Epic: #10 · Tickets: #142 (T1), #143 (T2), #144 (T3), #145 (T4), #146 (T5), #147 (T6), #166 (T7), #167 (T8) · Updated: 2026-12-20
 
 Read first: `docs/architecture/OVERVIEW.md`, `docs/design/README.md` and
 `docs/design/skin.md`. PRD M13, Q9 and §14. ADR-0002: the graph, the rows "UI
@@ -209,7 +209,8 @@ is of one of five kinds.
 - **`pixel` is a rule** (architect, 2026-12-19). The contract has no name
   for it, so no skin changes the size of a window. The view that holds a
   window divides its width by `window-width`. Its pieces read the result
-  from the SwiftUI environment.
+  from the SwiftUI environment. A piece outside such a view has the `pixel` of
+  the reference phone: 393/275 points.
 - A piece reads the skin from the SwiftUI environment. The app target sets it
   at the root of the phone scene.
 - A skin also names the look of what iOS draws, dark or light (`kit.html`,
@@ -307,19 +308,19 @@ confirmation break their text at 174 and 150 pixels, as the pages break it:
 |---|---|---|---|
 | C1 | The index of `docs/design/README.md` has `skin.md` and each page of "The pages" as `approved`. Each page draws the frames of `E-05-screens.md`. `skin.md` names every value that a page uses. | — | The gate: kyukhin's "yes" in "History" of that file |
 | C2 | `DesignSystem`, `SkinRetro` and `FeatureKitGallery` are in `Packages/ClamKit` with the imports of "Modules". `make lint` passes, and `Tools/ClamChecks` does not change. `import SkinRetro` in a file of `FeatureKitGallery` or of `DesignSystemTests` fails the build and `make lint`. | T1, T2, T3 | `make lint`. By hand by QA: the two imports, one at a time |
-| C3 | The contract has each name of `skin.md` but `window-equalizer` and `pixel`, in camel case. Each number and each place in `DesignSystem` has the value of `skin.md`. The plain skin has system colors, the system font and no picture. | T1 | Unit: `SkinNamesTests`, `SkinValuesTests`, `PlainSkinTests`. QA reads the names and the values against `skin.md` |
+| C3 | The contract has each name of `skin.md` but `window-equalizer` and `pixel`, in camel case. Each number and each place in `DesignSystem` has the value of `skin.md`. The plain skin has system colors, the system font and no picture. | T1, T7 | Unit: `SkinNamesTests`, `SkinValuesTests`, `PlainSkinTests`. T7: `SkinNamesTests` (no name `pixel`), `PixelRuleTests` (the rule, outside a stage and in one). QA reads the names and the values against `skin.md` |
 | C4 | The retro skin gives each color the value of `skin.md`. Each picture loads and has the pixels of its SVG under `docs/design/graphics/`. No file comes from outside, and the repository has no font file. No file of `App/` or `Packages/` has "winamp" in its name or in a text for the user. | T2 | Unit: `RetroColorTests`, `RetroPictureTests`, `RetroRepositoryTests`. QA reads the values and the files against `skin.md`, and searches |
 | C5 | Each of `font-display`, `font-list` and `font-title` has a picture and a width for each of the 230 code points of "The letters". `font-button` has its 21 letters. A text of the interface has no letter outside Basic Latin. | T2, T3 | Unit: `RetroAlphabetTests`, `RetroTextTests`, `KitGalleryStringsTests` of `LocalizationTests` |
-| C6 | The kit draws `window-main` as wide as the screen at 375 points (2 screen pixels for a point) and at 393 and 440 points (3). Each pixel of the file is a block of one color, with each edge where `skin.md` puts it. A row of a list is 90, 141 and 158 screen pixels high there. A list moves by whole screen pixels. | T3 | Unit: `RetroPanelTests`, `RetroTextTests`, `RetroButtonTests` of `SkinRetroTests`, `PixelGridTests`, `KitListTests`. By hand by QA: a screenshot at each width, checked against the rule |
-| C7 | The time display gives the digits of the page for each state of its row in "The kit". The scrolling title stands when the text fits and moves when it does not. It stands with Reduce Motion on. The thumb of a list gives its size and its place for a list and its offset. The slider gives the share for a place of the finger, and its steps. A field that hides its letters gives one square for each letter. | T4, T5 | Unit: `DesignSystemTests`. T4: `FieldArtTests`. T5: `TimeDisplayTests`, `ScrollingTitleTests`, `SliderArtTests`, `ListMathTests`, `KitListTests` |
-| C8 | Each control of the gallery has an area of 44 by 44 points or more, or the area that `player.html` gives it. | T3, T4, T5 | UI test: `KitGalleryUITests`. Unit: `ButtonArtTests`, `TaskActionArtTests`, `SliderArtTests`. By hand by QA: the UI test at each width of C6 |
-| C9 | A UI test finds each control of the gallery by its label, with its trait and its state, and it finds no decoration. The accessibility audit of XCUITest finds no element without a description. | T3, T4, T5 | UI test: `KitGalleryUITests` |
-| C10 | The gallery has the boards K1 to K15 and K17 of `kit.html`, in their order, in the retro look. Each board fills the width of the screen. | T3, T4, T5 | Unit: `KitGalleryTests` of `FeatureKitGalleryTests`, for the list of samples. T4: `ProgressMarkTests`, `MessageArtTests`, `ConfirmationArtTests`, `TaskWindowArtTests` and `TextWrapTests` of `DesignSystemTests`, for the lamps and the places. T5: `RowArtTests`, `ReadoutTests`, `ProgressMarkTests`. By hand by QA: screenshots at each width of C6 next to the page |
-| C11 | With `-ClamSkin plain` the gallery has the same controls. | T3 | UI test: `KitGalleryUITests` |
+| C6 | The kit draws `window-main` as wide as the screen at 375 points (2 screen pixels for a point) and at 393 and 440 points (3). Each pixel of the file is a block of one color, with each edge where `skin.md` puts it. A row of a list is 90, 141 and 158 screen pixels high there. A list moves by whole screen pixels. | T3, T7, T8 | Unit: `RetroPanelTests`, `RetroTextTests`, `RetroButtonTests` of `SkinRetroTests`, `PixelGridTests`, `KitListTests`. T7, at 375, 393 and 440 points: `RetroPanelTests`, `RetroTextTests`, `RetroButtonTests` and `RetroListTests` of `SkinRetroTests`. Also `PixelGridTests` and `PixelRuleTests`, with the 13 rows of the table of widths and the lit word stereo at screen pixel 1055. By hand by QA: a screenshot at each width, checked against the rule |
+| C7 | The time display gives the digits of the page for each state of its row in "The kit". The scrolling title stands when the text fits and moves when it does not. It stands with Reduce Motion on. The thumb of a list gives its size and its place in screen pixels for a list and its offset. At the widths of C6 it is 49, 77 and 86 screen pixels high. At the start of the list its top is the top of the rows. At the end its bottom is their last screen pixel. The slider gives the share for a place of the finger, and its steps. A field that hides its letters gives one square for each letter. | T4, T5, T7 | Unit: `DesignSystemTests`. T4: `FieldArtTests`. T5: `TimeDisplayTests`, `ScrollingTitleTests`, `SliderArtTests`, `ListMathTests`, `KitListTests`. T7, at 375, 393 and 440 points: `ListMathTests` (`theThumbIs49And77And86ScreenPixelsHigh`, `theThumbStartsAtTheTopOfTheRowsOnEveryPhone`, `theThumbEndsAtTheLastScreenPixelOfTheRowsOnEveryPhone`, `aListOf23RowsScrolledBy3RowsHasTheThumbInProportionToTheNearestScreenPixel`, `theThumbAtHalfOfTheListIsAtHalfOfItsTravel`, `aPlaceOfRowsThatIsNotWholeRowsStillEndsTheThumbAtTheEndOfTheRows`, `theLinesOfTheThumbAreTheSameAtEachPlace`, `theColumnsOfTheThumbStayOnTheGridOfTheWindow`, `theThumbStaysInTheRowsNeverMovesBackAndKeepsItsHeight`, `aListWithNoRowOutOfTheScreenHasNoThumbAtAnyWidth`, `aStageOfWidth0HasNoThumbAndNoDivision`) |
+| C8 | Each control of the gallery has an area of 44 by 44 points or more, or the area that `player.html` gives it. | T3, T4, T5, T7, T8 | UI test: `KitGalleryUITests`. Unit: `ButtonArtTests`, `TaskActionArtTests`, `SliderArtTests`. T7: `PixelRuleTests` (`tap-min` is 33, 31 and 28 pixels, and 33 at 320 points), `TaskActionArtTests` (33 pixels at least). By hand by QA: the UI test at each width of C6 |
+| C9 | A UI test finds each control of the gallery by its label, with its trait and its state, and it finds no decoration. The accessibility audit of XCUITest finds no element without a description. | T3, T4, T5, T8 | UI test: `KitGalleryUITests` |
+| C10 | The gallery has the boards K1 to K15 and K17 of `kit.html`, in their order, in the retro look. Each board fills the width of the screen. | T3, T4, T5, T8 | Unit: `KitGalleryTests` of `FeatureKitGalleryTests`, for the list of samples. T4: `ProgressMarkTests`, `MessageArtTests`, `ConfirmationArtTests`, `TaskWindowArtTests` and `TextWrapTests` of `DesignSystemTests`, for the lamps and the places. T5: `RowArtTests`, `ReadoutTests`, `ProgressMarkTests`. By hand by QA: screenshots at each width of C6 next to the page |
+| C11 | With `-ClamSkin plain` the gallery has the same controls. | T3, T8 | UI test: `KitGalleryUITests` |
 | C12 | No file outside the four localization paths holds a Russian or a Greek letter. The texts of the gallery are keys of the String Catalog with an English text each and no other language. | T3, T4, T5 | `make lint`. Unit: `KitGalleryStringsTests` of `LocalizationTests` |
 | C13 | The app icon is the one of `app-icon.html`, in its variants, each 1024 by 1024 pixels with no alpha channel. The placeholder of E-01 is gone. The screen before the first frame is as the page says. | T6 | By hand by QA: `sips`, the pictures next to the page |
-| C14 | The documents follow, as "Documents that follow" says. | T1, T2, T3, T6 | QA reads them and runs `make lint` |
-| C15 | On kyukhin's phone the icon and the gallery are as the pages draw them. | T5, T6 | By hand on the device, kyukhin: the steps below |
+| C14 | The documents follow, as "Documents that follow" says. | T1, T2, T3, T6, T7, T8 | QA reads them and runs `make lint` |
+| C15 | On kyukhin's phone the icon and the gallery are as the pages draw them. | T5, T6, T8 | By hand on the device, kyukhin: the steps below |
 
 **The device check, C15.** It needs a TestFlight build, on kyukhin's word.
 
@@ -351,6 +352,8 @@ gallery.
 | T4 | The pieces text field, message, confirmation and progress mark, and the task window | `DesignSystem`, `FeatureKitGallery`, `Localization`, `UITests/` | T3 |
 | T5 | The pieces time display, scrolling title, slider and list. The device check | The same as T4 | T4. T6 comes before the device check |
 | T6 | The icon and the screen before the first frame | `App/`, `scripts/`, the spec of E-01, the OVERVIEW | The approved `app-icon.html` |
+| T7 | The `pixel` rule in the kit, with unit tests at 375, 393 and 440 points | `DesignSystem`, the tests of `DesignSystem` and of `SkinRetro`, one line of `FeatureKitGallery`, the OVERVIEW | The approved `skin.md` |
+| T8 | The boards of the gallery at the width of the screen. The device check | `FeatureKitGallery`, `UITests/`, two declarations of `DesignSystem`, the OVERVIEW, `CHANGELOG.md` | T7, and the approved `kit.html` |
 
 ## Open questions
 
@@ -402,3 +405,12 @@ None. kyukhin closed the questions of the drafts on 2026-12-12 ("Decisions").
 - 2026-12-19: the status is `approved`, not `implemented`. The first approval
   was on 2026-12-12. The code has `pixel` at 4/3 points until the new
   tickets, and the last of them sets `implemented`.
+- 2026-12-19: the architect drafted T7 and T8 for the width rule, and the header names their issues. Details of T7: a piece outside a view that holds a window has `pixel` at 393/275 points. A content over a picture is on the grid of that picture, as `player.html` draws it. In pixels, `tap-min` is 33 at most.
+- 2026-12-19: #166 (T7) built the rule. `pixel` is the environment value that `PixelStage` sets, and no skin gives it. A content counts its pixels from the picture under it. A picture is a bitmap of screen pixels, so each edge is where the rule puts it. `tap-min` is a whole count of pixels, 33 at most, and a tap area has that size. A list takes the height of its rows in points. The test names of C3, C6 and C8 are in the plan.
+- 2026-12-20 (kyukhin, translated), on the thumb of a list (#166):
+  "1 C, 2 yes". The thumb is one picture that moves by whole screen pixels,
+  as a row does (`skin.md`). It counts its rows from its own top, and its
+  columns stay on the grid of its window. The change is a note, so the
+  status stays `approved`. The architect changed C7: T7 proves the size and
+  the place of the thumb in screen pixels.
+- 2026-12-20: #166 (T7) built option C of the thumb. `ListThumb.place` gives the size and the top of the thumb in screen pixels, and the view calls it. `ListThumb.screenTop` and `ListThumb.rect` are gone. The thumb counts its rows from its own top and its columns from the grid of the window. The test names of C7 are in the plan.

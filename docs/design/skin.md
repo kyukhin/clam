@@ -27,15 +27,35 @@ round corner, no shadow and no smooth change of color.
 
 `pixel` is not a whole count of screen pixels. So the kit moves each edge
 to the nearest screen pixel. A picture counts its pixels from its own top
-left pixel, and so does each content that stands over it. Edge `n` of a
-picture is `n` times `pixel` from that pixel, moved to the nearest screen
-pixel. So a pixel of the look is a whole count of screen pixels. That count
-is one more or one less than the count of the pixel next to it. No screen
-pixel has a color between two colors of a picture.
+left pixel. A content that stands over a picture counts its pixels from the
+top left pixel of that picture, not from its own top left pixel. So an edge
+of a content is on the same screen pixel as the edge of the picture under
+it. Edge `n` of a picture is `n` times `pixel` from that pixel, moved to the
+nearest screen pixel. So a pixel of the look is a whole count of screen
+pixels. That count is one more or one less than the count of the pixel next
+to it. No screen pixel has a color between two colors of a picture.
+
+An example: a screen of 393 points has 1179 screen pixels, so `pixel` is
+4.2873 screen pixels. The main window starts at screen pixel 0. The lit word
+stereo stands at 241 of the main window, and its top line starts 5 pixels
+later. So that line starts at edge 246 of the window. 246 times 4.2873 is
+1054.67, so the line starts at screen pixel 1055. It does not start at 1054,
+which is 1033 for the 241 pixels plus 21 for the 5 pixels.
 
 A row of a list is a picture for this rule: it counts its pixels from its
 own top left pixel. So each row has the same height in screen pixels, and
 each row draws a letter in the same way. A list moves by whole screen pixels.
+
+The thumb of a list moves with the rows, so it moves by whole screen pixels
+too. From side to side it stands on the grid of its window. From top to
+bottom it is a picture for this rule: it counts its pixels from its own top
+pixel. So the thumb has the same height and the same lines at each place.
+At the start of the list its top is the top of the rows. At the end of the
+list its bottom is the last screen pixel of the rows. Between the two it
+moves in proportion to the list, to the nearest screen pixel. An example: on
+a screen of 393 points a list of 7 rows is 987 screen pixels high. The thumb
+is 77 screen pixels high. So the top of the thumb moves from screen pixel 0
+of the rows to screen pixel 910.
 
 A message, a confirmation and a task window are pictures for this rule too.
 `scrim` counts its pixels from the top left pixel of the screen.
@@ -279,7 +299,7 @@ but where the table gives another top.
 |---|---|---|
 | `list-rows` | 11, 20, 245 | The rows: their start, their top and their width |
 | `list-bar` | 12, 244 | The bar of a row: its start and its width |
-| `list-thumb` | 260, 20 | The thumb of the list at its highest place |
+| `list-thumb` | 260, 20 | The thumb of the list at its highest place. At its lowest place its bottom is the end of the rows |
 | `list-buttons` | 14, 8, 22, 18 | The first button under the list, from the top of `window-list-bottom`. The step to the next button is 29 pixels |
 | `list-button-text` | 3, 6 | A new text on a button, from the start and the top of the button. A word stands in the middle of the 22 pixels, and an odd pixel goes after it: `BACK` and `SORT` start at 3, `REm` at 4. The one exception is `add`, which starts at 3, as ADD in the picture of the window. On a pressed button each start is 1 pixel later |
 | `list-button-back` | 2, 4, 17, 9 | The part of a button that the kit fills with `list-button-face` behind a new text |

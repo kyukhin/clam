@@ -75,8 +75,8 @@ struct TitleScroll {
       switch item.kind {
       case .bitmap(let shape):
         return shape.runs.isEmpty ? nil : .shape(shape, at: at, .displayText)
-      case .system(let letter, let points):
-        return .system(letter, points: points, at: at, .displayText)
+      case .system(let letter, let rows):
+        return .system(letter, rows: rows, at: at, .displayText)
       }
     }
   }
@@ -117,7 +117,6 @@ public struct ScrollingTitle: View {
   private let step: Int?
 
   @Environment(\.skin) private var skin
-  @Environment(\.displayScale) private var displayScale
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   /// `step` draws the title after that many steps and does not move it: the kit gallery draws a
@@ -130,8 +129,6 @@ public struct ScrollingTitle: View {
 
   public var body: some View {
     let art = TitleArt(text, place: place, skin: skin)
-    let grid = PixelGrid(pixel: skin.points(.pixel), scale: displayScale)
-    let origin = grid.point(art.origin)
     Group {
       if let scroll = art.scroll {
         if TitleMotion.moves(place, fits: scroll.fits, reduceMotion: reduceMotion, step: step) {
@@ -144,7 +141,7 @@ public struct ScrollingTitle: View {
         Text(verbatim: text).lineLimit(1).foregroundStyle(skin.color(.displayText))
       }
     }
-    .offset(x: origin.x, y: origin.y)
+    .pixelPlaced(x: art.origin.x, y: art.origin.y)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(text)
     .accessibilityAddTraits(.isStaticText)

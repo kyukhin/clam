@@ -14,7 +14,7 @@ import Testing
   }
 
   @Test func eachNumberHasTheValueAndTheUnitOfTheDocument() throws {
-    // The row `pixel` is a rule now, not a number; the code ticket for the `pixel` rule checks it.
+    // The row `pixel` is a rule, not a number of a skin: `PixelRuleTests` checks it (ticket #166).
     for row in document.numbers where row.name != "pixel" {
       let name = try #require(NumberName.allCases.first { $0.skinName == row.name })
       let expected = try expectedQuantity(of: row)
@@ -63,29 +63,19 @@ import Testing
   }
 
   @Test func aNumberInPixelsIsThatManyTimesThePixelInPoints() {
-    #expect(skin.points(.windowWidth) == 275 * (4.0 / 3.0))
-    #expect(skin.points(.rowHeight) == 33 * (4.0 / 3.0))
-    #expect(abs(skin.points(.rowHeight) - 44) < 1e-9)
+    for width in [375.0, 393, 440] {
+      let pixel = width / 275
+      #expect(abs(skin.points(.windowWidth, pixel: pixel) - width) < 1e-9, "\(width)")
+    }
+    let reference = PixelRule.referencePixel
+    #expect(skin.points(.rowHeight, pixel: reference) == 33 * reference)
+    #expect(abs(skin.points(.rowHeight, pixel: 44.0 / 33) - 44) < 1e-9)
   }
 
   @Test func aNumberInAnotherUnitIsItself() {
-    #expect(skin.points(.tapMin) == 44)
-    #expect(skin.points(.scrollPause) == 2)
-    #expect(skin.points(.rowLines) == 2)
-  }
-
-  @Test func aSkinThatGivesAnotherPixelChangesEveryNumberInPixels() {
-    struct Large: Skin {
-      var appearance: SkinAppearance { .dark }
-      func color(_ name: ColorName) -> Color { PlainSkin().color(name) }
-      func picture(_ name: PictureName) -> Image? { nil }
-      func alphabet(_ name: AlphabetName) -> Alphabet { PlainSkin().alphabet(name) }
-      func number(_ name: NumberName) -> Quantity {
-        name == .pixel ? .points(2) : name.standard
-      }
-    }
-    #expect(Large().points(.windowWidth) == 550)
-    #expect(Large().points(.tapMin) == 44)
+    #expect(skin.points(.tapMin, pixel: 1.7) == 44)
+    #expect(skin.points(.scrollPause, pixel: 1.7) == 2)
+    #expect(skin.points(.rowLines, pixel: 1.7) == 2)
   }
 
   /// The value of a row of "Numbers": `275`, `44 pt`, `4/3 pt`, `0.4 s` or `4 /s`. A number with

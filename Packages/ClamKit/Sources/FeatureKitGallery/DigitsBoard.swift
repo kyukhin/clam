@@ -19,7 +19,7 @@ struct DigitsBoard: View {
   ]
 
   var body: some View {
-    PixelStage(width: boardWidth, height: 180) {
+    PixelStage(width: boardWidth, pixel: boardPixel, height: 180) {
       Note(Strings.digitsStudy).pixelPlaced(x: 12, y: 4)
       ForEach(wide.indices, id: \.self) { index in
         FlatPicture(wide[index], color: .timeText).pixelPlaced(x: 14 + 12 * index, y: 16)

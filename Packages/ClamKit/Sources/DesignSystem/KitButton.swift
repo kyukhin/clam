@@ -8,8 +8,8 @@ import SwiftUI
 /// is put inside a `Panel`. An action of a task window stands at its place the same way. A text
 /// button has no window: the screen puts it with `pixelPlaced`.
 ///
-/// The button answers a tap on an area of 44 by 44 points or more (`tap-min`), whatever the size of
-/// what it draws: the area goes over what is next to the button. VoiceOver reads `label` and the
+/// The button answers a tap on an area of `tap-min` or more, which is 44 points, a whole count of
+/// pixels of the look (`PixelRule.tapMinPixels`), whatever the size of what it draws: the area goes over what is next to the button. VoiceOver reads `label` and the
 /// trait of a button, and reads a button that is on as selected. A skin that has no picture or no
 /// letters for the button gets a plain box with `label` as its text.
 public struct KitButton: View {
@@ -28,7 +28,7 @@ public struct KitButton: View {
     case text(String, removes: Bool, width: TextWidth)
     /// An action of a task window, with a text in capital letters, `top` pixels under the top of
     /// the window. The action that leaves is at the start of the row, and the action that goes on
-    /// ends where the row ends. A button is as wide as `tap-min` at least (`docs/design/skin.md`,
+    /// ends where the row ends. A button is 33 pixels wide at least (`docs/design/skin.md`,
     /// "Places": `task-buttons`).
     case taskAction(String, end: TaskEnd, top: Int)
   }
@@ -55,7 +55,8 @@ public struct KitButton: View {
   private let action: () -> Void
 
   @Environment(\.skin) private var skin
-  @Environment(\.displayScale) private var displayScale
+  @Environment(\.pixelGrid) private var grid
+  @Environment(\.pixel) private var pixel
 
   /// `isOn` is nil for a button that cannot be on.
   public init(_ face: Face, label: String, isOn: Bool? = nil, action: @escaping () -> Void = {}) {
@@ -67,16 +68,18 @@ public struct KitButton: View {
 
   public var body: some View {
     let art = ButtonArt(face, skin: skin)
-    let grid = PixelGrid(pixel: skin.points(.pixel), scale: displayScale)
-    let size = grid.size(width: art.rect.width, height: art.rect.height)
+    // A button of a window counts its pixels from the top left pixel of that window.
+    let inner = grid.placed(at: art.origin ?? PixelPoint(0, 0))
+    let size = inner.size(width: art.rect.width, height: art.rect.height)
     let origin = art.origin.map { grid.point($0) } ?? .zero
     Button(action: action) { EmptyView() }
       .buttonStyle(
         KitButtonStyle(
           art: art, label: label, isOn: isOn ?? false, size: size,
-          tap: CGFloat(skin.number(.tapMin).value))
+          tap: PixelRule.tapMinPoints(pixel: pixel, in: skin))
       )
       .frame(width: size.width, height: size.height)
+      .environment(\.pixelOrigin, inner.origin)
       .offset(x: origin.x, y: origin.y)
       .accessibilityLabel(label)
       .accessibilityAddTraits(isOn == true ? .isSelected : [])
@@ -167,7 +170,7 @@ public struct KitButtonSample: View {
   private let state: State
 
   @Environment(\.skin) private var skin
-  @Environment(\.displayScale) private var displayScale
+  @Environment(\.pixelGrid) private var grid
 
   public init(_ face: KitButton.Face, label: String, state: State) {
     self.face = face
@@ -177,14 +180,15 @@ public struct KitButtonSample: View {
 
   public var body: some View {
     let art = ButtonArt(face, skin: skin)
-    let grid = PixelGrid(pixel: skin.points(.pixel), scale: displayScale)
-    let size = grid.size(width: art.rect.width, height: art.rect.height)
+    let inner = grid.placed(at: art.origin ?? PixelPoint(0, 0))
+    let size = inner.size(width: art.rect.width, height: art.rect.height)
     let origin = art.origin.map { grid.point($0) } ?? .zero
     ButtonLook(
       art: art, label: label, isPressed: state == .pressed, isOn: state == .on,
       isEnabled: state != .disabled, size: size
     )
     .frame(width: size.width, height: size.height)
+    .environment(\.pixelOrigin, inner.origin)
     .offset(x: origin.x, y: origin.y)
     .accessibilityHidden(true)
   }

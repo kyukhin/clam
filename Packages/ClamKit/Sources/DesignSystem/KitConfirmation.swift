@@ -99,7 +99,7 @@ public struct KitConfirmation: View {
   private let proceed: Action
 
   @Environment(\.skin) private var skin
-  @Environment(\.displayScale) private var displayScale
+  @Environment(\.pictureGrid) private var grid
 
   /// `cancel` is the action at the start, and `proceed` the action at the end.
   public init(title: String, text: String, cancel: Action, proceed: Action) {
@@ -111,7 +111,6 @@ public struct KitConfirmation: View {
 
   public var body: some View {
     let art = ConfirmationArt(title: title, text: text, skin: skin)
-    let grid = PixelGrid(pixel: skin.points(.pixel), scale: displayScale)
     let size = grid.size(width: art.width, height: art.height)
     ZStack(alignment: .topLeading) {
       PixelSurface(drawing: PixelDrawing(width: art.width, height: art.height, ops: art.frame()))
@@ -130,6 +129,7 @@ public struct KitConfirmation: View {
       button(proceed).pixelPlaced(x: art.actionAt(1).x, y: art.actionAt(1).y)
     }
     .frame(width: size.width, height: size.height, alignment: .topLeading)
+    .pixelPicture()
   }
 
   private func button(_ action: Action) -> some View {

@@ -88,7 +88,7 @@ public struct KitMessage: View {
   private let action: Action?
 
   @Environment(\.skin) private var skin
-  @Environment(\.displayScale) private var displayScale
+  @Environment(\.pictureGrid) private var grid
 
   public init(_ text: String, isBusy: Bool = false, action: Action? = nil) {
     self.text = text
@@ -98,7 +98,6 @@ public struct KitMessage: View {
 
   public var body: some View {
     let art = MessageArt(text: text, isBusy: isBusy, hasAction: action != nil, skin: skin)
-    let grid = PixelGrid(pixel: skin.points(.pixel), scale: displayScale)
     let size = grid.size(width: art.size.width, height: art.size.height)
     ZStack(alignment: .topLeading) {
       if let lines = art.lines {
@@ -122,5 +121,6 @@ public struct KitMessage: View {
       }
     }
     .frame(width: size.width, height: size.height, alignment: .topLeading)
+    .pixelPicture()
   }
 }

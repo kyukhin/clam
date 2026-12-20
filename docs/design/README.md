@@ -240,3 +240,15 @@ reference pictures of kyukhin are not in the repository.
   and the balance are under 44 points up to 402 points wide. With
   `Display Zoom` each area is smaller (spec of E-05, "Decisions"). It is a
   note: no value and no picture changed.
+- 2026-12-19: the edge rule of `skin.md` says that a content counts from the
+  top left pixel of the picture under it. An example gives the lit word
+  stereo on a screen of 393 points. It is a note: no value and no picture
+  changed. kyukhin said "yes" to this text as a note (#166), and each page
+  stays `approved`.
+- 2026-12-20 (kyukhin, translated), on the thumb of a list at the end of the
+  list (#166): "1 C, 2 yes". Option C: the thumb is one picture that moves by
+  whole screen pixels, as a row does. At the end of the list its bottom is
+  the last screen pixel of the rows. `skin.md` says so, and `library.html`
+  has one new sentence under "Not in a picture". The second "yes": it is a
+  note, and each page stays `approved`. No frame changed: each frame draws
+  the thumb at its highest place.
