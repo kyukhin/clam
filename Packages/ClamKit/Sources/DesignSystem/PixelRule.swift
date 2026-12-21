@@ -40,10 +40,18 @@ public enum PixelRule {
   }
 }
 
+private struct PixelKey: EnvironmentKey {
+  static let defaultValue = PixelRule.referencePixel
+}
+
 extension EnvironmentValues {
   /// The points in one pixel of the look. `PixelStage` sets it from its width. It is the pixel of
-  /// the reference phone (`PixelRule.referencePixel`) for a piece outside such a view.
-  @Entry public var pixel: Double = PixelRule.referencePixel
+  /// the reference phone (`PixelRule.referencePixel`) for a piece outside such a view. Only
+  /// `DesignSystem` sets it: the setter is internal.
+  public internal(set) var pixel: Double {
+    get { self[PixelKey.self] }
+    set { self[PixelKey.self] = newValue }
+  }
 
   /// The place of the top left pixel of a content in pixels of the picture under it: `(0, 0)` for a
   /// picture itself, and for a content what `pixelPlaced` adds up (`PixelGrid`).

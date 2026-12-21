@@ -39,12 +39,28 @@ public struct KitGalleryView: View {
 
     /// A row of the list of K5, for example `kitgallery.k5.row.4`: the row of the list from 0.
     public static func listRow(_ index: Int) -> String { "kitgallery.k5.row.\(index)" }
+
+    /// The line over the first board that tells the pressed looks, when the app is launched with
+    /// `pressProbeArgument`.
+    public static let pressProbe = "kitgallery.press.probe"
   }
+
+  /// The launch argument that makes the gallery record the pressed looks of its pieces and show
+  /// the summary in a line over the first board, for the UI test. Without it the gallery has no
+  /// such line.
+  public static let pressProbeArgument = "-ClamPressProbe"
+
+  @State private var recorder: PressRecorder? =
+    ProcessInfo.processInfo.arguments.contains(KitGalleryView.pressProbeArgument)
+    ? PressRecorder() : nil
 
   public init() {}
 
   public var body: some View {
     VStack(alignment: .center, spacing: 16) {
+      if let recorder {
+        Text(verbatim: recorder.summary).accessibilityIdentifier(Identifier.pressProbe)
+      }
       ForEach(KitBoard.allCases, id: \.self) { board in
         VStack(alignment: .center, spacing: 8) {
           Text(verbatim: Self.caption(of: board))
@@ -54,6 +70,7 @@ public struct KitGalleryView: View {
         }
       }
     }
+    .environment(\.pressRecorder, recorder)
   }
 
   static func caption(of board: KitBoard) -> String {

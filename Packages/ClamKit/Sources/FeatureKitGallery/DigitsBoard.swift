@@ -19,20 +19,20 @@ struct DigitsBoard: View {
   ]
 
   var body: some View {
-    PixelStage(width: boardWidth, pixel: boardPixel, height: 180) {
-      Note(Strings.digitsStudy).pixelPlaced(x: 12, y: 4)
+    PixelStage(height: 180) {
+      Note(Strings.digitsStudy).pixelPlaced(x: 2, y: 4)
       ForEach(wide.indices, id: \.self) { index in
-        FlatPicture(wide[index], color: .timeText).pixelPlaced(x: 14 + 12 * index, y: 16)
+        FlatPicture(wide[index], color: .timeText).pixelPlaced(x: 4 + 12 * index, y: 16)
       }
-      FlatPicture(.digitColon, color: .timeColon).pixelPlaced(x: 135, y: 16)
-      FlatPicture(.digitMinus, color: .timeText).pixelPlaced(x: 141, y: 16)
+      FlatPicture(.digitColon, color: .timeColon).pixelPlaced(x: 125, y: 16)
+      FlatPicture(.digitMinus, color: .timeText).pixelPlaced(x: 131, y: 16)
 
-      Note(Strings.digitsNarrow).pixelPlaced(x: 12, y: 36)
+      Note(Strings.digitsNarrow).pixelPlaced(x: 2, y: 36)
       ForEach(narrow.indices, id: \.self) { index in
-        FlatPicture(narrow[index], color: .timeText).pixelPlaced(x: 14 + 9 * index, y: 48)
+        FlatPicture(narrow[index], color: .timeText).pixelPlaced(x: 4 + 9 * index, y: 48)
       }
-      FlatPicture(.digitNarrowColon, color: .timeColon).pixelPlaced(x: 105, y: 48)
-      FlatPicture(.digitNarrowMinus, color: .timeText).pixelPlaced(x: 109, y: 48)
+      FlatPicture(.digitNarrowColon, color: .timeColon).pixelPlaced(x: 95, y: 48)
+      FlatPicture(.digitNarrowMinus, color: .timeText).pixelPlaced(x: 99, y: 48)
 
       readout(Strings.digitsStereo, bitRate: 128, sampleRate: 44, lit: .stereo, y: 68)
       readout(Strings.digitsMono, bitRate: 64, sampleRate: 22, lit: .mono, y: 95)
@@ -46,7 +46,7 @@ struct DigitsBoard: View {
     _ note: String, bitRate: Int?, sampleRate: Int?, lit: ChannelWords.Lit, y: Int
   ) -> some View {
     ZStack(alignment: .topLeading) {
-      Note(note).pixelPlaced(x: 12, y: y)
+      Note(note).pixelPlaced(x: 2, y: y)
       Panel(.windowMain, crop: readoutCrop) {
         ReadoutNumber(
           .bitRate, value: bitRate, label: Strings.readoutBitRate(bitRate ?? 0))
@@ -54,7 +54,7 @@ struct DigitsBoard: View {
           .sampleRate, value: sampleRate, label: Strings.readoutSampleRate(sampleRate ?? 0))
         ChannelWords(lit, label: lit == .mono ? Strings.readoutMono : Strings.readoutStereo)
       }
-      .pixelPlaced(x: 10, y: y + 10)
+      .pixelPlaced(x: 0, y: y + 10)
     }
   }
 }

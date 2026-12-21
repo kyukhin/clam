@@ -58,14 +58,14 @@ struct LettersBoard: View {
 
   var body: some View {
     let tops = Self.noteTops(counts: groups.map(\.letters.count), layout: layout)
-    PixelStage(width: boardWidth, pixel: boardPixel, height: layout.height) {
+    PixelStage(height: layout.height) {
       ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
-        Note(group.name).pixelPlaced(x: 12, y: tops[index])
+        Note(group.name).pixelPlaced(x: 2, y: tops[index])
         PixelLetterGrid(
           group.letters, font: layout.alphabet, color: .displayText, columns: layout.columns,
           cell: layout.cell, lineStep: layout.lineStep
         )
-        .pixelPlaced(x: 16, y: tops[index] + 12)
+        .pixelPlaced(x: 6, y: tops[index] + 12)
       }
     }
     .accessibilityHidden(true)

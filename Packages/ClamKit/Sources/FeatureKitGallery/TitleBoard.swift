@@ -11,30 +11,30 @@ struct TitleBoard: View {
   private let boxCrop = PixelRect(126, 5, 100, 16)
 
   var body: some View {
-    PixelStage(width: boardWidth, pixel: boardPixel, height: 122) {
-      Note(KitGalleryStrings.titleFits).pixelPlaced(x: 12, y: 4)
+    PixelStage(height: 122) {
+      Note(KitGalleryStrings.titleFits).pixelPlaced(x: 2, y: 4)
       Panel(.windowMain, crop: titleCrop) {
         ScrollingTitle(KitGalleryStrings.titleFitsText)
       }
-      .pixelPlaced(x: 10, y: 14)
+      .pixelPlaced(x: 0, y: 14)
 
-      Note(KitGalleryStrings.titleStart).pixelPlaced(x: 12, y: 32)
+      Note(KitGalleryStrings.titleStart).pixelPlaced(x: 2, y: 32)
       Panel(.windowMain, crop: titleCrop) {
         ScrollingTitle(KitGalleryStrings.titleLongText)
       }
-      .pixelPlaced(x: 10, y: 42)
+      .pixelPlaced(x: 0, y: 42)
 
-      Note(KitGalleryStrings.titleMoved).pixelPlaced(x: 12, y: 60)
+      Note(KitGalleryStrings.titleMoved).pixelPlaced(x: 2, y: 60)
       Panel(.windowMain, crop: titleCrop) {
         ScrollingTitle(KitGalleryStrings.titleLongText, step: 31)
       }
-      .pixelPlaced(x: 10, y: 70)
+      .pixelPlaced(x: 0, y: 70)
 
-      Note(KitGalleryStrings.titleCut).pixelPlaced(x: 12, y: 88)
+      Note(KitGalleryStrings.titleCut).pixelPlaced(x: 2, y: 88)
       Panel(.windowListBottom, crop: boxCrop) {
         ScrollingTitle(KitGalleryStrings.titleBoxText, place: .listBox)
       }
-      .pixelPlaced(x: 10, y: 98)
+      .pixelPlaced(x: 0, y: 98)
     }
   }
 }

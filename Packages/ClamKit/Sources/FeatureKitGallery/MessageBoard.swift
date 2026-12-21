@@ -7,20 +7,20 @@ import SwiftUI
 /// board.
 struct MessageBoard: View {
   var body: some View {
-    PixelStage(width: boardWidth, pixel: boardPixel, height: 148) {
-      Note(KitGalleryStrings.messageTextOnly).pixelPlaced(x: 12, y: 4)
-      KitMessage(KitGalleryStrings.messageNoBook).pixelPlaced(x: 11, y: 10)
+    PixelStage(height: 148) {
+      Note(KitGalleryStrings.messageTextOnly).pixelPlaced(x: 2, y: 4)
+      KitMessage(KitGalleryStrings.messageNoBook).pixelPlaced(x: 1, y: 10)
 
-      Note(KitGalleryStrings.messageWithAction).pixelPlaced(x: 12, y: 36)
+      Note(KitGalleryStrings.messageWithAction).pixelPlaced(x: 2, y: 36)
       KitMessage(
         KitGalleryStrings.messageIntro,
         action: KitMessage.Action(
           text: KitGalleryStrings.messageAddBook, label: KitGalleryStrings.messageAddBook)
       )
-      .pixelPlaced(x: 11, y: 42)
+      .pixelPlaced(x: 1, y: 42)
 
-      Note(KitGalleryStrings.messageBusy).pixelPlaced(x: 12, y: 118)
-      KitMessage(KitGalleryStrings.messageLoading, isBusy: true).pixelPlaced(x: 11, y: 124)
+      Note(KitGalleryStrings.messageBusy).pixelPlaced(x: 2, y: 118)
+      KitMessage(KitGalleryStrings.messageLoading, isBusy: true).pixelPlaced(x: 1, y: 124)
     }
   }
 }

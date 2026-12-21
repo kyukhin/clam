@@ -252,3 +252,11 @@ reference pictures of kyukhin are not in the repository.
   has one new sentence under "Not in a picture". The second "yes": it is a
   note, and each page stays `approved`. No frame changed: each frame draws
   the thumb at its highest place.
+- 2026-12-20 (kyukhin, translated), on the parts of a window and the messages
+  of `kit.html` (#167): "1 a, 2 yes". Option (a): the page follows the rule.
+  A part of a picture counts its pixels from the top left pixel of the whole
+  picture, and `skin.md` says so. The boards K1, K3, K4, K6, K7, K8, K9, K10
+  and K15 of `kit.html` follow the rule. An edge in a part of a window, in a
+  message or in a confirmation moved by 1 screen pixel. No value and no pixel
+  of the look changed. The second "yes": it is a note, and `kit.html` stays
+  `approved`.

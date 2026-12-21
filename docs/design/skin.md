@@ -27,13 +27,16 @@ round corner, no shadow and no smooth change of color.
 
 `pixel` is not a whole count of screen pixels. So the kit moves each edge
 to the nearest screen pixel. A picture counts its pixels from its own top
-left pixel. A content that stands over a picture counts its pixels from the
-top left pixel of that picture, not from its own top left pixel. So an edge
-of a content is on the same screen pixel as the edge of the picture under
-it. Edge `n` of a picture is `n` times `pixel` from that pixel, moved to the
-nearest screen pixel. So a pixel of the look is a whole count of screen
-pixels. That count is one more or one less than the count of the pixel next
-to it. No screen pixel has a color between two colors of a picture.
+left pixel. A part of a picture counts its pixels from the top left pixel of
+the whole picture. So a part has the same screen pixels as it has in the
+whole picture. A content that stands over a picture counts its pixels from
+the top left pixel of that picture, not from its own top left pixel. So an
+edge of a content is on the same screen pixel as the edge of the picture
+under it. Edge `n` of a picture is `n` times `pixel` from that pixel, moved
+to the nearest screen pixel. So a pixel of the look is a whole count of
+screen pixels. That count is one more or one less than the count of the
+pixel next to it. No screen pixel has a color between two colors of a
+picture.
 
 An example: a screen of 393 points has 1179 screen pixels, so `pixel` is
 4.2873 screen pixels. The main window starts at screen pixel 0. The lit word

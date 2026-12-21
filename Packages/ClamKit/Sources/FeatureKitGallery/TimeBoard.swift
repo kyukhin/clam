@@ -9,21 +9,21 @@ struct TimeBoard: View {
   private let crop = PixelRect(9, 20, 96, 46)
 
   var body: some View {
-    PixelStage(width: boardWidth, pixel: boardPixel, height: 184) {
+    PixelStage(height: 184) {
       sample(
-        KitGalleryStrings.timeZero, .seconds(0), KitGalleryStrings.timeZeroLabel, x: 12, y: 4)
+        KitGalleryStrings.timeZero, .seconds(0), KitGalleryStrings.timeZeroLabel, x: 2, y: 4)
       sample(
         KitGalleryStrings.timeMinute, .seconds(59 * 60 + 59), KitGalleryStrings.timeMinuteLabel,
-        x: 150, y: 4)
+        x: 140, y: 4)
       sample(
-        KitGalleryStrings.timeHour, .seconds(3600), KitGalleryStrings.timeHourLabel, x: 12, y: 64)
+        KitGalleryStrings.timeHour, .seconds(3600), KitGalleryStrings.timeHourLabel, x: 2, y: 64)
       sample(
         KitGalleryStrings.timeLongest, .seconds(TimeReading.longest),
-        KitGalleryStrings.timeLongestLabel, x: 150, y: 64)
+        KitGalleryStrings.timeLongestLabel, x: 140, y: 64)
       sample(
         KitGalleryStrings.timeMinus, .seconds(12 * 60 + 34, isNegative: true),
-        KitGalleryStrings.timeMinusLabel, x: 12, y: 124)
-      sample(KitGalleryStrings.timeNone, .none, KitGalleryStrings.timeNoneLabel, x: 150, y: 124)
+        KitGalleryStrings.timeMinusLabel, x: 2, y: 124)
+      sample(KitGalleryStrings.timeNone, .none, KitGalleryStrings.timeNoneLabel, x: 140, y: 124)
     }
   }
 

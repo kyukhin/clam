@@ -18,7 +18,9 @@ enum ListWindow {
   /// row for the part of a row at its end, and `overscan` rows at each side.
   static func rows(first: Int, viewport: Double, rowHeight: Double, count: Int) -> Range<Int> {
     guard count > 0, rowHeight > 0 else { return 0..<0 }
-    let onScreen = Int((viewport / rowHeight).rounded(.up)) + 1
+    // The tiny allowance keeps 7.0000000001 rows, which a division of points can give, from being
+    // 8 rows: the rows of the screen are seven, and the row for the part of a row is one more.
+    let onScreen = Int((viewport / rowHeight - 1e-9).rounded(.up)) + 1
     let low = min(max(first - overscan, 0), count)
     let high = min(max(first + onScreen + overscan, low), count)
     return low..<high

@@ -14,10 +14,3 @@ struct Note: View {
     PixelText(text, font: .fontDisplay, color: .displayTextDim, capitals: true)
   }
 }
-
-/// The width of every board, in points: the width of the reference phone, as the page draws it.
-let boardWidth: CGFloat = 393
-
-/// The points in a pixel of the look on every board. The boards keep their look until they fill the
-/// width of the screen (ticket #167).
-let boardPixel = 4.0 / 3.0

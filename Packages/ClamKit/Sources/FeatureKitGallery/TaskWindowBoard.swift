@@ -10,13 +10,13 @@ struct TaskWindowBoard: View {
   @State private var hidden = KitGalleryStrings.fieldHiddenSample
 
   var body: some View {
-    PixelStage(width: boardWidth, pixel: boardPixel, height: 336) {
-      Note(KitGalleryStrings.taskTops).pixelPlaced(x: 12, y: 4)
-      TitleBar(.windowSignInTop, heading: KitGalleryStrings.taskSignIn).pixelPlaced(x: 10, y: 14)
-      TitleBar(.windowAddBookTop, heading: KitGalleryStrings.taskAddBook).pixelPlaced(x: 10, y: 40)
-      TitleBar(.windowAboutTop, heading: KitGalleryStrings.taskAbout).pixelPlaced(x: 10, y: 66)
+    PixelStage(height: 336) {
+      Note(KitGalleryStrings.taskTops).pixelPlaced(x: 2, y: 4)
+      TitleBar(.windowSignInTop, heading: KitGalleryStrings.taskSignIn).pixelPlaced(x: 0, y: 14)
+      TitleBar(.windowAddBookTop, heading: KitGalleryStrings.taskAddBook).pixelPlaced(x: 0, y: 40)
+      TitleBar(.windowAboutTop, heading: KitGalleryStrings.taskAbout).pixelPlaced(x: 0, y: 66)
 
-      Note(KitGalleryStrings.taskWrong).pixelPlaced(x: 12, y: 96)
+      Note(KitGalleryStrings.taskWrong).pixelPlaced(x: 2, y: 96)
       TaskWindow(
         .signIn, heading: KitGalleryStrings.taskSignIn, closeLabel: KitGalleryStrings.close,
         lines: [
@@ -31,27 +31,28 @@ struct TaskWindowBoard: View {
           .task, text: KitGalleryStrings.fieldCodeSample, prompt: KitGalleryStrings.fieldCode,
           hasKeyboard: true)
       }
-      .pixelPlaced(x: 10, y: 106)
+      .pixelPlaced(x: 0, y: 106)
 
-      Note(KitGalleryStrings.taskFields).pixelPlaced(x: 12, y: 252)
+      // The box of a field sample stands 10 pixels inside its picture, so the pictures start at -10.
+      Note(KitGalleryStrings.taskFields).pixelPlaced(x: 2, y: 252)
       KitTextFieldSample(.task, prompt: KitGalleryStrings.fieldCode, hasKeyboard: true)
-        .pixelPlaced(x: 0, y: 187)
+        .pixelPlaced(x: -10, y: 187)
       KitTextFieldSample(
         .task, text: KitGalleryStrings.fieldCodeSample, prompt: KitGalleryStrings.fieldCode,
         hasKeyboard: true
       )
-      .pixelPlaced(x: 0, y: 205)
+      .pixelPlaced(x: -10, y: 205)
       KitTextField(
         .task, text: $hidden, prompt: KitGalleryStrings.fieldPassword,
         label: KitGalleryStrings.fieldPassword, clearLabel: KitGalleryStrings.fieldClear,
         hidesLetters: true, showsKeyboardLook: true
       )
-      .pixelPlaced(x: 0, y: 223)
+      .pixelPlaced(x: -10, y: 223)
       KitTextFieldSample(
         .task, text: KitGalleryStrings.fieldLinkSample, prompt: KitGalleryStrings.fieldLink,
         hasKeyboard: false
       )
-      .pixelPlaced(x: 0, y: 241)
+      .pixelPlaced(x: -10, y: 241)
     }
   }
 }

@@ -7,13 +7,13 @@ import SwiftUI
 /// board does not have that row.
 struct TitleBarBoard: View {
   var body: some View {
-    PixelStage(width: boardWidth, pixel: boardPixel, height: 72) {
-      Note(KitGalleryStrings.titleBarMain).pixelPlaced(x: 12, y: 4)
+    PixelStage(height: 72) {
+      Note(KitGalleryStrings.titleBarMain).pixelPlaced(x: 2, y: 4)
       TitleBar(.windowMain, rows: 15, heading: KitGalleryStrings.headingMain)
-        .pixelPlaced(x: 10, y: 14)
-      Note(KitGalleryStrings.titleBarList).pixelPlaced(x: 12, y: 36)
+        .pixelPlaced(x: 0, y: 14)
+      Note(KitGalleryStrings.titleBarList).pixelPlaced(x: 2, y: 36)
       TitleBar(.windowListTop, heading: KitGalleryStrings.headingList)
-        .pixelPlaced(x: 10, y: 46)
+        .pixelPlaced(x: 0, y: 46)
     }
   }
 }
