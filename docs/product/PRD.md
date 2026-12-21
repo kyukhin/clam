@@ -1,7 +1,7 @@
 # PRD: Clam
 
 Status: approved (2026-11-27)
-Version: 1.9
+Version: 1.10
 
 ## 1. Problem
 
@@ -45,6 +45,8 @@ straight from the user's own storage and does not lose the place.
 `2026-11-27 (kyukhin)`: marketing must state: "free FOREVER, no tracking FOREVER,
 no ads FOREVER, open source".
 
+- **North Star:** `2026-12-21 (kyukhin)`: "An audio player for your own content
+  on different backends, in the old style."
 - **What Clam is:** a player for audiobooks and personal music that live in
   the user's own storage.
 - **The wording:** "Free forever. No tracking forever. No ads forever. Open
@@ -490,3 +492,4 @@ Everything in this section is a CPO decision unless a date and kyukhin are named
 | 2026-12-12 | 1.7 | M4, M6 and M13 follow the design of E-05. They name previous and next chapter, the readout, volume and balance, and no "Continue" button. Four touch areas are below 44 points. The spectrum is a decoration | kyukhin's decisions of 2026-12-12 on the pages of E-05. He approved the diff ("yes") |
 | 2026-12-14 | 1.8 | S1, S5, the two quality rows and "Later" follow M4, M6 and M13. They say play instead of "Continue" on the phone, −30 s from the lock screen and the headset, and a working visualizer later. The car screen keeps "Continue" (S7, M10) | the follow-ups of #154. kyukhin approved the diff ("ok") |
 | 2026-12-19 | 1.9 | M13: each window fills the width of the phone. The four smaller touch areas are in pixels of the look: 23, 16, 30 and 30. Display Zoom gives each touch area fewer points | kyukhin's decision of 2026-12-19 on #10: "Okay, then let us do A." |
+| 2026-12-21 | 1.10 | Section 3 names the North Star of Clam. No other change | kyukhin gave the line and chose its grammar on 2026-12-21, then approved the change: "yes, OK, add it to the PRD". Ticket #169 |
