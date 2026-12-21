@@ -26,14 +26,9 @@ private struct PixelPlacement: ViewModifier {
 }
 
 /// A stage with the color `screen-back` and `height` pixels of the look high, over which pieces
-/// stand each at its own place (`pixelPlaced`). It is the view that holds a window: it is as wide
-/// as its parent, and its content has `pixel` of that width (`PixelRule`).
-///
-/// `PixelStage(width:pixel:height:)` is the stage of the kit gallery until its boards fill the width
-/// of the screen: `width` points wide, with the `pixel` it is given.
+/// stand each at its own place (`pixelPlaced`). It is the view that holds a window: it is as wide as
+/// its parent, and its content has `pixel` of that width (`PixelRule`).
 public struct PixelStage<Content: View>: View {
-  private let width: CGFloat?
-  private let givenPixel: Double?
   private let height: Int
   private let content: Content
 
@@ -43,32 +38,18 @@ public struct PixelStage<Content: View>: View {
   /// A stage as wide as its parent. The width is known in the frame that lays it out, so the first
   /// frame is drawn with the `pixel` of that width.
   public init(height: Int, @ViewBuilder content: () -> Content) {
-    self.width = nil
-    self.givenPixel = nil
-    self.height = height
-    self.content = content()
-  }
-
-  /// A stage `width` points wide, with `pixel` points in a pixel of the look.
-  public init(width: CGFloat, pixel: Double, height: Int, @ViewBuilder content: () -> Content) {
-    self.width = width
-    self.givenPixel = pixel
     self.height = height
     self.content = content()
   }
 
   public var body: some View {
-    if let width, let givenPixel {
-      stage(width: width, pixel: givenPixel)
-    } else {
-      StageLayout(
-        rows: height, columns: Int(skin.number(.windowWidth).value), scale: Double(displayScale)
-      ) {
-        GeometryReader { proxy in
-          stage(
-            width: proxy.size.width,
-            pixel: PixelRule.pixel(width: Double(proxy.size.width), in: skin))
-        }
+    StageLayout(
+      rows: height, columns: Int(skin.number(.windowWidth).value), scale: Double(displayScale)
+    ) {
+      GeometryReader { proxy in
+        stage(
+          width: proxy.size.width,
+          pixel: PixelRule.pixel(width: Double(proxy.size.width), in: skin))
       }
     }
   }

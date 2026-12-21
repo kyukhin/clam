@@ -196,14 +196,19 @@ Test targets    LocalizationTests       ──► Localization
   `DesignSystem` only, and only `SkinRetroTests` imports it (ADR-0006). Spec
   E-05, "The retro skin" (#143).
 - `FeatureKitGallery` (layer "Phone screens"): the view `KitGalleryView`, the
-  boards K1, K2, K6, K12, K13 and K14 of `docs/design/screens/kit.html` in the
-  order of the page. Each board is a `PixelStage` of the pieces of
-  `DesignSystem` with fixed samples, under a caption in the plain system look.
-  VoiceOver reads the captions, the two title bars and the ten working buttons
-  of K6, and nothing else. Board K2 has no row for the equalizer window, which
-  the skin contract has no picture for. Of the project it imports
-  `DesignSystem` and `Localization` only: the check `boundaries` fails a file
-  that imports `SkinRetro`. Spec E-05, "The gallery and the assembly" (#144).
+  boards K1 to K15 and K17 of `docs/design/screens/kit.html` in the order of
+  the page. Each board is a `PixelStage` of the pieces of `DesignSystem` with
+  fixed samples, under a caption in the plain system look. A board fills the
+  width of the screen and has no width of its own. Its pixel of the look is
+  that width divided by 275. VoiceOver reads the captions, the texts of the
+  boards and the working controls: buttons, sliders, text fields and the rows
+  of the list. It reads no decoration. Board K2 has no row for the equalizer
+  window, which the skin contract has no picture for. The board K16 is a later
+  release. Of the project it imports `DesignSystem` and `Localization` only:
+  the check `boundaries` fails a file that imports `SkinRetro`. With the
+  argument `-ClamPressProbe` the gallery records the pressed looks of its
+  pieces. It shows one line about them over its first board, for the UI test.
+  Spec E-05, "The gallery and the assembly" (#144).
 - `FeatureAbout` (layer "Phone screens"): the version model `AboutModel`, made
   from an info dictionary that is handed in, and the screen `AboutView`. Of the
   project it imports `Localization` only. Spec E-01, "On the phone".
@@ -361,13 +366,12 @@ phone"). The mockups of the real screens come with the spec of E-05.
 
 Under the two stubs the app target shows the kit gallery of `FeatureKitGallery`
 in the retro skin, in the dark look of iOS. It is `kit.html` as built. It has
-the boards K1, K2, K6, K12, K13 and K14. Each is 393 points wide, with a pixel
-of the look at 4/3 points. The other boards come with the next tickets of E-05.
+the boards K1 to K15 and K17. Each board fills the width of the screen, and a
+pixel of the look is that width divided by 275.
 **Decided,** spec E-05, "Decisions" of 2026-12-19: each window fills the width
 of the screen. A pixel of the look is then that width divided by 275. kyukhin
-approved the spec on 2026-12-19. The kit has this rule (#166). The gallery
-keeps 4/3 points on its boards until #167 builds them at the width of the
-screen.
+approved the spec on 2026-12-19. The kit has this rule (#166), and the gallery
+builds each board by it (#167).
 The gallery is in the internal builds and in no build for App Review (spec
 E-05, "Decisions").
 

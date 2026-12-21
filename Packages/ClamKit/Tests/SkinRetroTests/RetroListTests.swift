@@ -55,3 +55,77 @@ import Testing
     #expect(found.count == place, "\(phone)")
   }
 }
+
+/// The thumb of a list as `ListThumbView` draws it, which is the view that `KitList` puts at the
+/// side of its rows. A render of a scroll view has no offset, so the thumb is drawn here at the
+/// top that `ListThumb.place` gives for a list at a place (spec E-05, C7). At the end of a list of
+/// 23 rows the thumb is 49, 77 and 86 screen pixels high, and its top is 581, 910 and 1,020.
+@MainActor
+@Suite struct RetroThumbTests {
+  private let skin = RetroSkin()
+
+  /// The first and the last screen row and column that are not the black of the stage.
+  private func box(of screen: Pixels) -> (top: Int, bottom: Int, left: Int, right: Int)? {
+    var found: (top: Int, bottom: Int, left: Int, right: Int)?
+    for y in 0..<screen.height {
+      for x in 0..<screen.width where screen.color(x: x, y: y) != 0 {
+        let now = found ?? (top: y, bottom: y, left: x, right: x)
+        found = (
+          top: min(now.top, y), bottom: max(now.bottom, y), left: min(now.left, x),
+          right: max(now.right, x)
+        )
+      }
+    }
+    return found
+  }
+
+  /// The top of the thumb for a list of 23 rows of 33 pixels, with seven rows on the screen,
+  /// scrolled by `rows` rows.
+  private func top(scrolled rows: Int, phone: Phone) throws -> ListThumb.Place {
+    let row = phone.edge(33)
+    let grid = PixelGrid(pixel: phone.width / 275, scale: phone.scale)
+    return try #require(
+      ListThumb.place(
+        grid: grid, rowCount: 23, rowPixels: 33, thumbPixels: 18,
+        rowsHeight: CGFloat(7 * row) / CGFloat(phone.scale),
+        offset: Double(rows * row) / phone.scale))
+  }
+
+  @Test(arguments: Phone.all)
+  func theThumbAtTheEndOfAListIsAtItsTopAndHasItsHeightAndItsColumns(phone: Phone) throws {
+    let wanted: [Double: (top: Int, height: Int, left: Int, right: Int)] = [
+      375: (581, 49, 709, 730), 393: (910, 77, 1_115, 1_148), 440: (1_020, 86, 1_248, 1_285),
+    ]
+    let expected = try #require(wanted[phone.width])
+    let place = try top(scrolled: 16, phone: phone)
+    #expect(place.top == expected.top, "\(phone)")
+    #expect(place.height == expected.height, "\(phone)")
+    let art = ListArt(skin: skin, rowsHeight: 0)
+    let screen = try renderStage(
+      ListThumbView(art: art, top: place.top), rows: 240, phone: phone, skin: skin)
+    let found = try #require(box(of: screen), "\(phone)")
+    #expect(found.top == expected.top, "\(phone)")
+    #expect(found.bottom - found.top + 1 == expected.height, "\(phone)")
+    #expect(found.left == expected.left, "\(phone)")
+    #expect(found.right == expected.right, "\(phone)")
+  }
+
+  @Test(arguments: Phone.all)
+  func theThumbHasTheSameHeightAndTheSameLinesAtEachPlace(phone: Phone) throws {
+    let art = ListArt(skin: skin, rowsHeight: 0)
+    var heights = Set<Int>()
+    var shapes = Set<[UInt32?]>()
+    for scrolled in [0, 3, 8, 16] {
+      let place = try top(scrolled: scrolled, phone: phone)
+      let screen = try renderStage(
+        ListThumbView(art: art, top: place.top), rows: 240, phone: phone, skin: skin)
+      let found = try #require(box(of: screen), "\(phone) \(scrolled)")
+      #expect(found.top == place.top, "\(phone) \(scrolled)")
+      heights.insert(found.bottom - found.top + 1)
+      // The colors of one column of the thumb, from its top: its lines.
+      shapes.insert((found.top...found.bottom).map { screen.color(x: found.left + 3, y: $0) })
+    }
+    #expect(heights.count == 1, "\(phone)")
+    #expect(shapes.count == 1, "\(phone)")
+  }
+}

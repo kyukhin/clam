@@ -17,41 +17,41 @@ struct ButtonBoard: View {
   }
 
   var body: some View {
-    PixelStage(width: boardWidth, pixel: boardPixel, height: 308) {
-      Note(KitGalleryStrings.buttonMainButtons).pixelPlaced(x: 12, y: 4)
+    PixelStage(height: 308) {
+      Note(KitGalleryStrings.buttonMainButtons).pixelPlaced(x: 2, y: 4)
       Panel(.windowMain, crop: PixelRect(12, 85, 232, 23)).accessibilityHidden(true)
-        .pixelPlaced(x: 10, y: 14)
+        .pixelPlaced(x: 0, y: 14)
 
-      Note(KitGalleryStrings.buttonWorking).pixelPlaced(x: 12, y: 44)
+      Note(KitGalleryStrings.buttonWorking).pixelPlaced(x: 2, y: 44)
       Panel(.windowMain, crop: playCrop) {
         KitButton(play, label: KitGalleryStrings.play)
           .accessibilityIdentifier(Identifier.playPlain)
       }
-      .pixelPlaced(x: 12, y: 54)
+      .pixelPlaced(x: 2, y: 54)
       Panel(.windowMain, crop: playCrop) {
         KitButtonSample(play, label: KitGalleryStrings.play, state: .pressed)
       }
-      .pixelPlaced(x: 52, y: 54)
+      .pixelPlaced(x: 42, y: 54)
       Panel(.windowMain, crop: playCrop) {
         KitButton(play, label: KitGalleryStrings.play)
           .disabled(true)
           .accessibilityIdentifier(Identifier.playDisabled)
       }
-      .pixelPlaced(x: 92, y: 54)
+      .pixelPlaced(x: 82, y: 54)
 
-      Note(KitGalleryStrings.buttonLamp).pixelPlaced(x: 12, y: 84)
+      Note(KitGalleryStrings.buttonLamp).pixelPlaced(x: 2, y: 84)
       Panel(.windowMain, crop: PixelRect(217, 56, 49, 15)).accessibilityHidden(true)
-        .pixelPlaced(x: 12, y: 94)
+        .pixelPlaced(x: 2, y: 94)
       Panel(.windowMain, crop: PixelRect(163, 88, 77, 17)).accessibilityHidden(true)
-        .pixelPlaced(x: 70, y: 93)
+        .pixelPlaced(x: 60, y: 93)
 
-      Note(KitGalleryStrings.buttonUnderList).pixelPlaced(x: 12, y: 118)
+      Note(KitGalleryStrings.buttonUnderList).pixelPlaced(x: 2, y: 118)
       Panel(.windowListBottom, crop: listCrop).accessibilityHidden(true)
-        .pixelPlaced(x: 10, y: 128)
+        .pixelPlaced(x: 0, y: 128)
       Panel(.windowListBottom, crop: PixelRect(226, 6, 30, 22)).accessibilityHidden(true)
-        .pixelPlaced(x: 132, y: 128)
+        .pixelPlaced(x: 122, y: 128)
 
-      Note(KitGalleryStrings.buttonRemPressed).pixelPlaced(x: 12, y: 158)
+      Note(KitGalleryStrings.buttonRemPressed).pixelPlaced(x: 2, y: 158)
       Panel(.windowListBottom, crop: listCrop) {
         KitButton(
           .listOriginal(index: 1, text: KitGalleryStrings.removeWord),
@@ -59,47 +59,47 @@ struct ButtonBoard: View {
         )
         .accessibilityIdentifier(Identifier.removeOn)
       }
-      .pixelPlaced(x: 10, y: 168)
+      .pixelPlaced(x: 0, y: 168)
 
-      Note(KitGalleryStrings.buttonBackSort).pixelPlaced(x: 12, y: 198)
+      Note(KitGalleryStrings.buttonBackSort).pixelPlaced(x: 2, y: 198)
       Panel(.windowListBottom, crop: listCrop) {
         backButton.accessibilityIdentifier(Identifier.backFirst)
         sortButton(isOn: false).accessibilityIdentifier(Identifier.sortFirst)
       }
-      .pixelPlaced(x: 10, y: 208)
+      .pixelPlaced(x: 0, y: 208)
       Panel(.windowListBottom, crop: listCrop) {
         backButton.accessibilityIdentifier(Identifier.backSecond)
         sortButton(isOn: true).accessibilityIdentifier(Identifier.sortOn)
       }
-      .pixelPlaced(x: 134, y: 208)
+      .pixelPlaced(x: 124, y: 208)
 
-      Note(KitGalleryStrings.buttonAction).pixelPlaced(x: 12, y: 238)
+      Note(KitGalleryStrings.buttonAction).pixelPlaced(x: 2, y: 238)
       KitButton(
         .text(KitGalleryStrings.tryAgain, removes: false, width: .fitsText),
         label: KitGalleryStrings.tryAgain
       )
       .accessibilityIdentifier(Identifier.tryAgainPlain)
-      .pixelPlaced(x: 12, y: 248)
+      .pixelPlaced(x: 2, y: 248)
       KitButtonSample(
         .text(KitGalleryStrings.tryAgain, removes: false, width: .fitsText),
         label: KitGalleryStrings.tryAgain, state: .pressed
       )
-      .pixelPlaced(x: 80, y: 248)
+      .pixelPlaced(x: 70, y: 248)
       KitButton(
         .text(KitGalleryStrings.tryAgain, removes: false, width: .fitsText),
         label: KitGalleryStrings.tryAgain
       )
       .disabled(true)
       .accessibilityIdentifier(Identifier.tryAgainDisabled)
-      .pixelPlaced(x: 148, y: 248)
+      .pixelPlaced(x: 138, y: 248)
 
-      Note(KitGalleryStrings.buttonRemoves).pixelPlaced(x: 12, y: 274)
+      Note(KitGalleryStrings.buttonRemoves).pixelPlaced(x: 2, y: 274)
       KitButton(
         .text(KitGalleryStrings.removesSomething, removes: true, width: .confirm),
         label: KitGalleryStrings.removesSomething
       )
       .accessibilityIdentifier(Identifier.removesSomething)
-      .pixelPlaced(x: 12, y: 284)
+      .pixelPlaced(x: 2, y: 284)
     }
   }
 

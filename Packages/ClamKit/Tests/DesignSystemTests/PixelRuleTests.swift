@@ -115,15 +115,6 @@ import Testing
     #expect(outside.pixel == PixelRule.referencePixel)
   }
 
-  @Test func aStageWithAGivenWidthAndPixelGivesItToItsContent() throws {
-    let seen = Seen()
-    let image = try render(
-      PixelStage(width: 393, pixel: 1.25, height: 100) { Probe(seen: seen) }, phone: .reference)
-    #expect(seen.pixel == 1.25)
-    #expect(image.width == 393 * 3)
-    #expect(image.height == 375)
-  }
-
   // MARK: tap-min
 
   @Test func tapMinIs33And31And28PixelsOnThePhonesAnd33OnDisplayZoom() {

@@ -54,9 +54,12 @@ public struct KitButton: View {
   private let isOn: Bool?
   private let action: () -> Void
 
+  @State private var isTouched = false
   @Environment(\.skin) private var skin
   @Environment(\.pixelGrid) private var grid
   @Environment(\.pixel) private var pixel
+  @Environment(\.isEnabled) private var isEnabled
+  @Environment(\.pressRecorder) private var recorder
 
   /// `isOn` is nil for a button that cannot be on.
   public init(_ face: Face, label: String, isOn: Bool? = nil, action: @escaping () -> Void = {}) {
@@ -72,17 +75,24 @@ public struct KitButton: View {
     let inner = grid.placed(at: art.origin ?? PixelPoint(0, 0))
     let size = inner.size(width: art.rect.width, height: art.rect.height)
     let origin = art.origin.map { grid.point($0) } ?? .zero
-    Button(action: action) { EmptyView() }
-      .buttonStyle(
-        KitButtonStyle(
-          art: art, label: label, isOn: isOn ?? false, size: size,
-          tap: PixelRule.tapMinPoints(pixel: pixel, in: skin))
-      )
-      .frame(width: size.width, height: size.height)
-      .environment(\.pixelOrigin, inner.origin)
-      .offset(x: origin.x, y: origin.y)
-      .accessibilityLabel(label)
-      .accessibilityAddTraits(isOn == true ? .isSelected : [])
+    let tap = PixelRule.tapMinPoints(pixel: pixel, in: skin)
+    Button(action: {
+      recorder?.reportTap()
+      action()
+    }) { EmptyView() }
+    .buttonStyle(
+      KitButtonStyle(
+        art: art, label: label, isOn: isOn ?? false, isTouched: isTouched, size: size, tap: tap)
+    )
+    .fingerDown(
+      $isTouched, in: CGSize(width: max(size.width, tap), height: max(size.height, tap)),
+      isEnabled: isEnabled
+    )
+    .frame(width: size.width, height: size.height)
+    .environment(\.pixelOrigin, inner.origin)
+    .offset(x: origin.x, y: origin.y)
+    .accessibilityLabel(label)
+    .accessibilityAddTraits(isOn == true ? .isSelected : [])
   }
 }
 
@@ -90,13 +100,19 @@ private struct KitButtonStyle: ButtonStyle {
   let art: ButtonArt
   let label: String
   let isOn: Bool
+  /// Whether a finger is on the button from its touch. `configuration.isPressed` is late in a scroll
+  /// view, so the look follows the finger itself (`FingerDown`).
+  let isTouched: Bool
   let size: CGSize
   let tap: CGFloat
 
   func makeBody(configuration: Configuration) -> some View {
-    EnabledLook(art: art, label: label, isOn: isOn, isPressed: configuration.isPressed, size: size)
-      .frame(width: max(size.width, tap), height: max(size.height, tap))
-      .contentShape(Rectangle())
+    EnabledLook(
+      art: art, label: label, isOn: isOn, isPressed: configuration.isPressed || isTouched,
+      size: size
+    )
+    .frame(width: max(size.width, tap), height: max(size.height, tap))
+    .contentShape(Rectangle())
   }
 
   /// Reads whether the button works from the environment, which a style cannot read by itself.
@@ -108,10 +124,15 @@ private struct KitButtonStyle: ButtonStyle {
     let size: CGSize
 
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.pressRecorder) private var recorder
 
     var body: some View {
+      // A button that does not work shows no pressed look, whatever touches it.
+      let isShown = isPressed && isEnabled
       ButtonLook(
-        art: art, label: label, isPressed: isPressed, isOn: isOn, isEnabled: isEnabled, size: size)
+        art: art, label: label, isPressed: isShown, isOn: isOn, isEnabled: isEnabled, size: size
+      )
+      .reportPressedLook(isShown, to: recorder)
     }
   }
 }

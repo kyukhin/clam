@@ -111,9 +111,11 @@ final class KitGalleryUITests: XCTestCase {
     continueAfterFailure = false
   }
 
-  private func launchApp(plain: Bool = false) -> XCUIApplication {
+  private func launchApp(plain: Bool = false, probe: Bool = false) -> XCUIApplication {
     let app = XCUIApplication()
-    app.launchArguments = ["-ClamOutputVolume", "0"] + (plain ? ["-ClamSkin", "plain"] : [])
+    app.launchArguments =
+      ["-ClamOutputVolume", "0"] + (plain ? ["-ClamSkin", "plain"] : [])
+      + (probe ? ["-ClamPressProbe"] : [])
     app.launch()
     return app
   }
@@ -151,6 +153,25 @@ final class KitGalleryUITests: XCTestCase {
     checkFields(of: app, plain: plain)
     checkRows(of: app)
     checkSliders(of: app)
+    checkInsideTheWidth(of: app)
+  }
+
+  /// A board fills the width of the screen and no more, so no row, slider or field stands outside the
+  /// screen at the sides, whatever the width of the phone is (spec E-05, C10). A button is not in the
+  /// list: the page puts the play button of K6 2 pixels from the side, and its area of 44 points
+  /// reaches 1 point over the side of a screen of 375 points.
+  private func checkInsideTheWidth(of app: XCUIApplication) {
+    let width = app.windows.firstMatch.frame.width
+    let queries = [rowButtons(app), app.sliders, app.textFields, app.secureTextFields]
+    for query in queries {
+      for element in query.allElementsBoundByIndex {
+        let frame = element.frame
+        XCTAssertGreaterThanOrEqual(
+          frame.minX, -tolerance, "\(element.label) is left of the screen")
+        XCTAssertLessThanOrEqual(
+          frame.maxX, width + tolerance, "\(element.label) is right of the screen")
+      }
+    }
   }
 
   /// The buttons that are rows of the list of K5.
@@ -195,6 +216,16 @@ final class KitGalleryUITests: XCTestCase {
       let frame = found.firstMatch.frame
       XCTAssertGreaterThanOrEqual(frame.width, tapMin - tolerance, "\(slider.label) is narrow")
       XCTAssertGreaterThanOrEqual(frame.height, tapMin - tolerance, "\(slider.label) is low")
+    }
+    // The area of a working slider touches the area of no other slider at any width of a phone:
+    // the sliders that would touch are pictures, and the disabled long slider stands 7 points
+    // higher than its thumb.
+    let frames = app.sliders.allElementsBoundByIndex.map(\.frame)
+    for (index, first) in frames.enumerated() {
+      for second in frames[(index + 1)...] {
+        XCTAssertFalse(
+          first.intersects(second), "the areas of two sliders touch: \(first), \(second)")
+      }
     }
   }
 
@@ -322,7 +353,7 @@ final class KitGalleryUITests: XCTestCase {
     // The audit looks at the elements on the screen, so it runs after each swipe over the gallery.
     for _ in 0..<24 {
       try app.performAccessibilityAudit(for: .sufficientElementDescription)
-      app.swipeUp()
+      scrollUp(app)
     }
   }
 
@@ -332,18 +363,133 @@ final class KitGalleryUITests: XCTestCase {
       NSPredicate(format: "label == 'Try again' AND isEnabled == true")
     ).firstMatch
     XCTAssertTrue(play.waitForExistence(timeout: 10))
-    for _ in 0..<30 where !play.isHittable { app.swipeUp() }
+    for _ in 0..<30 where !play.isHittable { scrollUp(app) }
     XCTAssertTrue(play.isHittable, "the button cannot be tapped")
     play.tap()
     XCTAssertTrue(play.exists)
     XCTAssertTrue(play.isEnabled)
   }
 
+  /// Scrolls the gallery up by a drag of 300 points that starts at the left side of the screen and
+  /// is far from the bottom edge. `swipeUp()` starts near the bottom edge, and under load iOS can
+  /// read that as the gesture of the app switcher and close the app.
+  private func scrollUp(_ app: XCUIApplication) {
+    let origin = app.coordinate(withNormalizedOffset: .zero)
+    origin.withOffset(CGVector(dx: 5, dy: 500)).press(
+      forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: 5, dy: 200)),
+      withVelocity: .fast, thenHoldForDuration: 0.3)
+  }
+
   /// Scrolls the gallery up until the element can be tapped.
   private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
     XCTAssertTrue(element.waitForExistence(timeout: 10))
-    for _ in 0..<30 where !element.isHittable { app.swipeUp() }
+    for _ in 0..<30 where !element.isHittable { scrollUp(app) }
     XCTAssertTrue(element.isHittable, "the element cannot be tapped")
+  }
+
+  /// What the line of the gallery over the first board says: the pressed looks that the pieces
+  /// showed, how long the last one stood in milliseconds, and the taps that the pieces answered. The
+  /// app writes the line only when it is launched with `-ClamPressProbe`.
+  private struct PressReading {
+    let looks: Int
+    let lastMilliseconds: Int
+    let taps: Int
+  }
+
+  private func pressReading(_ app: XCUIApplication) -> PressReading {
+    let line = app.staticTexts["kitgallery.press.probe"].label
+    let numbers = line.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
+    XCTAssertEqual(numbers.count, 3, "the line is \(line)")
+    return PressReading(
+      looks: numbers.first ?? -1, lastMilliseconds: numbers.dropFirst().first ?? -1,
+      taps: numbers.last ?? -1)
+  }
+
+  /// The pieces that answer a tap in the gallery, one of each kind: a button of the main window, a
+  /// button of a list window, a button with a text, an action of a task window and a row of a list,
+  /// in the order of the page: the test only scrolls up.
+  private var touchedPieces: [(name: String, predicate: String)] {
+    [
+      (
+        "Row", "label BEGINSWITH 'Robert Louis Stevenson - Treasure Island' AND isSelected == false"
+      ),
+      ("Play", "label == 'Play' AND isEnabled == true"),
+      ("Sort", "label == 'Sort' AND isEnabled == true AND isSelected == false"),
+      ("Try again", "label == 'Try again' AND isEnabled == true"),
+      ("Next", "label == 'Next' AND isEnabled == true"),
+    ]
+  }
+
+  /// A button shows its pressed look from the touch, also when the tap is quick. The gallery stands
+  /// in a scroll view, which hands a touch to its content about 0.15 s late, and a button that waits
+  /// for that shows its pressed look after the finger has gone. The look must stand for about as
+  /// long as the finger does: the finger of this test is down for 0.1 s, so the look stands more
+  /// than 50 ms, where a look that came late stands for no time at all.
+  func testAQuickTapShowsThePressedLookFromTheTouchAndStillAnswersTheTap() {
+    let app = launchApp(probe: true)
+    for piece in touchedPieces {
+      let element = app.buttons.matching(NSPredicate(format: piece.predicate)).firstMatch
+      XCTAssertTrue(element.waitForExistence(timeout: 10), piece.name)
+      reveal(element, in: app)
+      let before = pressReading(app)
+      element.press(forDuration: 0.1)
+      let after = pressReading(app)
+      XCTAssertEqual(after.looks, before.looks + 1, "\(piece.name): the pressed look did not show")
+      XCTAssertGreaterThan(
+        after.lastMilliseconds, 50,
+        "\(piece.name): the pressed look stood \(after.lastMilliseconds) ms for a touch of 100 ms")
+      XCTAssertEqual(after.taps, before.taps + 1, "\(piece.name): the tap was not answered")
+    }
+  }
+
+  /// A button that does not work shows no pressed look and answers no tap.
+  func testADisabledButtonShowsNoPressedLookAndAnswersNoTap() {
+    let app = launchApp(probe: true)
+    let disabled = app.buttons.matching(
+      NSPredicate(format: "label == 'Try again' AND isEnabled == false")
+    ).firstMatch
+    reveal(disabled, in: app)
+    let before = pressReading(app)
+    disabled.press(forDuration: 0.3)
+    let after = pressReading(app)
+    XCTAssertEqual(after.looks, before.looks)
+    XCTAssertEqual(after.taps, before.taps)
+  }
+
+  /// A finger that goes down on a button and moves up slowly scrolls the gallery, as a finger does
+  /// on a button of iOS: the pressed look ends when the scroll starts, and the button answers no tap.
+  func testAFingerThatScrollsTheGalleryFromAButtonEndsThePressedLookAndTapsNothing() {
+    let app = launchApp(probe: true)
+    let button = app.buttons.matching(
+      NSPredicate(format: "label == 'Try again' AND isEnabled == true")
+    ).firstMatch
+    reveal(button, in: app)
+    // The finger moves up by 150 points, so the button must stand low enough on the screen, and
+    // not so low that the drag starts at the bottom edge, where iOS takes the touch for itself.
+    let height = app.windows.firstMatch.frame.height
+    for _ in 0..<8 where button.frame.midY < 400 || button.frame.midY > height - 100 {
+      let origin = app.coordinate(withNormalizedOffset: .zero)
+      let from = button.frame.midY < 400 ? 300 : 500
+      let to = button.frame.midY < 400 ? 500 : 350
+      origin.withOffset(CGVector(dx: 5, dy: from)).press(
+        forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: 5, dy: to)),
+        withVelocity: .slow, thenHoldForDuration: 0.4)
+    }
+    XCTAssertGreaterThanOrEqual(button.frame.midY, 400)
+    XCTAssertLessThanOrEqual(button.frame.midY, height - 100)
+    let top = button.frame.minY
+    let before = pressReading(app)
+    let start = button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+    start.press(
+      forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -150)),
+      withVelocity: .slow, thenHoldForDuration: 1.0)
+    let after = pressReading(app)
+    XCTAssertLessThan(button.frame.minY, top - 20, "the gallery did not scroll")
+    XCTAssertEqual(after.taps, before.taps, "a scroll is no tap")
+    XCTAssertEqual(after.looks, before.looks + 1)
+    // The finger stays down for more than 1.5 s, and the look ends when the scroll starts.
+    XCTAssertLessThan(
+      after.lastMilliseconds, 500, "the pressed look stood on after the scroll had started")
   }
 
   func testTheFieldTakesATextAndTheControlThatClearsItEmptiesTheField() {
@@ -491,29 +637,31 @@ final class KitGalleryUITests: XCTestCase {
     XCTAssertFalse(last.exists, "the last row is built before it comes on the screen")
     let first = app.buttons["kitgallery.k5.row.3"]
     XCTAssertTrue(first.exists)
-    // The whole list stands on the screen first: a finger at the side of the windows, in the black
-    // of the screen, scrolls the gallery and not the list.
+    // The whole list stands on the screen first: a finger at the left edge of the screen, over
+    // the frame of the list window, scrolls the gallery and not the list.
     let origin = app.coordinate(withNormalizedOffset: .zero)
     let screen = app.windows.firstMatch.frame
+    // The screen of the list is seven rows, and a row is as high as its first row on each phone.
+    let listHeight = 7 * first.frame.height
     for _ in 0..<8 {
       let frame = first.frame
       if frame.minY < 100 {
         origin.withOffset(CGVector(dx: 5, dy: 300)).press(
           forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: 5, dy: 500)),
           withVelocity: .slow, thenHoldForDuration: 0.4)
-      } else if frame.minY + 308 > screen.height - 60 {
+      } else if frame.minY + listHeight > screen.height - 60 {
         origin.withOffset(CGVector(dx: 5, dy: 500)).press(
           forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: 5, dy: 300)),
           withVelocity: .slow, thenHoldForDuration: 0.4)
       }
     }
     XCTAssertGreaterThanOrEqual(first.frame.minY, 100)
-    XCTAssertLessThanOrEqual(first.frame.minY + 308, screen.height - 60)
-    // The finger drags the list up over the 308 points of its screen, many times.
+    XCTAssertLessThanOrEqual(first.frame.minY + listHeight, screen.height - 60)
+    // The finger drags the list up over the height of its screen, many times.
     let x = first.frame.midX
     let top = first.frame.minY
     for _ in 0..<14 where !last.exists {
-      origin.withOffset(CGVector(dx: x, dy: top + 280)).press(
+      origin.withOffset(CGVector(dx: x, dy: top + listHeight * 0.9)).press(
         forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: x, dy: top + 30)),
         withVelocity: .fast, thenHoldForDuration: 0.3)
     }

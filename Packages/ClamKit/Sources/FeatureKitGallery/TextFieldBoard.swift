@@ -13,28 +13,28 @@ struct TextFieldBoard: View {
   private let crop = PixelRect(126, 4, 100, 18)
 
   var body: some View {
-    PixelStage(width: boardWidth, pixel: boardPixel, height: 122) {
-      Note(KitGalleryStrings.fieldEmpty).pixelPlaced(x: 12, y: 4)
+    PixelStage(height: 122) {
+      Note(KitGalleryStrings.fieldEmpty).pixelPlaced(x: 2, y: 4)
       Panel(.windowListBottom, crop: crop) { field($empty) }
-        .pixelPlaced(x: 10, y: 14)
+        .pixelPlaced(x: 0, y: 14)
 
-      Note(KitGalleryStrings.fieldWithText).pixelPlaced(x: 12, y: 32)
+      Note(KitGalleryStrings.fieldWithText).pixelPlaced(x: 2, y: 32)
       Panel(.windowListBottom, crop: crop) { field($typed) }
-        .pixelPlaced(x: 10, y: 42)
+        .pixelPlaced(x: 0, y: 42)
 
-      Note(KitGalleryStrings.fieldKeyboardEmpty).pixelPlaced(x: 12, y: 60)
+      Note(KitGalleryStrings.fieldKeyboardEmpty).pixelPlaced(x: 2, y: 60)
       Panel(.windowListBottom, crop: crop) {
         KitTextFieldSample(.list, prompt: KitGalleryStrings.fieldPrompt, hasKeyboard: true)
       }
-      .pixelPlaced(x: 10, y: 70)
+      .pixelPlaced(x: 0, y: 70)
 
-      Note(KitGalleryStrings.fieldKeyboardText).pixelPlaced(x: 12, y: 88)
+      Note(KitGalleryStrings.fieldKeyboardText).pixelPlaced(x: 2, y: 88)
       Panel(.windowListBottom, crop: crop) {
         KitTextFieldSample(
           .list, text: KitGalleryStrings.fieldSample, prompt: KitGalleryStrings.fieldPrompt,
           hasKeyboard: true)
       }
-      .pixelPlaced(x: 10, y: 98)
+      .pixelPlaced(x: 0, y: 98)
     }
   }
 

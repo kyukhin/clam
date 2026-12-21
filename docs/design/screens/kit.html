@@ -1619,7 +1619,10 @@ svg.pic { display: block; background: #000000; }
 <p><span class="status">approved</span> Rules and index: <code>docs/design/README.md</code>. Values: <code>docs/design/skin.md</code>. Behavior: <code>docs/specs/E-05-retro-design-and-ui-kit.md</code>.</p>
 <p>The kit has 11 pieces. This page draws each piece in each of its states, then the letters, the digits, the
 equalizer window, the task window and the pictures. Where the study has a piece, the board draws that part of the study. The kit
-draws only a state or a content over it. Each board is 275 pixels wide and fills 393 points, the width of the reference phone. On a phone the
+draws only a state or a content over it. Each board is 275 pixels wide and fills 393 points, the width of the reference phone. A board
+is not one picture. Each window, each part of a window, each message and each confirmation of a board starts on a whole screen
+pixel. Each counts its pixels as <code>skin.md</code> says. A part of a window counts them from the top left pixel of the
+whole window. So it has the screen pixels that it has on a screen. On a phone the
 boards are the kit gallery of the spec of E-05.</p>
 <p>The look is the look of <code>player-demo.html</code>, the study that kyukhin approved on 2026-12-11. The
 screen is two windows of the study: the main window, and under it the list window. Each window is the picture of the
@@ -1694,7 +1697,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-4f" x="140" y="138" style="fill:var(--display-text-dim)"/>
 <use href="#led-57" x="145" y="138" style="fill:var(--display-text-dim)"/>
 </g>
-<svg y="635" width="412" height="197"><g transform="scale(4.2872727) translate(-9 -20)">
+<svg y="635" width="411" height="197"><g transform="translate(-39 -86) scale(4.2872727)">
 <use href="#window-main"/>
 </g></svg>
 </svg></figure>
@@ -1750,7 +1753,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-44" x="35" y="4" style="fill:var(--display-text-dim)"/>
 <use href="#led-53" x="40" y="4" style="fill:var(--display-text-dim)"/>
 </g>
-<svg x="9" y="60" width="412" height="197"><g transform="scale(4.2872727) translate(-9 -20)">
+<svg x="9" y="60" width="411" height="197"><g transform="translate(-39 -86) scale(4.2872727)">
 <use href="#window-main"/>
 <path style="fill:var(--lamp-play-off)" d="M24 28h3v3h-3z"/>
 <path style="fill:var(--lamp-busy-off)" d="M24 34h3v3h-3z"/>
@@ -1767,7 +1770,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-35" x="155" y="4" style="fill:var(--display-text-dim)"/>
 <use href="#led-39" x="160" y="4" style="fill:var(--display-text-dim)"/>
 </g>
-<svg x="600" y="60" width="412" height="197"><g transform="scale(4.2872727) translate(-9 -20)">
+<svg x="600" y="60" width="411" height="197"><g transform="translate(-39 -86) scale(4.2872727)">
 <use href="#window-main"/>
 <path style="fill:var(--lamp-play-off)" d="M24 28h3v3h-3z"/>
 <path style="fill:var(--lamp-busy-off)" d="M24 34h3v3h-3z"/>
@@ -1786,7 +1789,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-30" x="27" y="64" style="fill:var(--display-text-dim)"/>
 <use href="#led-30" x="32" y="64" style="fill:var(--display-text-dim)"/>
 </g>
-<svg x="9" y="317" width="412" height="197"><g transform="scale(4.2872727) translate(-9 -20)">
+<svg x="9" y="317" width="411" height="197"><g transform="translate(-39 -86) scale(4.2872727)">
 <use href="#window-main"/>
 <path style="fill:var(--lamp-play-off)" d="M24 28h3v3h-3z"/>
 <path style="fill:var(--lamp-busy-off)" d="M24 34h3v3h-3z"/>
@@ -1808,7 +1811,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-35" x="170" y="64" style="fill:var(--display-text-dim)"/>
 <use href="#led-39" x="175" y="64" style="fill:var(--display-text-dim)"/>
 </g>
-<svg x="600" y="317" width="412" height="197"><g transform="scale(4.2872727) translate(-9 -20)">
+<svg x="600" y="317" width="411" height="197"><g transform="translate(-39 -86) scale(4.2872727)">
 <use href="#window-main"/>
 <path style="fill:var(--lamp-play-off)" d="M24 28h3v3h-3z"/>
 <path style="fill:var(--lamp-busy-off)" d="M24 34h3v3h-3z"/>
@@ -1833,7 +1836,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-47" x="47" y="124" style="fill:var(--display-text-dim)"/>
 <use href="#led-4e" x="52" y="124" style="fill:var(--display-text-dim)"/>
 </g>
-<svg x="9" y="574" width="412" height="197"><g transform="scale(4.2872727) translate(-9 -20)">
+<svg x="9" y="574" width="411" height="197"><g transform="translate(-39 -86) scale(4.2872727)">
 <use href="#window-main"/>
 <path style="fill:var(--lamp-play-off)" d="M24 28h3v3h-3z"/>
 <path style="fill:var(--lamp-busy-off)" d="M24 34h3v3h-3z"/>
@@ -1852,7 +1855,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-4d" x="163" y="124" style="fill:var(--display-text-dim)"/>
 <use href="#led-45" x="169" y="124" style="fill:var(--display-text-dim)"/>
 </g>
-<svg x="600" y="574" width="412" height="197"><g transform="scale(4.2872727) translate(-9 -20)">
+<svg x="600" y="574" width="411" height="197"><g transform="translate(-39 -86) scale(4.2872727)">
 <use href="#window-main"/>
 <path style="fill:var(--lamp-play-off)" d="M24 28h3v3h-3z"/>
 <path style="fill:var(--lamp-busy-off)" d="M24 34h3v3h-3z"/>
@@ -1880,7 +1883,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-54" x="69" y="4" style="fill:var(--display-text-dim)"/>
 <use href="#led-53" x="75" y="4" style="fill:var(--display-text-dim)"/>
 </g>
-<svg y="60" width="690" height="69"><g transform="scale(4.2872727) translate(-107 -22)">
+<svg y="60" width="690" height="69"><g transform="translate(-459 -94) scale(4.2872727)">
 <use href="#window-main"/>
 <use href="#led-43" x="111" y="27" style="fill:var(--display-text)"/>
 <use href="#led-48" x="116" y="27" style="fill:var(--display-text)"/>
@@ -1930,7 +1933,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-52" x="119" y="32" style="fill:var(--display-text-dim)"/>
 <use href="#led-54" x="124" y="32" style="fill:var(--display-text-dim)"/>
 </g>
-<svg y="180" width="690" height="69"><g transform="scale(4.2872727) translate(-107 -22)">
+<svg y="180" width="690" height="69"><g transform="translate(-459 -94) scale(4.2872727)">
 <use href="#window-main"/>
 <use href="#led-33" x="111" y="27" style="fill:var(--display-text)"/>
 <use href="#led-2e" x="116" y="27" style="fill:var(--display-text)"/>
@@ -1988,7 +1991,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-41" x="163" y="60" style="fill:var(--display-text-dim)"/>
 <use href="#led-59" x="168" y="60" style="fill:var(--display-text-dim)"/>
 </g>
-<svg y="300" width="690" height="69"><g transform="scale(4.2872727) translate(-107 -22)">
+<svg y="300" width="690" height="69"><g transform="translate(-459 -94) scale(4.2872727)">
 <use href="#window-main"/>
 <use href="#led-54" x="111" y="27" style="fill:var(--display-text)"/>
 <use href="#led-49" x="116" y="27" style="fill:var(--display-text)"/>
@@ -2046,7 +2049,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-53" x="162" y="88" style="fill:var(--display-text-dim)"/>
 <use href="#led-54" x="167" y="88" style="fill:var(--display-text-dim)"/>
 </g>
-<svg y="420" width="429" height="69"><g transform="scale(4.2872727) translate(-126 -5)">
+<svg y="420" width="429" height="69"><g transform="translate(-540 -21) scale(4.2872727)">
 <use href="#window-list-bottom"/>
 <use href="#led-4a" x="132" y="10" style="fill:var(--display-text)"/>
 <use href="#led-55" x="137" y="10" style="fill:var(--display-text)"/>
@@ -2464,7 +2467,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-45" x="255" y="4" style="fill:var(--display-text-dim)"/>
 <use href="#led-4d" x="260" y="4" style="fill:var(--display-text-dim)"/>
 </g>
-<svg y="60" width="995" height="99"><g transform="scale(4.2872727) translate(-12 -85)">
+<svg y="60" width="995" height="99"><g transform="translate(-51 -364) scale(4.2872727)">
 <use href="#window-main"/>
 </g></svg>
 <g transform="scale(4.2872727)">
@@ -2513,10 +2516,10 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-45" x="229" y="44" style="fill:var(--display-text-dim)"/>
 <use href="#led-44" x="234" y="44" style="fill:var(--display-text-dim)"/>
 </g>
-<svg x="9" y="232" width="120" height="99"><g transform="scale(4.2872727) translate(-36 -85)">
+<svg x="9" y="232" width="120" height="99"><g transform="translate(-154 -364) scale(4.2872727)">
 <use href="#window-main"/>
 </g></svg>
-<svg x="180" y="232" width="120" height="99"><g transform="scale(4.2872727) translate(-36 -85)">
+<svg x="180" y="232" width="120" height="99"><g transform="translate(-154 -364) scale(4.2872727)">
 <use href="#window-main"/>
 <path style="fill:var(--button-face-pressed)" d="M39 88h22v17h-22z"/>
 <path style="fill:var(--button-dark)" d="M39 88h22v1h-22z"/>
@@ -2529,7 +2532,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <path style="fill:var(--button-edge)" d="M41 103h19v1h-19z"/>
 <use href="#p-icon-play" x="46" y="93"/>
 </g></svg>
-<svg x="352" y="232" width="120" height="99"><g transform="scale(4.2872727) translate(-36 -85)">
+<svg x="352" y="232" width="120" height="99"><g transform="translate(-154 -364) scale(4.2872727)">
 <use href="#window-main"/>
 <path style="fill:var(--button-face)" d="M41 90h17v13h-17z"/>
 <use href="#p-icon-play-flat" x="45" y="92" style="fill:var(--button-text-disabled)"/>
@@ -2563,10 +2566,10 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-49" x="148" y="84" style="fill:var(--display-text-dim)"/>
 <use href="#led-54" x="152" y="84" style="fill:var(--display-text-dim)"/>
 </g>
-<svg x="9" y="403" width="210" height="64"><g transform="scale(4.2872727) translate(-217 -56)">
+<svg x="9" y="403" width="210" height="64"><g transform="translate(-930 -240) scale(4.2872727)">
 <use href="#window-main"/>
 </g></svg>
-<svg x="257" y="399" width="330" height="73"><g transform="scale(4.2872727) translate(-163 -88)">
+<svg x="257" y="399" width="330" height="73"><g transform="translate(-699 -377) scale(4.2872727)">
 <use href="#window-main"/>
 </g></svg>
 <g transform="scale(4.2872727)">
@@ -2593,10 +2596,10 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-53" x="117" y="118" style="fill:var(--display-text-dim)"/>
 <use href="#led-54" x="122" y="118" style="fill:var(--display-text-dim)"/>
 </g>
-<svg y="549" width="497" height="94"><g transform="scale(4.2872727) translate(-9 -6)">
+<svg y="549" width="497" height="94"><g transform="translate(-39 -26) scale(4.2872727)">
 <use href="#window-list-bottom"/>
 </g></svg>
-<svg x="523" y="549" width="129" height="94"><g transform="scale(4.2872727) translate(-226 -6)">
+<svg x="523" y="549" width="129" height="94"><g transform="translate(-969 -26) scale(4.2872727)">
 <use href="#window-list-bottom"/>
 </g></svg>
 <g transform="scale(4.2872727)">
@@ -2625,7 +2628,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-49" x="129" y="158" style="fill:var(--display-text-dim)"/>
 <use href="#led-4e" x="133" y="158" style="fill:var(--display-text-dim)"/>
 </g>
-<svg y="720" width="497" height="94"><g transform="scale(4.2872727) translate(-9 -6)">
+<svg y="720" width="497" height="94"><g transform="translate(-39 -26) scale(4.2872727)">
 <use href="#window-list-bottom"/>
 <path style="fill:var(--button-face)" d="M43 8h22v18h-22z"/>
 <path style="fill:var(--button-dark)" d="M43 8h22v1h-22z"/>
@@ -2675,7 +2678,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-49" x="182" y="198" style="fill:var(--display-text-dim)"/>
 <use href="#led-4e" x="186" y="198" style="fill:var(--display-text-dim)"/>
 </g>
-<svg y="892" width="497" height="94"><g transform="scale(4.2872727) translate(-9 -6)">
+<svg y="892" width="497" height="94"><g transform="translate(-39 -26) scale(4.2872727)">
 <use href="#window-list-bottom"/>
 <path style="fill:var(--list-button-face)" d="M16 12h17v9h-17z"/>
 <use href="#micro-42" x="17" y="14" style="fill:var(--button-text)"/>
@@ -2688,7 +2691,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#micro-52" x="83" y="14" style="fill:var(--button-text)"/>
 <use href="#micro-54" x="87" y="14" style="fill:var(--button-text)"/>
 </g></svg>
-<svg x="532" y="892" width="497" height="94"><g transform="scale(4.2872727) translate(-9 -6)">
+<svg x="532" y="892" width="497" height="94"><g transform="translate(-39 -26) scale(4.2872727)">
 <use href="#window-list-bottom"/>
 <path style="fill:var(--list-button-face)" d="M16 12h17v9h-17z"/>
 <use href="#micro-42" x="17" y="14" style="fill:var(--button-text)"/>
@@ -2878,14 +2881,14 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <g transform="scale(4.2872727)">
 <use href="#led-30" x="2" y="4" style="fill:var(--display-text-dim)"/>
 </g>
-<svg y="60" width="1098" height="60"><g transform="scale(4.2872727) translate(-12 -70)">
+<svg y="60" width="1098" height="60"><g transform="translate(-51 -300) scale(4.2872727)">
 <use href="#window-main"/>
 <use href="#p-thumb-slider" x="17" y="72"/>
 </g></svg>
 <g transform="scale(4.2872727)">
 <use href="#led-30" x="2" y="136" style="fill:var(--display-text-dim)"/>
 </g>
-<svg x="9" y="626" width="300" height="64"><g transform="scale(4.2872727) translate(-105 -56)">
+<svg x="9" y="626" width="300" height="64"><g transform="translate(-450 -240) scale(4.2872727)">
 <use href="#window-main"/>
 <use href="#p-thumb-level" x="107" y="58"/>
 </g></svg>
@@ -2900,7 +2903,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-4c" x="41" y="30" style="fill:var(--display-text-dim)"/>
 <use href="#led-45" x="46" y="30" style="fill:var(--display-text-dim)"/>
 </g>
-<svg y="171" width="1098" height="60"><g transform="scale(4.2872727) translate(-12 -70)">
+<svg y="171" width="1098" height="60"><g transform="translate(-51 -300) scale(4.2872727)">
 <use href="#window-main"/>
 <use href="#p-thumb-slider" x="126" y="72"/>
 </g></svg>
@@ -2915,21 +2918,21 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-4c" x="133" y="136" style="fill:var(--display-text-dim)"/>
 <use href="#led-45" x="138" y="136" style="fill:var(--display-text-dim)"/>
 </g>
-<svg x="403" y="626" width="300" height="64"><g transform="scale(4.2872727) translate(-105 -56)">
+<svg x="403" y="626" width="300" height="64"><g transform="translate(-450 -240) scale(4.2872727)">
 <use href="#window-main"/>
 <use href="#p-thumb-level" x="132" y="58"/>
 </g></svg>
 <g transform="scale(4.2872727)">
 <use href="#led-31" x="2" y="56" style="fill:var(--display-text-dim)"/>
 </g>
-<svg y="283" width="1098" height="60"><g transform="scale(4.2872727) translate(-12 -70)">
+<svg y="283" width="1098" height="60"><g transform="translate(-51 -300) scale(4.2872727)">
 <use href="#window-main"/>
 <use href="#p-thumb-slider" x="235" y="72"/>
 </g></svg>
 <g transform="scale(4.2872727)">
 <use href="#led-31" x="186" y="136" style="fill:var(--display-text-dim)"/>
 </g>
-<svg x="797" y="626" width="300" height="64"><g transform="scale(4.2872727) translate(-105 -56)">
+<svg x="797" y="626" width="300" height="64"><g transform="translate(-450 -240) scale(4.2872727)">
 <use href="#window-main"/>
 <use href="#p-thumb-level" x="157" y="58"/>
 </g></svg>
@@ -2949,7 +2952,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-45" x="68" y="82" style="fill:var(--display-text-dim)"/>
 <use href="#led-52" x="73" y="82" style="fill:var(--display-text-dim)"/>
 </g>
-<svg y="394" width="1098" height="60"><g transform="scale(4.2872727) translate(-12 -70)">
+<svg y="394" width="1098" height="60"><g transform="translate(-51 -300) scale(4.2872727)">
 <use href="#window-main"/>
 <use href="#p-thumb-slider-held" x="126" y="72"/>
 </g></svg>
@@ -2969,7 +2972,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-45" x="68" y="164" style="fill:var(--display-text-dim)"/>
 <use href="#led-52" x="73" y="164" style="fill:var(--display-text-dim)"/>
 </g>
-<svg x="9" y="746" width="300" height="64"><g transform="scale(4.2872727) translate(-105 -56)">
+<svg x="9" y="746" width="300" height="64"><g transform="translate(-450 -240) scale(4.2872727)">
 <use href="#window-main"/>
 <use href="#p-thumb-level-held" x="132" y="58"/>
 </g></svg>
@@ -2983,7 +2986,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-45" x="31" y="108" style="fill:var(--display-text-dim)"/>
 <use href="#led-44" x="36" y="108" style="fill:var(--display-text-dim)"/>
 </g>
-<svg y="506" width="1098" height="60"><g transform="scale(4.2872727) translate(-12 -70)">
+<svg y="506" width="1098" height="60"><g transform="translate(-51 -300) scale(4.2872727)">
 <use href="#window-main"/>
 <use href="#p-thumb-slider-disabled" x="126" y="72"/>
 </g></svg>
@@ -2997,7 +3000,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-45" x="123" y="164" style="fill:var(--display-text-dim)"/>
 <use href="#led-44" x="128" y="164" style="fill:var(--display-text-dim)"/>
 </g>
-<svg x="403" y="746" width="300" height="64"><g transform="scale(4.2872727) translate(-105 -56)">
+<svg x="403" y="746" width="300" height="64"><g transform="translate(-450 -240) scale(4.2872727)">
 <use href="#window-main"/>
 <use href="#p-thumb-level-disabled" x="132" y="58"/>
 </g></svg>
@@ -3014,7 +3017,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-4e" x="242" y="164" style="fill:var(--display-text-dim)"/>
 <use href="#led-45" x="247" y="164" style="fill:var(--display-text-dim)"/>
 </g>
-<svg x="815" y="746" width="180" height="64"><g transform="scale(4.2872727) translate(-175 -56)">
+<svg x="815" y="746" width="180" height="64"><g transform="translate(-750 -240) scale(4.2872727)">
 <use href="#window-main"/>
 <use href="#p-thumb-level" x="189" y="58"/>
 </g></svg>
@@ -3028,7 +3031,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-54" x="18" y="4" style="fill:var(--display-text-dim)"/>
 <use href="#led-59" x="24" y="4" style="fill:var(--display-text-dim)"/>
 </g>
-<svg y="60" width="429" height="77"><g transform="scale(4.2872727) translate(-126 -4)">
+<svg y="60" width="429" height="77"><g transform="translate(-540 -17) scale(4.2872727)">
 <use href="#window-list-bottom"/>
 <use href="#led-53" x="132" y="10" style="fill:var(--display-text-dim)"/>
 <use href="#led-45" x="137" y="10" style="fill:var(--display-text-dim)"/>
@@ -3048,7 +3051,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-58" x="45" y="32" style="fill:var(--display-text-dim)"/>
 <use href="#led-54" x="50" y="32" style="fill:var(--display-text-dim)"/>
 </g>
-<svg y="180" width="429" height="77"><g transform="scale(4.2872727) translate(-126 -4)">
+<svg y="180" width="429" height="77"><g transform="translate(-540 -17) scale(4.2872727)">
 <use href="#window-list-bottom"/>
 <use href="#led-73" x="132" y="10" style="fill:var(--display-text)"/>
 <use href="#led-65" x="137" y="10" style="fill:var(--display-text)"/>
@@ -3078,7 +3081,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-54" x="108" y="60" style="fill:var(--display-text-dim)"/>
 <use href="#led-59" x="114" y="60" style="fill:var(--display-text-dim)"/>
 </g>
-<svg y="300" width="429" height="77"><g transform="scale(4.2872727) translate(-126 -4)">
+<svg y="300" width="429" height="77"><g transform="translate(-540 -17) scale(4.2872727)">
 <use href="#window-list-bottom"/>
 <path style="fill:var(--field-edge-focus)" d="M129 7h94v1h-94z"/>
 <path style="fill:var(--field-edge-focus)" d="M129 18h94v1h-94z"/>
@@ -3117,7 +3120,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-58" x="126" y="88" style="fill:var(--display-text-dim)"/>
 <use href="#led-54" x="131" y="88" style="fill:var(--display-text-dim)"/>
 </g>
-<svg y="420" width="429" height="77"><g transform="scale(4.2872727) translate(-126 -4)">
+<svg y="420" width="429" height="77"><g transform="translate(-540 -17) scale(4.2872727)">
 <use href="#window-list-bottom"/>
 <path style="fill:var(--field-edge-focus)" d="M129 7h94v1h-94z"/>
 <path style="fill:var(--field-edge-focus)" d="M129 18h94v1h-94z"/>
@@ -3144,6 +3147,24 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-4e" x="51" y="4" style="fill:var(--display-text-dim)"/>
 <use href="#led-4c" x="56" y="4" style="fill:var(--display-text-dim)"/>
 <use href="#led-59" x="61" y="4" style="fill:var(--display-text-dim)"/>
+<use href="#led-57" x="2" y="36" style="fill:var(--display-text-dim)"/>
+<use href="#led-49" x="8" y="36" style="fill:var(--display-text-dim)"/>
+<use href="#led-54" x="12" y="36" style="fill:var(--display-text-dim)"/>
+<use href="#led-48" x="18" y="36" style="fill:var(--display-text-dim)"/>
+<use href="#led-41" x="26" y="36" style="fill:var(--display-text-dim)"/>
+<use href="#led-4e" x="31" y="36" style="fill:var(--display-text-dim)"/>
+<use href="#led-41" x="39" y="36" style="fill:var(--display-text-dim)"/>
+<use href="#led-43" x="44" y="36" style="fill:var(--display-text-dim)"/>
+<use href="#led-54" x="49" y="36" style="fill:var(--display-text-dim)"/>
+<use href="#led-49" x="55" y="36" style="fill:var(--display-text-dim)"/>
+<use href="#led-4f" x="59" y="36" style="fill:var(--display-text-dim)"/>
+<use href="#led-4e" x="64" y="36" style="fill:var(--display-text-dim)"/>
+<use href="#led-42" x="2" y="118" style="fill:var(--display-text-dim)"/>
+<use href="#led-55" x="7" y="118" style="fill:var(--display-text-dim)"/>
+<use href="#led-53" x="12" y="118" style="fill:var(--display-text-dim)"/>
+<use href="#led-59" x="17" y="118" style="fill:var(--display-text-dim)"/>
+</g>
+<g transform="translate(4 43) scale(4.2872727) translate(-1 -10)">
 <use href="#list-4e" x="6" y="16" style="fill:var(--display-text)"/>
 <use href="#list-6f" x="12" y="16" style="fill:var(--display-text)"/>
 <use href="#list-62" x="20" y="16" style="fill:var(--display-text)"/>
@@ -3169,18 +3190,8 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#list-6c" x="122" y="16" style="fill:var(--display-text)"/>
 <use href="#list-65" x="125" y="16" style="fill:var(--display-text)"/>
 <use href="#list-2e" x="130" y="16" style="fill:var(--display-text)"/>
-<use href="#led-57" x="2" y="36" style="fill:var(--display-text-dim)"/>
-<use href="#led-49" x="8" y="36" style="fill:var(--display-text-dim)"/>
-<use href="#led-54" x="12" y="36" style="fill:var(--display-text-dim)"/>
-<use href="#led-48" x="18" y="36" style="fill:var(--display-text-dim)"/>
-<use href="#led-41" x="26" y="36" style="fill:var(--display-text-dim)"/>
-<use href="#led-4e" x="31" y="36" style="fill:var(--display-text-dim)"/>
-<use href="#led-41" x="39" y="36" style="fill:var(--display-text-dim)"/>
-<use href="#led-43" x="44" y="36" style="fill:var(--display-text-dim)"/>
-<use href="#led-54" x="49" y="36" style="fill:var(--display-text-dim)"/>
-<use href="#led-49" x="55" y="36" style="fill:var(--display-text-dim)"/>
-<use href="#led-4f" x="59" y="36" style="fill:var(--display-text-dim)"/>
-<use href="#led-4e" x="64" y="36" style="fill:var(--display-text-dim)"/>
+</g>
+<g transform="translate(4 180) scale(4.2872727) translate(-1 -42)">
 <use href="#list-43" x="6" y="48" style="fill:var(--display-text)"/>
 <use href="#list-6c" x="12" y="48" style="fill:var(--display-text)"/>
 <use href="#list-61" x="15" y="48" style="fill:var(--display-text)"/>
@@ -3294,10 +3305,8 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-4f" x="43" y="98" style="fill:var(--button-text)"/>
 <use href="#led-4f" x="48" y="98" style="fill:var(--button-text)"/>
 <use href="#led-4b" x="53" y="98" style="fill:var(--button-text)"/>
-<use href="#led-42" x="2" y="118" style="fill:var(--display-text-dim)"/>
-<use href="#led-55" x="7" y="118" style="fill:var(--display-text-dim)"/>
-<use href="#led-53" x="12" y="118" style="fill:var(--display-text-dim)"/>
-<use href="#led-59" x="17" y="118" style="fill:var(--display-text-dim)"/>
+</g>
+<g transform="translate(4 532) scale(4.2872727) translate(-1 -124)">
 <path style="fill:var(--lamp-on)" d="M6 133h3v3h-3z"/>
 <path style="fill:var(--lamp-off)" d="M11 133h3v3h-3z"/>
 <use href="#list-4c" x="18" y="130" style="fill:var(--display-text)"/>
@@ -3323,6 +3332,8 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <figure id="k10"><figcaption>K10. Confirmation<span>A small window that the study does not have, in the letters and the buttons of the study. In the first, the right action has the mark of an action that removes something.</span></figcaption>
 <svg class="phone" xmlns="http://www.w3.org/2000/svg" width="393" height="260" viewBox="0 0 1179 780" shape-rendering="crispEdges" role="img" aria-label="Confirmation">
 <g transform="scale(4.2872727)">
+</g>
+<g transform="translate(116 34) scale(4.2872727) translate(-27 -8)">
 <path style="fill:var(--confirm-edge-dark)" d="M27 8h220v78h-220z"/>
 <path style="fill:var(--confirm-edge-light)" d="M28 9h218v76h-218z"/>
 <path style="fill:var(--confirm-face)" d="M29 10h216v74h-216z"/>
@@ -3451,6 +3462,8 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-4f" x="189" y="69" style="fill:var(--danger-text)"/>
 <use href="#led-56" x="194" y="69" style="fill:var(--danger-text)"/>
 <use href="#led-45" x="200" y="69" style="fill:var(--danger-text)"/>
+</g>
+<g transform="translate(116 412) scale(4.2872727) translate(-27 -96)">
 <path style="fill:var(--confirm-edge-dark)" d="M27 96h220v78h-220z"/>
 <path style="fill:var(--confirm-edge-light)" d="M28 97h218v76h-218z"/>
 <path style="fill:var(--confirm-face)" d="M29 98h216v74h-216z"/>
@@ -4454,7 +4467,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-45" x="75" y="68" style="fill:var(--display-text-dim)"/>
 <use href="#led-4f" x="80" y="68" style="fill:var(--display-text-dim)"/>
 </g>
-<svg y="334" width="699" height="64"><g transform="scale(4.2872727) translate(-107 -39)">
+<svg y="334" width="699" height="65"><g transform="translate(-459 -167) scale(4.2872727)">
 <use href="#window-main"/>
 <use href="#led-31" x="111" y="43" style="fill:var(--display-text)"/>
 <use href="#led-32" x="116" y="43" style="fill:var(--display-text)"/>
@@ -4478,7 +4491,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-4e" x="60" y="95" style="fill:var(--display-text-dim)"/>
 <use href="#led-4f" x="65" y="95" style="fill:var(--display-text-dim)"/>
 </g>
-<svg y="450" width="699" height="64"><g transform="scale(4.2872727) translate(-107 -39)">
+<svg y="450" width="699" height="65"><g transform="translate(-459 -167) scale(4.2872727)">
 <use href="#window-main"/>
 <use href="#led-36" x="116" y="43" style="fill:var(--display-text)"/>
 <use href="#led-34" x="121" y="43" style="fill:var(--display-text)"/>
@@ -4501,7 +4514,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-45" x="60" y="122" style="fill:var(--display-text-dim)"/>
 <use href="#led-4f" x="65" y="122" style="fill:var(--display-text-dim)"/>
 </g>
-<svg y="566" width="699" height="64"><g transform="scale(4.2872727) translate(-107 -39)">
+<svg y="566" width="699" height="65"><g transform="translate(-459 -167) scale(4.2872727)">
 <use href="#window-main"/>
 <use href="#led-38" x="121" y="43" style="fill:var(--display-text)"/>
 <use href="#led-38" x="161" y="43" style="fill:var(--display-text)"/>
@@ -4536,7 +4549,7 @@ Mac with a Retina screen draws them exactly at 150 percent.</p>
 <use href="#led-52" x="144" y="149" style="fill:var(--display-text-dim)"/>
 <use href="#led-44" x="149" y="149" style="fill:var(--display-text-dim)"/>
 </g>
-<svg y="682" width="699" height="64"><g transform="scale(4.2872727) translate(-107 -39)">
+<svg y="682" width="699" height="65"><g transform="translate(-459 -167) scale(4.2872727)">
 <use href="#window-main"/>
 <use href="#p-word-mono-off" x="217" y="41"/>
 <use href="#p-word-stereo-off" x="241" y="41"/>

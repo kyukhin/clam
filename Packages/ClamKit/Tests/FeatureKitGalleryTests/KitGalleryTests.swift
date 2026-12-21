@@ -48,18 +48,38 @@ import Testing
 
   // MARK: The size of a board
 
-  /// The size in screen pixels of a board on a phone of 3 screen pixels for a point.
-  private func size(of view: some View) throws -> (width: Int, height: Int) {
-    let renderer = ImageRenderer(content: view.environment(\.displayScale, 3))
-    renderer.scale = 3
+  /// A phone: the width of its screen in points and its screen pixels for a point. The three phones
+  /// are the smallest one, the reference phone and the widest one (spec E-05, C6).
+  fileprivate struct Phone: CustomTestStringConvertible, Sendable {
+    let width: Double
+    let scale: Double
+
+    static let all = [
+      Phone(width: 375, scale: 2), Phone(width: 393, scale: 3), Phone(width: 440, scale: 3),
+    ]
+
+    var testDescription: String { "\(Int(width)) points, \(Int(scale)) screen pixels for a point" }
+
+    /// The screen pixel of the edge `n` pixels of the look from the top of a board: a pixel of the
+    /// look is the width divided by 275, and the edge goes to the nearest screen pixel.
+    func edge(_ n: Int) -> Int { Int((Double(n) * width * scale / 275).rounded()) }
+  }
+
+  /// The size in screen pixels of a board that stands in the width of `phone`.
+  private func size(of view: some View, phone: Phone) throws -> (width: Int, height: Int) {
+    let renderer = ImageRenderer(
+      content: view.frame(width: phone.width).environment(\.displayScale, phone.scale))
+    renderer.scale = phone.scale
     let image = try #require(renderer.cgImage)
     return (image.width, image.height)
   }
 
-  @Test func eachBoardIs393PointsWideAndHasTheHeightThePageGives() throws {
+  @Test(arguments: Phone.all)
+  fileprivate func eachBoardFillsTheWidthOfThePhoneAndHasTheHeightThePageGives(phone: Phone) throws
+  {
     // The heights of the pages in pixels of the look: 200, 72 (104 less the row of the equalizer
-    // window, 32), 184, 122, 297, 308, 196, 122, 148, 182, 28, 162, 182, 162, 180 and 336. Each
-    // pixel of the look is 4 screen pixels.
+    // window, 32), 184, 122, 297, 308, 196, 122, 148, 182, 28, 162, 182, 162, 180 and 336. The
+    // width is 750, 1,179 and 1,320 screen pixels, and each edge is on the nearest screen pixel.
     let boards: [(String, AnyView, Int)] = [
       ("K1", AnyView(PanelBoard()), 200),
       ("K2", AnyView(TitleBarBoard()), 72),
@@ -78,10 +98,11 @@ import Testing
       ("K15", AnyView(DigitsBoard()), 180),
       ("K17", AnyView(TaskWindowBoard()), 336),
     ]
+    #expect(Int(phone.width * phone.scale) == [375.0: 750, 393: 1_179, 440: 1_320][phone.width])
     for (name, view, height) in boards {
-      let measured = try size(of: view)
-      #expect(measured.width == 393 * 3, "\(name)")
-      #expect(measured.height == height * 4, "\(name)")
+      let measured = try size(of: view, phone: phone)
+      #expect(measured.width == Int(phone.width * phone.scale), "\(name) \(phone)")
+      #expect(measured.height == phone.edge(height), "\(name) \(phone)")
     }
   }
 
@@ -113,13 +134,22 @@ import Testing
     #expect(ListBoard.rowCount == 23)
     #expect(ListBoard.firstPageRow == 3)
     // Seven rows of 33 pixels, from the fourth row of the list.
-    #expect(ListBoard.rowsHeight == 7 * 33)
+    #expect(ListBoard.rowsPixels == 7 * 33)
     // The thumb of that list at that place is 40 pixels under its highest place, where the page
     // draws it.
     let thumb = ListThumb.top(
       offset: Double(ListBoard.firstPageRow * 33), content: ListBoard.rowCount * 33,
-      viewport: ListBoard.rowsHeight, thumbHeight: 18)
+      viewport: ListBoard.rowsPixels, thumbHeight: 18)
     #expect(thumb == 40)
+  }
+
+  @Test(arguments: Phone.all)
+  fileprivate func theSevenRowsOfThePageAreAWholeCountOfScreenPixelsHigh(phone: Phone) {
+    // A row is 90, 141 and 158 screen pixels high, so the place of seven rows is 630, 987 and 1,106.
+    let screen = [375.0: 630, 393: 987, 440: 1_106][phone.width] ?? 0
+    let points = ListBoard.rowsHeight(pixel: phone.width / 275, scale: phone.scale)
+    #expect(Int((Double(points) * phone.scale).rounded()) == screen, "\(phone)")
+    #expect(ListBoard.rowsHeight(pixel: 0, scale: phone.scale) == 0)
   }
 
   @Test func theRowsOfThePageHaveTheTextsOfThePageAndTheStatesOfThePage() {

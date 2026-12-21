@@ -18,8 +18,11 @@ struct ListBoard: View {
   /// The count of rows of the list, and the row of the list that is the first row of the page.
   static let rowCount = 23
   static let firstPageRow = 3
-  /// The height of the place of the rows: seven rows of 33 pixels.
-  static let rowsHeight = 231
+  /// The rows of the page, and the height of a row in pixels of the look.
+  static let pageRows = 7
+  static let rowPixels = 33
+  /// The height of the place of the rows in pixels of the look: seven rows of 33 pixels.
+  static let rowsPixels = pageRows * rowPixels
 
   /// The rows 4 to 10 of the list are the seven rows of the page: the third and the sixth are
   /// under the finger, and the second and the fifth are marked.
@@ -27,21 +30,18 @@ struct ListBoard: View {
   static let held: Set<Int> = [5, 8]
 
   var body: some View {
-    PixelStage(width: boardWidth, pixel: boardPixel, height: 297) {
-      Panel(.windowListTop).accessibilityHidden(true).pixelPlaced(x: 10, y: 4)
-      KitList(
-        rowCount: Self.rowCount, rowsHeight: CGFloat(Double(Self.rowsHeight) * boardPixel),
-        marked: Self.marked,
-        held: Self.held, initialRow: Self.firstPageRow, row: Self.row,
-        identifier: { Identifier.listRow($0) }
-      )
-      .pixelPlaced(x: 10, y: 24)
-      Panel(.windowListBottom) {
-        KitTextFieldSample(.list, prompt: Strings.fieldPrompt, hasKeyboard: false)
-      }
-      .accessibilityHidden(true)
-      .pixelPlaced(x: 10, y: 255)
+    PixelStage(height: 297) {
+      ListWindowStack().pixelPlaced(x: 0, y: 4)
     }
+  }
+
+  /// The height of the seven rows of the page in points. A row is a count of screen pixels, the
+  /// same for each row, so the place of the rows is seven of them: 630, 987 and 1,106 screen pixels
+  /// at 375, 393 and 440 points wide. The page draws the rows as high as that.
+  static func rowsHeight(pixel: Double, scale: Double) -> CGFloat {
+    guard pixel.isFinite, pixel > 0, scale > 0 else { return 0 }
+    let row = (Double(rowPixels) * pixel * scale).rounded()
+    return CGFloat(Double(pageRows) * row / scale)
   }
 
   /// The content of a row of the list.
@@ -79,5 +79,32 @@ struct ListBoard: View {
     return KitRowContent(
       number: numberText, title: title, end: end,
       label: [String(number), title, end].joined(separator: ", "))
+  }
+}
+
+/// The list window of the page, one under another: its top, the seven rows and its bottom. The
+/// parts are pictures of the screen pixels that the rule of the edges gives them, so they stand one
+/// under the other with no gap, and the rows are as high as the seven rows of the page.
+private struct ListWindowStack: View {
+  private typealias Strings = KitGalleryStrings
+  private typealias Identifier = KitGalleryView.Identifier
+
+  @Environment(\.pixel) private var pixel
+  @Environment(\.displayScale) private var displayScale
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Panel(.windowListTop).accessibilityHidden(true)
+      KitList(
+        rowCount: ListBoard.rowCount,
+        rowsHeight: ListBoard.rowsHeight(pixel: pixel, scale: Double(displayScale)),
+        marked: ListBoard.marked, held: ListBoard.held, initialRow: ListBoard.firstPageRow,
+        row: ListBoard.row, identifier: { Identifier.listRow($0) }
+      )
+      Panel(.windowListBottom) {
+        KitTextFieldSample(.list, prompt: Strings.fieldPrompt, hasKeyboard: false)
+      }
+      .accessibilityHidden(true)
+    }
   }
 }

@@ -78,7 +78,7 @@ import Testing
     #expect(skin.points(.rowLines, pixel: 1.7) == 2)
   }
 
-  /// The value of a row of "Numbers": `275`, `44 pt`, `4/3 pt`, `0.4 s` or `4 /s`. A number with
+  /// The value of a row of "Numbers": `275`, `44 pt`, `1/2 pt`, `0.4 s` or `4 /s`. A number with
   /// no unit is a count for the five rows that count, and pixels for the others.
   private func expectedQuantity(of row: SkinDocument.Row) throws -> Quantity {
     let parts = row.value.split(separator: " ").map(String.init)

@@ -61,6 +61,33 @@ struct ListArt {
   }
 }
 
+/// The thumb of a list window, drawn at its place. `top` is the top of the thumb in screen pixels
+/// from the top of the rows, as `ListThumb.place` gives it. The thumb is one picture, so it counts
+/// its rows from its own top at each place. Only its columns stand on the grid of the window: its
+/// origin is the start of its column and the top of its own picture. The thumb is a view of its own
+/// so that a test can render it at a place, as a render of a scroll view has no offset.
+struct ListThumbView: View {
+  let art: ListArt
+  /// The top of the thumb in screen pixels from the top of the rows.
+  let top: Int
+
+  @Environment(\.pictureGrid) private var grid
+
+  var body: some View {
+    let size = art.thumbSize
+    PixelSurface(
+      drawing: PixelDrawing(
+        width: size.width, height: size.height, ops: art.thumb(at: PixelPoint(0, 0)))
+    )
+    .environment(\.pixelOrigin, art.thumbOrigin)
+    .offset(
+      x: grid.edge(art.thumbStart), y: grid.scale > 0 ? CGFloat(top) / CGFloat(grid.scale) : 0
+    )
+    .allowsHitTesting(false)
+    .accessibilityHidden(true)
+  }
+}
+
 /// What a row does for VoiceOver besides a tap: a name and what it performs.
 public struct KitRowAction {
   public let name: String
@@ -151,8 +178,7 @@ public struct KitList: View {
     let rowsWidth = grid.edge(rows.start + rows.width) - rowsX
     let built = ListWindow.rows(
       first: firstRow, viewport: Double(viewport), rowHeight: Double(rowHeight), count: rowCount)
-    let thumbSize = art.thumbSize
-    let thumbPixels = thumbSize.height
+    let thumbPixels = art.thumbSize.height
     ZStack(alignment: .topLeading) {
       PixelSurface(
         drawing: PixelDrawing(width: art.width, height: coverPixels, ops: art.frame)
@@ -185,14 +211,7 @@ public struct KitList: View {
       .frame(width: rowsWidth, height: viewport)
       .offset(x: rowsX)
       if let thumbTop {
-        PixelSurface(
-          drawing: PixelDrawing(
-            width: thumbSize.width, height: thumbSize.height, ops: art.thumb(at: PixelPoint(0, 0)))
-        )
-        .environment(\.pixelOrigin, art.thumbOrigin)
-        .offset(x: grid.edge(art.thumbStart), y: CGFloat(thumbTop) / CGFloat(grid.scale))
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+        ListThumbView(art: art, top: thumbTop)
       }
     }
     .frame(width: grid.edge(art.width), height: viewport, alignment: .topLeading)
@@ -213,7 +232,8 @@ public struct KitList: View {
     } else {
       KitRow(
         content: content, isMarked: marked.contains(index), identifier: identifier(index),
-        actions: actions(index), select: { select(index) }
+        actions: actions(index), area: CGSize(width: width, height: height),
+        select: { select(index) }
       )
       .frame(width: width, height: height, alignment: .topLeading)
     }
@@ -270,30 +290,54 @@ private struct KitRow: View {
   let isMarked: Bool
   let identifier: String?
   let actions: [KitRowAction]
+  /// The size of the row in points.
+  let area: CGSize
   let select: () -> Void
 
+  @State private var isTouched = false
+  @Environment(\.pressRecorder) private var recorder
+
   var body: some View {
-    Button(action: select) { EmptyView() }
-      .buttonStyle(KitRowStyle(content: content, isMarked: isMarked))
-      .accessibilityLabel(content.label)
-      .accessibilityAddTraits(isMarked ? .isSelected : [])
-      .accessibilityActions {
-        ForEach(actions.indices, id: \.self) { index in
-          Button(actions[index].name, action: actions[index].perform)
-        }
+    Button(action: {
+      recorder?.reportTap()
+      select()
+    }) { EmptyView() }
+    .buttonStyle(KitRowStyle(content: content, isMarked: isMarked, isTouched: isTouched))
+    .fingerDown($isTouched, in: area)
+    .accessibilityLabel(content.label)
+    .accessibilityAddTraits(isMarked ? .isSelected : [])
+    .accessibilityActions {
+      ForEach(actions.indices, id: \.self) { index in
+        Button(actions[index].name, action: actions[index].perform)
       }
-      .accessibilityIdentifier(identifier ?? "")
+    }
+    .accessibilityIdentifier(identifier ?? "")
   }
 }
 
 private struct KitRowStyle: ButtonStyle {
   let content: KitRowContent
   let isMarked: Bool
+  /// Whether a finger is on the row from its touch: `configuration.isPressed` is late in a scroll
+  /// view (`FingerDown`).
+  let isTouched: Bool
 
   func makeBody(configuration: Configuration) -> some View {
-    KitRowFace(
-      content: content, look: configuration.isPressed ? .held : (isMarked ? .marked : .plain)
-    )
-    .contentShape(Rectangle())
+    PressedRow(
+      content: content, isMarked: isMarked, isPressed: configuration.isPressed || isTouched)
+  }
+
+  private struct PressedRow: View {
+    let content: KitRowContent
+    let isMarked: Bool
+    let isPressed: Bool
+
+    @Environment(\.pressRecorder) private var recorder
+
+    var body: some View {
+      KitRowFace(content: content, look: isPressed ? .held : (isMarked ? .marked : .plain))
+        .contentShape(Rectangle())
+        .reportPressedLook(isPressed, to: recorder)
+    }
   }
 }

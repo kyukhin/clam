@@ -65,7 +65,6 @@ import Testing
 
   @Test func aStageOfWidth0DoesNotStopTheApp() {
     render(PixelStage(height: 116) { Color.red }.frame(width: 0))
-    render(PixelStage(width: 0, pixel: 0, height: 116) { Color.red }.frame(width: 0))
     #expect(PixelRule.pixel(width: 0, in: skin) == 0)
   }
 
@@ -74,17 +73,16 @@ import Testing
       rowCount: 10, rowsHeight: 329,
       row: { index in KitRowContent(title: "Row \(index)", label: "Row \(index)") })
     render(
-      PixelStage(width: 0, pixel: 0, height: 116) { list }.environment(\.skin, TestSkin.listWidths))
-    render(
       PixelStage(height: 116) { list }.frame(width: 0).environment(\.skin, TestSkin.listWidths))
   }
 
   @Test func aTapAreaInAStageOfWidth0DoesNotStopTheApp() {
     render(
-      PixelStage(width: 0, pixel: 0, height: 116) {
+      PixelStage(height: 116) {
         Color.clear.frame(
           width: PixelRule.tapMinPoints(pixel: 0, in: PlainSkin()),
           height: PixelRule.tapMinPoints(pixel: 0, in: PlainSkin()))
-      })
+      }
+      .frame(width: 0))
   }
 }

@@ -143,21 +143,16 @@ public struct KitSlider: View {
 
   public var body: some View {
     let art = SliderArt(kind, skin: skin)
-    let thumbSize = art.thumbSize
     let share = SliderArt.clamped(value.wrappedValue)
-    let thumbTop = grid.edge(art.start.y)
-    let thumbHeight = grid.edge(art.start.y + thumbSize.height) - thumbTop
-    let tap = PixelRule.tapMinPoints(pixel: pixel, in: skin)
-    let bandHeight = max(tap, thumbHeight)
-    let areaX = grid.edge(art.start.x)
-    let areaWidth = grid.edge(art.start.x + art.areaWidth) - areaX
-    let areaY = thumbTop + thumbHeight / 2 - bandHeight / 2 + bandShift
+    let area = SliderArea(art: art, grid: grid, pixel: pixel, skin: skin, bandShift: bandShift)
     let look: SliderArt.Look = !isEnabled ? .disabled : (isHeld ? .held : .plain)
     ZStack(alignment: .topLeading) {
       SliderThumb(art: art, look: look, at: PixelPoint(art.thumbX(share: share), art.start.y))
-        .offset(x: grid.edge(art.thumbX(share: share)) - areaX, y: thumbTop - areaY)
+        .offset(
+          x: grid.edge(art.thumbX(share: share)) - area.frame.minX,
+          y: area.thumbTop - area.frame.minY)
     }
-    .frame(width: areaWidth, height: bandHeight, alignment: .topLeading)
+    .frame(width: area.frame.width, height: area.frame.height, alignment: .topLeading)
     .contentShape(Rectangle())
     .gesture(
       SliderDrag(
@@ -171,7 +166,7 @@ public struct KitSlider: View {
         value.wrappedValue = art.share(atFinger: Double(tap.location.x) / pixel)
       }
     )
-    .offset(x: areaX, y: areaY)
+    .offset(x: area.frame.minX, y: area.frame.minY)
     // VoiceOver and XCUITest see a slider of iOS: the thumb is drawn here, but what the element is
     // is what iOS has for a slider. iOS asks for a step up or down by writing a value. The value is
     // not used: the share goes one `step` up or down with `SliderArt.stepped`.
@@ -187,6 +182,28 @@ public struct KitSlider: View {
       .accessibilityLabel(label)
       .accessibilityValue(valueText(share))
     }
+  }
+}
+
+/// The area of a slider that answers a finger, in points from the top left corner of the picture
+/// that the slider stands over. It is as wide as the travel and the thumb and `tap-min` high around
+/// the middle of the thumb, or as high as the thumb when that is more. `bandShift` moves it down.
+@MainActor
+struct SliderArea: Equatable {
+  /// The area.
+  let frame: CGRect
+  /// The top of the thumb.
+  let thumbTop: CGFloat
+
+  init(art: SliderArt, grid: PixelGrid, pixel: Double, skin: any Skin, bandShift: CGFloat = 0) {
+    let thumbTop = grid.edge(art.start.y)
+    let thumbHeight = grid.edge(art.start.y + art.thumbSize.height) - thumbTop
+    let height = max(PixelRule.tapMinPoints(pixel: pixel, in: skin), thumbHeight)
+    let left = grid.edge(art.start.x)
+    let width = grid.edge(art.start.x + art.areaWidth) - left
+    let top = thumbTop + thumbHeight / 2 - height / 2 + bandShift
+    self.frame = CGRect(x: left, y: top, width: width, height: height)
+    self.thumbTop = thumbTop
   }
 }
 

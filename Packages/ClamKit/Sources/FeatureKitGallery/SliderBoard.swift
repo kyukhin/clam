@@ -24,24 +24,24 @@ struct SliderBoard: View {
   @State private var balance = 0.5
 
   var body: some View {
-    PixelStage(width: boardWidth, pixel: boardPixel, height: 196) {
-      Note(Strings.sliderZero).pixelPlaced(x: 12, y: 4)
+    PixelStage(height: 196) {
+      Note(Strings.sliderZero).pixelPlaced(x: 2, y: 4)
       long(y: 14) {
         KitSlider(
           .long, value: $longStart, label: Strings.sliderPosition, valueText: percent
         )
         .accessibilityIdentifier(Identifier.sliderLongStart)
       }
-      Note(Strings.sliderMiddle).pixelPlaced(x: 12, y: 30)
+      Note(Strings.sliderMiddle).pixelPlaced(x: 2, y: 30)
       long(y: 40) { KitSliderSample(.long, share: 0.5) }
-      Note(Strings.sliderOne).pixelPlaced(x: 12, y: 56)
+      Note(Strings.sliderOne).pixelPlaced(x: 2, y: 56)
       long(y: 66) {
         KitSlider(.long, value: $longEnd, label: Strings.sliderPosition, valueText: percent)
           .accessibilityIdentifier(Identifier.sliderLongEnd)
       }
-      Note(Strings.sliderHeld).pixelPlaced(x: 12, y: 82)
+      Note(Strings.sliderHeld).pixelPlaced(x: 2, y: 82)
       long(y: 92) { KitSliderSample(.long, share: 0.5, state: .held) }
-      Note(Strings.sliderDisabled).pixelPlaced(x: 12, y: 108)
+      Note(Strings.sliderDisabled).pixelPlaced(x: 2, y: 108)
       long(y: 118) {
         KitSlider(
           .long, value: $longDisabled, label: Strings.sliderPosition, valueText: percent,
@@ -51,29 +51,29 @@ struct SliderBoard: View {
         .accessibilityIdentifier(Identifier.sliderLongDisabled)
       }
 
-      Note(Strings.sliderZero).pixelPlaced(x: 12, y: 136)
-      small(x: 12, y: 146) {
+      Note(Strings.sliderZero).pixelPlaced(x: 2, y: 136)
+      small(x: 2, y: 146) {
         KitSlider(.volume, value: $volumeStart, label: Strings.sliderVolume, valueText: percent)
           .accessibilityIdentifier(Identifier.sliderVolumeStart)
       }
-      Note(Strings.sliderMiddle).pixelPlaced(x: 104, y: 136)
-      small(x: 104, y: 146) {
+      Note(Strings.sliderMiddle).pixelPlaced(x: 94, y: 136)
+      small(x: 94, y: 146) {
         KitSlider(.volume, value: $volumeMiddle, label: Strings.sliderVolume, valueText: percent)
           .accessibilityIdentifier(Identifier.sliderVolumeMiddle)
       }
-      Note(Strings.sliderOne).pixelPlaced(x: 196, y: 136)
-      small(x: 196, y: 146) { KitSliderSample(.volume, share: 1) }
+      Note(Strings.sliderOne).pixelPlaced(x: 186, y: 136)
+      small(x: 186, y: 146) { KitSliderSample(.volume, share: 1) }
 
-      Note(Strings.sliderHeld).pixelPlaced(x: 12, y: 164)
-      small(x: 12, y: 174) { KitSliderSample(.volume, share: 0.5, state: .held) }
-      Note(Strings.sliderDisabled).pixelPlaced(x: 104, y: 164)
-      small(x: 104, y: 174) { KitSliderSample(.volume, share: 0.5, state: .disabled) }
-      Note(Strings.sliderGreen).pixelPlaced(x: 200, y: 164)
+      Note(Strings.sliderHeld).pixelPlaced(x: 2, y: 164)
+      small(x: 2, y: 174) { KitSliderSample(.volume, share: 0.5, state: .held) }
+      Note(Strings.sliderDisabled).pixelPlaced(x: 94, y: 164)
+      small(x: 94, y: 174) { KitSliderSample(.volume, share: 0.5, state: .disabled) }
+      Note(Strings.sliderGreen).pixelPlaced(x: 190, y: 164)
       Panel(.windowMain, crop: greenCrop) {
         KitSlider(.balance, value: $balance, label: Strings.sliderBalance, valueText: percent)
           .accessibilityIdentifier(Identifier.sliderBalance)
       }
-      .pixelPlaced(x: 200, y: 174)
+      .pixelPlaced(x: 190, y: 174)
     }
   }
 
@@ -82,7 +82,7 @@ struct SliderBoard: View {
   }
 
   private func long<Content: View>(y: Int, @ViewBuilder content: () -> Content) -> some View {
-    Panel(.windowMain, crop: longCrop, content: content).pixelPlaced(x: 10, y: y)
+    Panel(.windowMain, crop: longCrop, content: content).pixelPlaced(x: 0, y: y)
   }
 
   private func small<Content: View>(

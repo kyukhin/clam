@@ -31,6 +31,18 @@ import Testing
     }
   }
 
+  @Test func aScreenOfSevenRowsBuildsTheSameRowsAtEachWidthOfAPhone() {
+    // At 440 points a row is 158 screen pixels, which is 52.666... points, and seven rows are
+    // 1,106 screen pixels, which is 368.666... points. The division of the two must not be more
+    // than 7, or the list builds a row more than the 7, 1, and 2 at each end.
+    for phone in Phone.all {
+      let rowHeight = Double(phone.edge(33)) / phone.scale
+      let viewport = Double(7 * phone.edge(33)) / phone.scale
+      let built = ListWindow.rows(first: 3, viewport: viewport, rowHeight: rowHeight, count: 23)
+      #expect(built == 1..<13, "\(phone)")
+    }
+  }
+
   @Test func theRowsBuiltAtEachOffsetOfAListOf3000RowsCoverTheScreen() {
     // The finger moves the list by 5 points at a time, over the whole list.
     var built = Set<Int>()
