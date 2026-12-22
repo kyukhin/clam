@@ -388,21 +388,23 @@ final class KitGalleryUITests: XCTestCase {
   }
 
   /// What the line of the gallery over the first board says: the pressed looks that the pieces
-  /// showed, how long the last one stood in milliseconds, and the taps that the pieces answered. The
-  /// app writes the line only when it is launched with `-ClamPressProbe`.
+  /// showed, how long the last one stood in milliseconds, the taps that the pieces answered and the
+  /// vibrations that they asked for. The app writes the line only when it is launched with
+  /// `-ClamPressProbe`, and it asks iOS for no vibration then.
   private struct PressReading {
     let looks: Int
     let lastMilliseconds: Int
     let taps: Int
+    let vibrations: Int
   }
 
   private func pressReading(_ app: XCUIApplication) -> PressReading {
     let line = app.staticTexts["kitgallery.press.probe"].label
     let numbers = line.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
-    XCTAssertEqual(numbers.count, 3, "the line is \(line)")
+    XCTAssertEqual(numbers.count, 4, "the line is \(line)")
     return PressReading(
       looks: numbers.first ?? -1, lastMilliseconds: numbers.dropFirst().first ?? -1,
-      taps: numbers.last ?? -1)
+      taps: numbers.dropFirst(2).first ?? -1, vibrations: numbers.last ?? -1)
   }
 
   /// The pieces that answer a tap in the gallery, one of each kind: a button of the main window, a
@@ -456,10 +458,15 @@ final class KitGalleryUITests: XCTestCase {
     XCTAssertEqual(after.taps, before.taps)
   }
 
-  /// A finger that goes down on a button and moves up slowly scrolls the gallery, as a finger does
-  /// on a button of iOS: the pressed look ends when the scroll starts, and the button answers no tap.
-  func testAFingerThatScrollsTheGalleryFromAButtonEndsThePressedLookAndTapsNothing() {
-    let app = launchApp(probe: true)
+  /// What a finger that goes down on a button and moves up slowly did to the gallery: the readings
+  /// of the probe before and after, and how far the button moved up.
+  private struct ScrollFromAButton {
+    let before: PressReading
+    let after: PressReading
+    let moved: CGFloat
+  }
+
+  private func scrollTheGalleryFromAButton(_ app: XCUIApplication) -> ScrollFromAButton {
     let button = app.buttons.matching(
       NSPredicate(format: "label == 'Try again' AND isEnabled == true")
     ).firstMatch
@@ -483,13 +490,103 @@ final class KitGalleryUITests: XCTestCase {
     start.press(
       forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -150)),
       withVelocity: .slow, thenHoldForDuration: 1.0)
-    let after = pressReading(app)
-    XCTAssertLessThan(button.frame.minY, top - 20, "the gallery did not scroll")
-    XCTAssertEqual(after.taps, before.taps, "a scroll is no tap")
-    XCTAssertEqual(after.looks, before.looks + 1)
+    return ScrollFromAButton(
+      before: before, after: pressReading(app), moved: top - button.frame.minY)
+  }
+
+  /// A finger that goes down on a button and moves up slowly scrolls the gallery, as a finger does
+  /// on a button of iOS: the pressed look ends when the scroll starts, and the button answers no tap.
+  func testAFingerThatScrollsTheGalleryFromAButtonEndsThePressedLookAndTapsNothing() {
+    let app = launchApp(probe: true)
+    let scroll = scrollTheGalleryFromAButton(app)
+    XCTAssertGreaterThan(scroll.moved, 20, "the gallery did not scroll")
+    XCTAssertEqual(scroll.after.taps, scroll.before.taps, "a scroll is no tap")
+    XCTAssertEqual(scroll.after.looks, scroll.before.looks + 1)
     // The finger stays down for more than 1.5 s, and the look ends when the scroll starts.
     XCTAssertLessThan(
-      after.lastMilliseconds, 500, "the pressed look stood on after the scroll had started")
+      scroll.after.lastMilliseconds, 500, "the pressed look stood on after the scroll had started")
+  }
+
+  /// Each piece that answers a tap asks for one vibration at the touch: the five pieces of
+  /// `touchedPieces` and the square with the cross of the task window of K17 (spec E-05, C17). The
+  /// probe counts the asks and asks iOS for nothing.
+  func testATapOnAButtonARowAndTheCrossAsksForOneVibration() {
+    let app = launchApp(probe: true)
+    let cross = ("Close", "label == 'Close' AND isEnabled == true")
+    for piece in touchedPieces + [cross] {
+      let element = app.buttons.matching(NSPredicate(format: piece.predicate)).firstMatch
+      XCTAssertTrue(element.waitForExistence(timeout: 10), piece.name)
+      reveal(element, in: app)
+      let before = pressReading(app)
+      element.tap()
+      let after = pressReading(app)
+      XCTAssertEqual(after.vibrations, before.vibrations + 1, "\(piece.name)")
+    }
+  }
+
+  /// A finger that goes down on a button and scrolls the gallery asked at the touch, and the scroll
+  /// asks no more: one vibration and no tap.
+  func testAFingerThatScrollsTheGalleryFromAButtonAsksForOneVibration() {
+    let app = launchApp(probe: true)
+    let scroll = scrollTheGalleryFromAButton(app)
+    XCTAssertGreaterThan(scroll.moved, 20, "the gallery did not scroll")
+    XCTAssertEqual(scroll.after.vibrations, scroll.before.vibrations + 1)
+    XCTAssertEqual(scroll.after.taps, scroll.before.taps, "a scroll is no tap")
+  }
+
+  /// A finger that goes down on a row of the list of K5 and scrolls the list asked at the touch:
+  /// one vibration and no tap. The gallery stays where it is, so the list took the finger.
+  func testAFingerThatScrollsTheListFromARowAsksForOneVibration() {
+    let app = launchApp(probe: true)
+    let first = app.buttons["kitgallery.k5.row.3"]
+    reveal(first, in: app)
+    putTheListOnTheScreen(app, firstRow: first)
+    let caption = app.staticTexts["kitgallery.caption.k5"]
+    let captionTop = caption.frame.minY
+    let top = first.frame.minY
+    let before = pressReading(app)
+    let start = first.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+    start.press(
+      forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -150)),
+      withVelocity: .slow, thenHoldForDuration: 0.5)
+    let after = pressReading(app)
+    XCTAssertEqual(caption.frame.minY, captionTop, accuracy: 1, "the gallery scrolled")
+    XCTAssertTrue(
+      !first.exists || first.frame.minY < top - 20, "the list did not scroll from the row")
+    XCTAssertEqual(after.vibrations, before.vibrations + 1)
+    XCTAssertEqual(after.taps, before.taps, "a scroll is no tap")
+  }
+
+  /// A button that does not work, a slider, a text field and the control that clears a text ask for
+  /// no vibration (spec E-05, C17).
+  func testADisabledButtonASliderATextFieldAndTheClearControlAskForNoVibration() {
+    let app = launchApp(probe: true)
+    let start = pressReading(app)
+    let disabled = app.buttons.matching(
+      NSPredicate(format: "label == 'Try again' AND isEnabled == false")
+    ).firstMatch
+    reveal(disabled, in: app)
+    disabled.tap()
+    disabled.press(forDuration: 0.3)
+    XCTAssertEqual(pressReading(app).vibrations, start.vibrations, "a disabled button")
+    let slider = app.sliders["kitgallery.k7.volume.start"]
+    reveal(slider, in: app)
+    slider.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    XCTAssertEqual(slider.value as? String, "50 percent", "the slider answered the tap")
+    XCTAssertEqual(pressReading(app).vibrations, start.vibrations, "a slider")
+    let field = app.textFields.matching(NSPredicate(format: "label == 'Search'")).element(
+      boundBy: 0)
+    reveal(field, in: app)
+    field.tap()
+    field.typeText("abc")
+    XCTAssertEqual(field.value as? String, "abc")
+    XCTAssertEqual(pressReading(app).vibrations, start.vibrations, "a text field")
+    let clear = app.buttons.matching(NSPredicate(format: "label == 'Clear the text'"))
+      .allElementsBoundByIndex.first { abs($0.frame.midY - field.frame.midY) < 3 }
+    XCTAssertNotNil(clear)
+    clear?.tap()
+    XCTAssertEqual((field.value as? String) ?? "", "", "the control cleared the text")
+    XCTAssertEqual(pressReading(app).vibrations, start.vibrations, "the control that clears")
   }
 
   func testTheFieldTakesATextAndTheControlThatClearsItEmptiesTheField() {
@@ -626,22 +723,12 @@ final class KitGalleryUITests: XCTestCase {
     XCTAssertEqual(disabled.value as? String, "50 percent", "a disabled slider answers no finger")
   }
 
-  /// The list holds 23 rows and builds the rows of its screen: the rows far from the screen are not
-  /// there until the list scrolls to them, and the first rows leave when it scrolls away.
-  func testTheListBuildsARowWhenItComesOnTheScreen() {
-    let app = launchApp()
-    let marked = app.buttons["kitgallery.k5.row.4"]
-    reveal(marked, in: app)
-    XCTAssertTrue(marked.isSelected)
-    let last = app.buttons["kitgallery.k5.row.22"]
-    XCTAssertFalse(last.exists, "the last row is built before it comes on the screen")
-    let first = app.buttons["kitgallery.k5.row.3"]
-    XCTAssertTrue(first.exists)
-    // The whole list stands on the screen first: a finger at the left edge of the screen, over
-    // the frame of the list window, scrolls the gallery and not the list.
+  /// Scrolls the gallery until the whole list of K5 stands on the screen, with its first row built.
+  /// A finger at the left edge of the screen, over the frame of the list window, scrolls the
+  /// gallery and not the list. The screen of the list is seven rows.
+  private func putTheListOnTheScreen(_ app: XCUIApplication, firstRow first: XCUIElement) {
     let origin = app.coordinate(withNormalizedOffset: .zero)
     let screen = app.windows.firstMatch.frame
-    // The screen of the list is seven rows, and a row is as high as its first row on each phone.
     let listHeight = 7 * first.frame.height
     for _ in 0..<8 {
       let frame = first.frame
@@ -657,6 +744,24 @@ final class KitGalleryUITests: XCTestCase {
     }
     XCTAssertGreaterThanOrEqual(first.frame.minY, 100)
     XCTAssertLessThanOrEqual(first.frame.minY + listHeight, screen.height - 60)
+  }
+
+  /// The list holds 23 rows and builds the rows of its screen: the rows far from the screen are not
+  /// there until the list scrolls to them, and the first rows leave when it scrolls away.
+  func testTheListBuildsARowWhenItComesOnTheScreen() {
+    let app = launchApp()
+    let marked = app.buttons["kitgallery.k5.row.4"]
+    reveal(marked, in: app)
+    XCTAssertTrue(marked.isSelected)
+    let last = app.buttons["kitgallery.k5.row.22"]
+    XCTAssertFalse(last.exists, "the last row is built before it comes on the screen")
+    let first = app.buttons["kitgallery.k5.row.3"]
+    XCTAssertTrue(first.exists)
+    // The whole list stands on the screen first.
+    let origin = app.coordinate(withNormalizedOffset: .zero)
+    // The screen of the list is seven rows, and a row is as high as its first row on each phone.
+    let listHeight = 7 * first.frame.height
+    putTheListOnTheScreen(app, firstRow: first)
     // The finger drags the list up over the height of its screen, many times.
     let x = first.frame.midX
     let top = first.frame.minY

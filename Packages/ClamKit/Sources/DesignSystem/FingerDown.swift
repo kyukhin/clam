@@ -19,6 +19,18 @@ struct PressTracker: Equatable {
     isPressed = area.contains(point)
   }
 
+  /// The finger goes down at `point`, and a press that begins asks `port` once for the vibration of
+  /// `view`. A touch outside the area asks nothing, and nothing asks with VoiceOver on, which has
+  /// haptics of its own. A move and the lift ask no more.
+  @MainActor
+  mutating func down(
+    at point: CGPoint, in area: CGRect, asking port: any PressPort, on view: UIView,
+    isVoiceOverRunning: Bool
+  ) {
+    down(at: point, in: area)
+    if isPressed && !isVoiceOverRunning { port.pressBegan(on: view) }
+  }
+
   /// The finger moves to `point`.
   mutating func move(to point: CGPoint, in area: CGRect) {
     guard isPressed else { return }
@@ -76,7 +88,10 @@ private struct FingerDown: UIGestureRecognizerRepresentable {
   let isEnabled: Bool
   /// The area that presses, in points from the top left corner of the piece.
   let area: CGSize
-  let isDown: Binding<Bool>
+  /// The binding that follows the finger, or nil for a piece that has no pressed look.
+  let isDown: Binding<Bool>?
+  /// The port that a press that begins asks for a vibration.
+  let port: any PressPort
 
   final class Coordinator: NSObject, UIGestureRecognizerDelegate {
     var tracker = PressTracker()
@@ -107,43 +122,77 @@ private struct FingerDown: UIGestureRecognizerRepresentable {
     var tracker = context.coordinator.tracker
     switch recognizer.state {
     case .began:
-      tracker.down(at: context.converter.localLocation, in: rect)
+      if let view = recognizer.view {
+        tracker.down(
+          at: context.converter.localLocation, in: rect, asking: port,
+          on: view, isVoiceOverRunning: UIAccessibility.isVoiceOverRunning)
+      } else {
+        tracker.down(at: context.converter.localLocation, in: rect)
+      }
     case .changed:
       tracker.move(to: context.converter.localLocation, in: rect)
     default:
       tracker.end()
     }
     context.coordinator.tracker = tracker
-    if isDown.wrappedValue != tracker.isPressed { isDown.wrappedValue = tracker.isPressed }
+    if let isDown, isDown.wrappedValue != tracker.isPressed {
+      isDown.wrappedValue = tracker.isPressed
+    }
+  }
+}
+
+/// Puts `FingerDown` on a view, with the port that the environment holds at that view.
+private struct FingerDownModifier: ViewModifier {
+  let isDown: Binding<Bool>?
+  let area: CGSize
+  let isEnabled: Bool
+
+  @Environment(\.pressPort) private var port
+
+  func body(content: Content) -> some View {
+    content.gesture(FingerDown(isEnabled: isEnabled, area: area, isDown: isDown, port: port))
   }
 }
 
 extension View {
   /// Sets `isDown` while a finger presses the view, from the touch of the finger. The view has the
   /// size `area` in points, and a finger outside it does not press. A disabled view is pressed by
-  /// no finger.
+  /// no finger. The touch asks the port of the environment for a vibration.
   func fingerDown(_ isDown: Binding<Bool>, in area: CGSize, isEnabled: Bool = true) -> some View {
-    gesture(FingerDown(isEnabled: isEnabled, area: area, isDown: isDown))
+    modifier(FingerDownModifier(isDown: isDown, area: area, isEnabled: isEnabled))
+  }
+
+  /// A view that only asks for the vibration at the touch, with no pressed look to show. The
+  /// square with the cross of a task window is one. A disabled view asks for none.
+  func fingerDown(in area: CGSize, isEnabled: Bool) -> some View {
+    modifier(FingerDownModifier(isDown: nil, area: area, isEnabled: isEnabled))
   }
 }
 
 /// A record of the pressed look of the pieces, for the UI test of the gallery: how long each pressed
-/// look stood, and how many taps a piece answered. It is set in the environment by a screen that
-/// wants it, and a piece reports to it when it is there. It changes no look and no action.
+/// look stood, how many taps a piece answered and how many vibrations it asked for. It is set in the
+/// environment by a screen that wants it, and a piece reports to it when it is there. It is the port
+/// of the vibration too, and asks iOS for nothing. It changes no look and no action.
 @MainActor
 @Observable
-public final class PressRecorder {
+public final class PressRecorder: PressPort {
   public private(set) var looks = 0
   public private(set) var lastDuration: Double = 0
   public private(set) var taps = 0
+  public private(set) var vibrations = 0
   private var shownAt: Double?
 
   public init() {}
 
   /// The summary a test reads: how many pressed looks were shown, how long the last one stood in
-  /// milliseconds, and how many taps were answered.
+  /// milliseconds, how many taps were answered and how many vibrations were asked for.
   public var summary: String {
-    "pressed \(looks), last \(Int((lastDuration * 1000).rounded())) ms, taps \(taps)"
+    "pressed \(looks), last \(Int((lastDuration * 1000).rounded())) ms, taps \(taps), "
+      + "vibrations \(vibrations)"
+  }
+
+  public func pressBegan(on view: UIView) {
+    vibrations += 1
   }
 
   func reportTap() {

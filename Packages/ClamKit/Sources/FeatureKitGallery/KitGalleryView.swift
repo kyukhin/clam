@@ -45,9 +45,9 @@ public struct KitGalleryView: View {
     public static let pressProbe = "kitgallery.press.probe"
   }
 
-  /// The launch argument that makes the gallery record the pressed looks of its pieces and show
-  /// the summary in a line over the first board, for the UI test. Without it the gallery has no
-  /// such line.
+  /// The launch argument that makes the gallery record the pressed looks, the taps and the
+  /// vibrations of its pieces and show the summary in a line over the first board, for the UI
+  /// test. Without it the gallery has no such line.
   public static let pressProbeArgument = "-ClamPressProbe"
 
   @State private var recorder: PressRecorder? =
@@ -71,6 +71,11 @@ public struct KitGalleryView: View {
       }
     }
     .environment(\.pressRecorder, recorder)
+    // The record is the port too: it counts each vibration that a piece asks for and asks iOS for
+    // none.
+    .transformEnvironment(\.pressPort) { port in
+      if let recorder { port = recorder }
+    }
   }
 
   static func caption(of board: KitBoard) -> String {

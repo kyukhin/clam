@@ -1,6 +1,6 @@
 # E-05: Retro design and UI kit
 
-> Status: implemented (approved by kyukhin 2026-12-19, first approval: 2026-12-12) · Milestone: v0.1.0 · Epic: #10 · Tickets: #142 (T1), #143 (T2), #144 (T3), #145 (T4), #146 (T5), #147 (T6), #166 (T7), #167 (T8) · Updated: 2026-12-21
+> Status: implemented (approved by kyukhin 2026-12-22, first approval: 2026-12-12) · Milestone: v0.1.0 · Epic: #10 · Tickets: #142 (T1), #143 (T2), #144 (T3), #145 (T4), #146 (T5), #147 (T6), #166 (T7), #167 (T8), #172 (T9) · Updated: 2026-12-22
 
 Read first: `docs/architecture/OVERVIEW.md`, `docs/design/README.md` and
 `docs/design/skin.md`. PRD M13, Q9 and §14. ADR-0002: the graph, the rows "UI
@@ -104,6 +104,12 @@ Rules of every piece:
   piece follows the finger itself. The look ends when the finger leaves the
   area, when it lifts or when the scroll starts. The look is the one that
   `skin.md` gives. This rule adds no color, size or time.
+- **The vibration.** A button and a row give one vibration, the light impact
+  of iOS, when the pressed look starts: at the touch, not at the lift. The
+  square with the cross of a task window gives one too. A disabled button, a
+  slider and a text field give none. A touch that becomes a scroll vibrates
+  too. iOS plays a vibration only with System Haptics on, and Clam has no
+  switch for it in `v0.1.0`. With VoiceOver on, a piece gives none.
 - **Texts.** A piece holds no text of its own. The screen gives each text and
   each label (ADR-0002, rule 5). `kit.html` says which pieces write their
   text in capital letters. A text field does not, because a link needs its
@@ -260,6 +266,14 @@ too long moves so that its end stays in the field, as in iOS. A message and a
 confirmation break their text at 174 and 150 pixels, as the pages break it:
 `skin.md` has no name for these two widths.
 
+### The vibration
+
+`FingerDown` asks a port, a protocol of `DesignSystem`, for the vibration
+when a press starts and VoiceOver is off. The real port keeps one
+`UIImpactFeedbackGenerator` of style light for a window, made with
+`init(style:view:)`. It calls `prepare()` after each impact: at the touch
+that call cuts no delay.
+
 ### The icon and the first screen
 
 - The source is an SVG under `docs/design/graphics/`. A script under
@@ -325,9 +339,10 @@ confirmation break their text at 174 and 150 pixels, as the pages break it:
 | C11 | With `-ClamSkin plain` the gallery has the same controls. | T3, T8 | UI test: `KitGalleryUITests` |
 | C12 | No file outside the four localization paths holds a Russian or a Greek letter. The texts of the gallery are keys of the String Catalog with an English text each and no other language. | T3, T4, T5 | `make lint`. Unit: `KitGalleryStringsTests` of `LocalizationTests` |
 | C13 | The app icon is the one of `app-icon.html`, in its variants, each 1024 by 1024 pixels with no alpha channel. The placeholder of E-01 is gone. The screen before the first frame is as the page says. | T6 | By hand by QA: `sips`, the pictures next to the page |
-| C14 | The documents follow, as "Documents that follow" says. | T1, T2, T3, T6, T7, T8 | QA reads them and runs `make lint` |
+| C14 | The documents follow, as "Documents that follow" says. | T1, T2, T3, T6, T7, T8, T9 | QA reads them and runs `make lint` |
 | C15 | On kyukhin's phone the icon and the gallery are as the pages draw them. | T5, T6, T8 | By hand on the device, kyukhin: the steps below |
 | C16 | A button and a row look pressed from the touch of the finger. For a quick tap the look stands as long as the finger is down. The tap is still answered. A finger that goes down on a button and scrolls the gallery ends the look and taps nothing. A disabled button never looks pressed. | T8 | UI test: `KitGalleryUITests` (`testAQuickTapShowsThePressedLookFromTheTouchAndStillAnswersTheTap`, `testAFingerThatScrollsTheGalleryFromAButtonEndsThePressedLookAndTapsNothing`, `testADisabledButtonShowsNoPressedLookAndAnswersNoTap`). Unit: `FingerDownTests` |
+| C17 | Each piece asks for one vibration at each touch, or for none, as the rule "The vibration" says. | T9 | Unit: `FingerDownTests` (`aTouchThatBeginsAPressAsksOnceForTheViewThatWasPressed`, `aMoveAScrollAndTheLiftAskNoMore`, `eachNewTouchAsksAgain`, `aTouchOutsideTheAreaAsksNothing`, `withVoiceOverOnATouchAsksNothingAndStillPresses`, `theRecordIsAPortAndCountsTheVibrationsInItsSummary`, `theRealPortAsksNothingOfIOSForAViewThatHasNoWindow`), with a counter as the port. UI test: `KitGalleryUITests` (`testATapOnAButtonARowAndTheCrossAsksForOneVibration`, `testAFingerThatScrollsTheGalleryFromAButtonAsksForOneVibration`, `testAFingerThatScrollsTheListFromARowAsksForOneVibration`, `testADisabledButtonASliderATextFieldAndTheClearControlAskForNoVibration`), by the count in the line of `-ClamPressProbe`. By hand on the device, kyukhin: the steps below |
 
 **The device check, C15.** It needs a TestFlight build, on kyukhin's word.
 
@@ -345,6 +360,15 @@ confirmation break their text at 174 and 150 pixels, as the pages break it:
 7. With Display Zoom at Larger Text, each board fills the width, with nothing
    outside the screen.
 
+**The device check, C17,** on a TestFlight build.
+
+1. Each working button, each row and the cross of K17 vibrate once at the
+   touch, not at the lift.
+2. A disabled button, a slider, a text field and the button of the stub do
+   not.
+3. A scroll of the list of K5 from a row vibrates once.
+4. With System Haptics off in Settings, no piece vibrates.
+
 ### The ticket cut
 
 The tickets, in the order of work. All have the complexity `normal`, and each
@@ -361,10 +385,13 @@ gallery.
 | T6 | The icon and the screen before the first frame | `App/`, `scripts/`, the spec of E-01, the OVERVIEW | The approved `app-icon.html` |
 | T7 | The `pixel` rule in the kit, with unit tests at 375, 393 and 440 points | `DesignSystem`, the tests of `DesignSystem` and of `SkinRetro`, one line of `FeatureKitGallery`, the OVERVIEW | The approved `skin.md` |
 | T8 | The boards of the gallery at the width of the screen. The device check | `FeatureKitGallery`, `UITests/`, two declarations of `DesignSystem`, the OVERVIEW, `CHANGELOG.md` | T7, and the approved `kit.html` |
+| T9 | The vibration of a button and a row. The device check | `DesignSystem` and its tests, the probe of `FeatureKitGallery`, `UITests/`, the OVERVIEW, `CHANGELOG.md` | The approved spec |
 
 ## Open questions
 
-None. kyukhin closed the questions of the drafts on 2026-12-12 ("Decisions").
+kyukhin closed the questions of the earlier drafts on 2026-12-12
+("Decisions"). The two questions of #172 are closed too, by the
+recommendations: see the History line of 2026-12-22.
 
 ## History
 
@@ -424,3 +451,7 @@ None. kyukhin closed the questions of the drafts on 2026-12-12 ("Decisions").
 - 2026-12-20: #167 (T8) built the boards K1 to K15 and K17 at the width of the screen. A board is a `PixelStage` with no width of its own, and the setter of `pixel` is internal to `DesignSystem`. The area of a slider and the thumb of a list are views that a test can reach. The test names of C6 to C8 and C10 are in the plan.
 - 2026-12-21: #167 (T8). The device check of kyukhin found that a button looks pressed only after a long touch. The cause is that a scroll view gives its content a touch about 0.15 seconds late. A button and a row now follow the finger from the touch (`FingerDown`). The rule "The pressed look" and the row C16 are new. The look itself is the one of `skin.md`. kyukhin, 2026-12-21: "yes", to the question whether a quick tap must look pressed as the page draws it (recorded on #167: https://github.com/kyukhin/clam/issues/167#issuecomment-7903853130).
 - 2026-12-21: all tickets done. #167 (T8) built the boards K1 to K15 and K17 at the width of the screen. The device check of kyukhin passed on build 202612211048. The first build, 202612210606, failed step 5 because of the late pressed look of a button. Step 5 now says "Each working slider follows the finger." This is a follow-up of #146. The status is `implemented`.
+- 2026-12-21: back to `draft` (#172). kyukhin, after the device check of #167 (translated): "We also need to add a vibration when a button is pressed." Then "1 yes, 2 yes, 3 yes" to three points of #172. Point 1: at the touch, not at the lift, and none for a slider or a text field. Point 2: the light impact of iOS (`UIImpactFeedbackGenerator`, style light). Point 3: the setting of iOS for haptics, and no switch in Clam in `v0.1.0`. The architect added three parts. A piece gives none with VoiceOver on, because VoiceOver has its own haptics. The cross vibrates. One generator serves a window. New: the rule "The vibration", "The vibration" of "Design", C17 and T9.
+- 2026-12-22: approved by kyukhin. He answered "yes and yes" (translated). The two questions were: merge the pull request of #167, and approve the spec of the vibration. Question 1 of #172, a scroll from a row: closed by the recommendation, (a), accepted by default. Question 2, the cross and the clear control: closed by the recommendation, (a), accepted by default. The status is `approved`. The ticket is #172 (T9).
+- 2026-12-22: #172 (T9) built the vibration. The generator uses `init(style:view:)` on the `UIWindow` of the pressed piece, one for each window, and `prepare()` runs after each impact. On the simulator `init(style:view:)` accepts a `UIWindow`, and the generator holds it weakly. Apple does not say it, and the simulator plays no vibration, so only the device check of kyukhin proves the real port. The names of the tests are in C17.
+- 2026-12-22: all tickets done. The device check of kyukhin passed on build 202612221419. The status is `implemented`.

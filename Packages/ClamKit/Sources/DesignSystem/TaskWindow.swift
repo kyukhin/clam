@@ -169,6 +169,7 @@ public struct TaskWindow<Content: View>: View {
   @Environment(\.skin) private var skin
   @Environment(\.pictureGrid) private var grid
   @Environment(\.pixel) private var pixel
+  @Environment(\.isEnabled) private var isEnabled
 
   /// `leave` is the action that leaves, at the start of the row, and `proceed` the action that goes
   /// on, at its end.
@@ -217,6 +218,7 @@ public struct TaskWindow<Content: View>: View {
       }
       .buttonStyle(.plain)
       .frame(width: closeWidth, height: closeHeight)
+      .fingerDown(in: CGSize(width: closeWidth, height: closeHeight), isEnabled: isEnabled)
       .offset(x: close.midX - closeWidth / 2, y: close.midY - closeHeight / 2)
       .accessibilityLabel(closeLabel)
     }
