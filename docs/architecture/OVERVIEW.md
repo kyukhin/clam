@@ -189,6 +189,10 @@ Test targets    LocalizationTests       ──► Localization
   comes from the system font. `tap-min` is a whole count of pixels, 33 at most.
   A control has a tap area of that size or more: 44 points or more, and 38.4
   points on a screen 320 points wide. Spec E-05, "The kit" (#144).
+  A button, a row and the cross of a task window ask the port `PressPort` for
+  one light impact at the touch. The environment key `pressPort` holds it. The
+  real port is the only code of `Packages/` and `App/` that asks iOS for a
+  vibration. Spec E-05, "The vibration" (#172).
 - `SkinRetro` (layer "Skins"): the retro skin `RetroSkin`, the look of
   `docs/design/skin.md`. It gives each color, picture and alphabet, and asks for
   the dark look of iOS. Its pictures are data sets of its asset catalog, made by
@@ -206,8 +210,10 @@ Test targets    LocalizationTests       ──► Localization
   window, which the skin contract has no picture for. The board K16 is a later
   release. Of the project it imports `DesignSystem` and `Localization` only:
   the check `boundaries` fails a file that imports `SkinRetro`. With the
-  argument `-ClamPressProbe` the gallery records the pressed looks of its
-  pieces. It shows one line about them over its first board, for the UI test.
+  argument `-ClamPressProbe` the gallery records the pressed looks, the taps
+  and the vibrations of its pieces. The record is the port, so iOS gets no ask.
+  The gallery shows one line about the record over its first board, for the UI
+  test.
   Spec E-05, "The gallery and the assembly" (#144).
 - `FeatureAbout` (layer "Phone screens"): the version model `AboutModel`, made
   from an info dictionary that is handed in, and the screen `AboutView`. Of the
