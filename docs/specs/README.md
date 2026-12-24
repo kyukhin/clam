@@ -123,4 +123,5 @@ have to follow every move of an epic).
 | `E-04-open-source-basics.md` | implemented | E-04 Open-source basics (#9) |
 | `E-05-retro-design-and-ui-kit.md` | implemented | E-05 Retro design and UI kit (#10) |
 | `E-05-screens.md` | implemented | E-05, a part of its spec: the screens of `v0.1.0` (#10) |
+| `E-07-library-screen.md` | approved 2026-12-24 | E-07 Library screen (#12) |
 | `E-09-car-screen-probe.md` | implemented | E-09 Car screen probe (#14) |

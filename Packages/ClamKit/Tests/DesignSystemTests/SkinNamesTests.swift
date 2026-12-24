@@ -15,7 +15,7 @@ import Testing
     #expect(document.colors.count == 47)
     #expect(document.alphabets.count == 4)
     #expect(document.numbers.count == 50)
-    #expect(document.places.count == 37)
+    #expect(document.places.count == 42)
     #expect(document.pictures.count == 52)
   }
 

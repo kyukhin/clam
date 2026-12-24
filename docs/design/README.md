@@ -260,3 +260,23 @@ reference pictures of kyukhin are not in the repository.
   message or in a confirmation moved by 1 screen pixel. No value and no pixel
   of the look changed. The second "yes": it is a note, and `kit.html` stays
   `approved`.
+- 2026-12-22: five answers to the draft spec of E-07 (#12), each a draft.
+  `library.html` has two new frames. L18 is the chapters of a book with no
+  audio. L19 is a library with no book and no action. Its section of tap
+  targets says where each area stands in the bottom of the list window, with
+  two drawings, and `skin.md` has five new places, `list-tap-*`. In that
+  section the picture of a button under the list is 22 by 18 pixels, as
+  `skin.md` and each frame have it. The 25 pixels of the old table had the 3
+  pixels of the bar before the button. `skin.md` says that a square of
+  `scrim` is one `pixel`, as L7b and frame B3 of `about.html` draw it. A note
+  of `library.html` says what the main window is before E-08, and the page
+  has no frame for it. No frame of an approved page changed. `skin.md` and
+  `library.html` are `draft`.
+- 2026-12-24 (kyukhin, translated): "1 a, 2 a, 3 a, 4 a, 5 yes, 6 yes, 7 yes", to the gate of E-07 (#12). Questions 4 to 7 are the pages. 4: the tap areas as T1 and T2 draw them. 5: the rule of `scrim`, one pixel of the look. 6: the frames L18 and L19. 7: a note is enough for the main window before E-08. `skin.md` and `library.html` are `approved`.
+- 2026-12-24: new text of `skin.md` and of `library.html` has other words,
+  for the lint of ASD-STE100 (QA of #175). In `skin.md` they are the status
+  line and the paragraph of `scrim`. In `library.html` the first is the note
+  about the main window before E-08. The others are the rows of REM and SORT
+  in the table of tap targets, and the paragraph under that table. No look,
+  no value and no frame changed. `skin.md` and `library.html` stay
+  `approved`.
