@@ -1,6 +1,6 @@
 # The skin: the look as named values
 
-> Status: approved. kyukhin approved it on 2026-12-12, the note of `line-step` on 2026-12-16, and the windows that fill the width of the screen on 2026-12-19.
+> Status: approved. kyukhin approved it on 2026-12-12, and the note of `line-step` on 2026-12-16. kyukhin approved the windows that fill the width of the screen on 2026-12-19. kyukhin approved the rule of `scrim` and the five places `list-tap-*` on 2026-12-24.
 
 This file gives each value of the look a name. The values here are the retro
 skin, the look of `v0.1.0` (PRD M13). It is the look of
@@ -61,7 +61,17 @@ is 77 screen pixels high. So the top of the thumb moves from screen pixel 0
 of the rows to screen pixel 910.
 
 A message, a confirmation and a task window are pictures for this rule too.
-`scrim` counts its pixels from the top left pixel of the screen.
+
+`scrim` is a pattern of squares behind a confirmation. It covers the whole
+screen, with the two insets of iOS. A square is one `pixel`: it is not one
+screen pixel. The pattern counts its squares from the top left pixel of the
+screen, and each edge follows the rule of a picture. The square in column `c`
+and row `r`, each counted from 0, has the color `scrim` when `c` plus `r` is
+an even number. Through each other square, the user sees the screen behind
+it. An example: a
+screen of 393 by 852 points has 275 columns and 597 rows of squares, and the
+screen cuts the last row. There a square is 4 or 5 screen pixels wide and
+high.
 
 The table gives `pixel` for each width of an iPhone that the app is for.
 The list of the phones and Display Zoom are from the memory of the designer.
@@ -185,7 +195,7 @@ colors of its file, and those colors have no name.
 | `confirm-edge-dark` | `#0c0c18` | The dark line around a confirmation |
 | `confirm-title` | `#ffffff` | The title of a confirmation |
 | `confirm-text` | `#d4d4d9` | The text of a confirmation |
-| `scrim` | `#000000` | Each second pixel of the screen behind a confirmation |
+| `scrim` | `#000000` | Each second square of the pattern behind a confirmation. A square is one `pixel` |
 
 Each text has a contrast of 5.9 to 1 or more with its back. The lowest is
 `button-text` on `button-face-pressed`. The one exception is `button-text-disabled` on
@@ -311,6 +321,17 @@ but where the table gives another top.
 | `list-field-clear` | 216, 10 | The control that clears the text |
 | `list-field-edge` | 129, 7, 94, 12 | The lit edge of the box with the keyboard: a line of 1 pixel |
 | `list-time` | 198, 23 | The minutes in the small box. The colon is at 207 and the seconds at 211 |
+| `list-tap-button-1` | 7, 0, 33, 33 | The tap area of the first button under the list, from the top of `window-list-bottom`: ADD, and BACK on the level of the chapters. It ends where `list-tap-button-2` starts |
+| `list-tap-button-2` | 40, 0, 33, 33 | The tap area of the second button, REM. It starts with the bar before the button: 3 pixels of the picture |
+| `list-tap-button-3` | 69, 0, 33, 33 | The tap area of the third button, SORT. It starts with the bar before the button |
+| `list-tap-field` | 130, 0, 92, 33 | The tap area of the black box while it is a search field. While the control that clears the text is on the screen, the area ends where `list-tap-clear` starts: it is 72 pixels wide |
+| `list-tap-clear` | 202, 0, 33, 33 | The tap area of the control that clears the text. Its middle, from side to side, is the middle of its picture |
+
+The last five places are the tap areas of the bottom of the list window.
+Each counts its top from the top of `window-list-bottom`, and each is 33
+pixels high. So no area goes into a row, and each area stays 33 pixels on
+each phone, as `tap-min` says. Two areas that are on the screen at the same
+time share no pixel.
 
 A task window counts them from the top left pixel of its top picture.
 

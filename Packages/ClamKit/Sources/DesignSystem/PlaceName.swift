@@ -31,6 +31,11 @@ public enum PlaceName: SkinName {
   case listFieldClear
   case listFieldEdge
   case listTime
+  case listTapButton1
+  case listTapButton2
+  case listTapButton3
+  case listTapField
+  case listTapClear
   case taskClose
   case taskPanel
   case taskLine
@@ -72,6 +77,11 @@ public enum PlaceName: SkinName {
     case .listFieldClear: Place(216, 10)
     case .listFieldEdge: Place(129, 7, 94, 12)
     case .listTime: Place(198, 23)
+    case .listTapButton1: Place(7, 0, 33, 33)
+    case .listTapButton2: Place(40, 0, 33, 33)
+    case .listTapButton3: Place(69, 0, 33, 33)
+    case .listTapField: Place(130, 0, 92, 33)
+    case .listTapClear: Place(202, 0, 33, 33)
     case .taskClose: Place(242, 0, 33, 33)
     case .taskPanel: Place(11, 24, 253, 46)
     case .taskLine: Place(16, 29)
