@@ -264,9 +264,10 @@ for it.
 What `Library` does:
 
 - It reads its books. At the first read in a run it takes each collection
-  that a source lists (`collections()`, MS-14). A failure of that call is
-  the failure of the read, and the next read asks again. E-11 replaces the
-  listing with the link of PRD M2.
+  that a source lists (`collections()`, MS-14). A source that does not list
+  its collections gives no book. A failure of that call is the failure of
+  the read, and the next read asks again. E-11 replaces the listing with the
+  link of PRD M2.
 - It removes a book.
 - It gives the books, and a stream that tells each change of them.
 - It gives the chapters of a book in the order of that book. The first call
@@ -400,9 +401,9 @@ gets no new file.
 |---|---|---|---|
 | C1 | `LibraryCore` and `FeatureLibrary` are in `Packages/ClamKit` with the imports of "Modules". `FeatureSoundCheck` is gone. `make lint` passes, and `Tools/ClamChecks` does not change. `import SourceFake` in a file of `LibraryCore` or of `FeatureLibrary` fails the build and `make lint`. | T1, T4, T5 | `make lint`. By hand by QA: the two imports, one at a time |
 | C2 | The standard catalog has the 14 books of "The test books", with "Sound check" and "Twelve hours" first. The contract suite passes. | T2 | Unit: `SourceFakeTests` |
-| C3 | The library takes each collection that its sources list, one time in a run. A failed listing fails the read, and the next read asks again. A removal calls no method of a source. Two sources give their books to one library. | T1 | Unit: `LibraryCoreTests`, on two fake sources |
-| C4 | `Shelf` gives the books by the rules of "Order" and "Search". For 3,000 books it gives the rows in 1 second, and the rows of a search in 0.5 seconds (PRD §10). | T1 | Unit: `LibraryCoreTests`, on a catalog that the test makes |
-| C5 | The first call for the chapters of a book in a run asks the source. After the source gave them, no later call asks. A failed listing fails the call, and the next call asks again. The order follows "Order" and "By file name". The library keeps the choice for each book. | T1 | Unit: `LibraryCoreTests` |
+| C3 | The library takes each collection that its sources list, one time in a run. A failed listing fails the read, and the next read asks again. A removal calls no method of a source. Two sources give their books to one library. | T1 | Unit: `LibraryReadTests` of `LibraryCoreTests`, on two fake sources |
+| C4 | `Shelf` gives the books by the rules of "Order" and "Search". For 3,000 books it gives the rows in 1 second, and the rows of a search in 0.5 seconds (PRD §10). | T1 | Unit: `ShelfTests` and `ShelfSpeedTests` of `LibraryCoreTests`, on a catalog that the test makes |
+| C5 | The first call for the chapters of a book in a run asks the source. After the source gave them, no later call asks. A failed listing fails the call, and the next call asks again. The order follows "Order" and "By file name". The library keeps the choice for each book. | T1 | Unit: `LibraryChapterTests` of `LibraryCoreTests` |
 | C6 | The model has each state of the two tables of "Behavior", from the answers of the library. "Try again" reads again. The removal follows "Removal". BACK returns to the same rows and the same place. | T4 | Unit: `FeatureLibraryTests`, with the gate and the failures of `SourceFake` |
 | C7 | For facts that the test gives, a row of a book has its percent and its place by the last listening. The row of the book in the player is marked, and so is the row of its chapter. A row of a chapter has its number and its duration. | T4 | Unit: `FeatureLibraryTests` |
 | C8 | The texts are those of "Texts". Each is a key of the String Catalog with an English text and no other language, in letters of Basic Latin. | T4 | Unit: `LibraryStringsTests` of `LocalizationTests` |
@@ -449,3 +450,7 @@ decisions 1, 2 and 3 of "Decisions", and "History".
 - 2026-12-24: the review of PR #182 found two gaps. C5, "The first time",
   decision 6 and "The library" now allow "Try again" of L12. Step 3 of C15
   has a new order. No behavior changed.
+- 2026-12-26: #176 adds the names of the tests of C3, C4 and C5. "The
+  library" now says that a source that does not list its collections gives
+  no book. The library does not call `collections()` of that source, because
+  MS-14 makes the call fail. No behavior changed.
