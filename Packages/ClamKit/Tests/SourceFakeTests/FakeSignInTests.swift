@@ -94,7 +94,7 @@ import Testing
     try await source.submit(Self.codeAnswers, to: "code")
     #expect(await Self.current(source) == .ready)
 
-    #expect(try await source.collections().count == 2)
+    #expect(try await source.collections().count == 14)
   }
 
   /// A wrong value throws `rejected` with the kind of its field, the first wrong one in the order
@@ -229,7 +229,7 @@ import Testing
     source.openGate(for: .collections)
 
     #expect(
-      await Support.result(of: task, openingOnCancel: .collections, of: source) == .success(2))
+      await Support.result(of: task, openingOnCancel: .collections, of: source) == .success(14))
     #expect(await Self.current(source) == .ready)
   }
 
@@ -352,7 +352,7 @@ import Testing
       }
       #expect(await Self.current(source) == .needsAuthorization(Self.phone))
       try await Self.signIn(source)
-      #expect(try await source.collections().count == 2)
+      #expect(try await source.collections().count == 14)
     }
   }
 

@@ -16,9 +16,10 @@ import Testing
 
     let books = try await source.collections()
 
-    #expect(books.map(\.title) == ["Sound check", "Twelve hours"])
-    #expect(books.map(\.key.rawValue) == ["fake:sound-check", "fake:twelve-hours"])
-    #expect(books.map(\.trackCount) == [1, 1])
+    #expect(books.count == 14)
+    #expect(books.prefix(2).map(\.title) == ["Sound check", "Twelve hours"])
+    #expect(books.prefix(2).map(\.key.rawValue) == ["fake:sound-check", "fake:twelve-hours"])
+    #expect(books.prefix(2).map(\.trackCount) == [1, 1])
     let soundCheck = try await source.tracks(in: books[0].ref)
     #expect(soundCheck.count == 1)
     #expect(soundCheck.first?.title == "Rising scale")

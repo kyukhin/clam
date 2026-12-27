@@ -262,24 +262,26 @@ Test targets    LocalizationTests       ──► Localization
   two. `ContractSuiteTests` runs the cases on sources that each break one
   rule. `SourceFakeTests` runs them on the fake source. Spec E-02, "Modules"
   and "The contract suite".
-- `SourceFake` (layer "Sources"): the fake source `FakeSource`, which conforms
-  to `MediaSource` over a `FakeCatalog`, a value of books and tracks whose
-  bytes it computes from the test sound, and `FakeCatalog.standard`, "Sound
-  check" and then "Twelve hours" (spec E-02, "The fake source"). Its controls,
-  for tests only and unused by the app target (spec E-02, "The fake source",
-  C6): failures of a kind of call (`FakeSource.Call`), a gate that holds the
-  calls of a kind until the test opens it, changed and removed tracks and
-  books, a sign-in script (`FakeSignIn`) and the end of a session from
-  outside, a source that does not list its collections, and the log of reads
-  (`FakeRead`). Everything that changes is kept under one lock. The test
-  sound is the resource
-  `Resources/scale.mp3`, copied byte for byte, and `TestSound`, the access to
-  its bytes. Of the project it imports `SourceAPI` only, besides Foundation.
-  `scripts/make-test-sound.sh` writes the file again from
-  nothing; it needs LAME, which is no dependency of the app or of the build,
-  and no check and no `make` target runs it. Only the app target and test
-  targets may depend on the module (ADR-0002, rule 1); the app target links
-  it and uses none of its controls. Spec E-02, "Modules" and "The test sound".
+- `SourceFake` (layer "Sources"): the fake source `FakeSource`. It conforms
+  to `MediaSource` over a `FakeCatalog`. This is a value of books and tracks.
+  The fake source computes their bytes from the test sound.
+  `FakeCatalog.standard` has 14 books. These are "Sound check", then "Twelve
+  hours", then 12 test books in the public domain. The first test book has 80 chapters, and one has 135
+  (spec E-02, "The fake source", and spec E-07, "The test books"). The controls
+  of the fake source are for tests only. The app target does not use them (spec
+  E-02, "The fake source", C6). They are failures of a kind of call
+  (`FakeSource.Call`) and a gate that holds the calls of a kind until the test
+  opens it. They are also changed and removed tracks and books, a sign-in
+  script (`FakeSignIn`) and the end of a session from outside. The last ones are
+  a source that does not list its collections, and the log of reads
+  (`FakeRead`). One lock keeps everything that changes. The test sound is the
+  resource `Resources/scale.mp3`, copied byte for byte, and `TestSound`, the
+  access to its bytes. Of the project it imports `SourceAPI` only, besides
+  Foundation. `scripts/make-test-sound.sh` writes the file again from
+  nothing. It needs LAME, which is no dependency of the app or of the build.
+  No check and no `make` target runs it. Only the app target and test targets
+  may depend on the module (ADR-0002, rule 1). The app target links it and
+  uses none of its controls. Spec E-02, "Modules" and "The test sound".
 - `PlayerCore` (layer "Core"): the stream adapter, which feeds `AVPlayer`
   from a `MediaStream` through the resource loader of an asset, and the
   minimal player. `StreamAsset`, an `AVURLAsset`, holds the adapter.
@@ -383,11 +385,14 @@ E-05, "Decisions").
 
 On a CarPlay screen the app shows the car scene of `CarPlayUI`, a stub of
 stage 1 in the templates that CarPlay draws. Clam is on the home screen of the
-car. A tap on it opens the list "Books" with a row for each book of the fake
-source, "Sound check" and "Twelve hours". A tap on a row plays the first
-chapter of that book and opens the system's Now Playing screen. Spec E-09,
-"On the car screen". Nobody has tried the scene in a car yet. That needs a
-build in TestFlight (spec E-09, T2).
+car. A tap on it opens the list "Books". The car scene gives the list a row
+for each book of the fake source. These are 14 books: "Sound check", "Twelve
+hours" and the 12 test books of spec E-07. CarPlay shows at most
+`CPListTemplate.maximumItemCount` rows and drops the rows after them. The
+system gives that number. A tap on a row plays the first chapter of that book
+and opens the system's Now Playing screen. Spec E-09, "On the car screen".
+Nobody tried the scene in a car yet. That needs a build in TestFlight (spec
+E-09, T2).
 
 There is no stored data (spec E-01, "On the phone", and spec E-02). The
 declarations of the source contract, the track key among them, are in

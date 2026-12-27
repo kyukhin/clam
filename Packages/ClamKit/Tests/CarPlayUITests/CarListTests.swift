@@ -52,7 +52,13 @@ import Testing
 
     await screen.listing?.value
 
-    #expect(Support.rows(of: screen.list) == ["Sound check", "Twelve hours"])
+    // The source has 14 books. A list template keeps at most `maximumItemCount` rows, a number
+    // that the system gives, so the rows are the first books of the source up to that number.
+    let titles = FakeCatalog.standard.books.map(\.title)
+    #expect(titles.count == 14)
+    #expect(titles.prefix(2) == ["Sound check", "Twelve hours"])
+    #expect(
+      Support.rows(of: screen.list) == Array(titles.prefix(CPListTemplate.maximumItemCount)))
     #expect(interface.calls.count == 1)
   }
 
