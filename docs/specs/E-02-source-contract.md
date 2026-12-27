@@ -753,3 +753,6 @@ about the texts of the stub. Question 4 builds no screen at all.
 - 2026-12-11: #135 rewrote the item "Sound on the GitHub runner" of "Not
   verified yet". No job runs on GitHub (spec E-03, "Decisions", 2026-12-10), so
   the question is gone. The status stays `implemented`.
+- 2026-12-26: #177 of E-07 gave the standard catalog 12 more books. It has 14
+  books now, and "Sound check" and "Twelve hours" are still first and do not
+  change. The status stays `implemented`.

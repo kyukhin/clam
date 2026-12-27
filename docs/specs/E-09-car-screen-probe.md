@@ -35,7 +35,7 @@ icon of its own.
 |---|---|
 | The home screen of the car | Clam, with the name "Clam" and the placeholder icon of E-01. A tap opens the list |
 | Loading: from the moment the scene connects to the answer of the source | The list "Books" with no row and the text "Loading…" |
-| Books listed | One row for each book, in the order of the source, with the title the source gives. With the fake source of E-02: "Sound check" and "Twelve hours" |
+| Books listed | One row for each book, in the order of the source, with the title the source gives. CarPlay shows at most `CPListTemplate.maximumItemCount` rows and drops the rows after them. The system gives that number, and a car can set a number of its own. The fake source gives 14 books: "Sound check", "Twelve hours" and then the 12 test books of spec E-07 |
 | The source lists no book | "No books" |
 | The source failed | "The books did not load: `notFound`", with the name of the error in place of `notFound` |
 | A row tapped, until the first sound | The row shows the system's loading mark. A tap on any row does nothing until then |
@@ -352,4 +352,12 @@ None. kyukhin closed the five questions of the draft on 2026-12-02
   the last work ticket. So the status moves to `implemented`.
 - 2026-12-11: #135 removed the workflow `ci.yml` (spec E-03, "Decisions",
   2026-12-10). C12 gains one sentence at the end of its criterion. The status
+  stays `implemented`.
+- 2026-12-26: #177 of E-07 gave the standard catalog 12 more books. The car
+  scene did not change: it gives the list a row for each of the 14 books, with
+  "Sound check" and "Twelve hours" first. CarPlay shows at most
+  `CPListTemplate.maximumItemCount` rows and drops the rows after them (Apple's
+  documentation of `CPListTemplate`). The unit tests get 12 for that number.
+  Nobody observed the number in CarPlay Simulator or in the car. The row "Books
+  listed" names the limit, and #183 keeps it for the spec of E-19. The status
   stays `implemented`.

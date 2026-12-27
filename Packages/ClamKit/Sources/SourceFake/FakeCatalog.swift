@@ -111,23 +111,25 @@ public struct FakeCatalog: Hashable, Sendable {
 extension FakeCatalog {
   /// The catalog of the app, "Sound check" first: the sound check screen plays the first track of
   /// the first collection, and the car probe lists "Sound check" before "Twelve hours" (spec E-02,
-  /// "The fake source"; spec E-09, C9 step 4). Later epics add books by their own specs.
-  public static let standard = FakeCatalog(books: [
-    Book(
-      id: "sound-check", title: "Sound check",
-      tracks: [
-        Track(
-          id: "scale", title: "Rising scale", fileName: "scale.mp3", mimeType: "audio/mpeg",
-          content: Content(frames: Content.frameCount))
-      ]),
-    Book(
-      id: "twelve-hours", title: "Twelve hours",
-      tracks: [
-        Track(
-          id: "twelve-hours", title: "Twelve hours in one file", fileName: "twelve-hours.mp3",
-          mimeType: "audio/mpeg", content: Content(frames: Content.frameCount, repeats: 1_440))
-      ]),
-  ])
+  /// "The fake source"; spec E-09, C9 step 4). The 12 test books of spec E-07 come after these
+  /// two, so the catalog has 14 books. Later epics add books by their own specs.
+  public static let standard = FakeCatalog(
+    books: [
+      Book(
+        id: "sound-check", title: "Sound check",
+        tracks: [
+          Track(
+            id: "scale", title: "Rising scale", fileName: "scale.mp3", mimeType: "audio/mpeg",
+            content: Content(frames: Content.frameCount))
+        ]),
+      Book(
+        id: "twelve-hours", title: "Twelve hours",
+        tracks: [
+          Track(
+            id: "twelve-hours", title: "Twelve hours in one file", fileName: "twelve-hours.mp3",
+            mimeType: "audio/mpeg", content: Content(frames: Content.frameCount, repeats: 1_440))
+        ]),
+    ] + testBooks)
 
   /// The book with this identifier, or nil.
   func book(_ id: String) -> Book? {

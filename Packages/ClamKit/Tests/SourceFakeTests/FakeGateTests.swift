@@ -42,7 +42,7 @@ import Testing
     let source = Support.standard()
     source.closeGate(for: .collections)
 
-    let task = Support.start { try await source.collections().map(\.title) }
+    let task = Support.start { try await source.collections().map(\.title).prefix(2).map { $0 } }
     try await source.waitUntilWaiting(1, for: .collections)
 
     #expect(try await source.tracks(in: CollectionRef(rawValue: "sound-check")).count == 1)
@@ -186,10 +186,10 @@ import Testing
 
   @Test func aCallPassesAnOpenGateAndAGateThatWasNeverClosed() async throws {
     let source = Support.standard()
-    #expect(try await source.collections().count == 2)
+    #expect(try await source.collections().count == 14)
     source.closeGate(for: .collections)
     source.openGate(for: .collections)
-    #expect(try await source.collections().count == 2)
+    #expect(try await source.collections().count == 14)
     source.openGate(for: .tracks)
     #expect(try await source.tracks(in: CollectionRef(rawValue: "sound-check")).count == 1)
   }

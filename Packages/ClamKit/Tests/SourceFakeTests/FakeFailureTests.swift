@@ -127,7 +127,7 @@ import Testing
       source.failNext(.collections, with: error)
       await #expect(throws: error) { try await source.collections() }
     }
-    #expect(try await source.collections().count == 2)
+    #expect(try await source.collections().count == 14)
   }
 
   /// A call from a cancelled task throws `cancelled` before it starts (MS-4), so it does not use
@@ -143,7 +143,7 @@ import Testing
 
     #expect(cancelled == .cancelled)
     await #expect(throws: SourceError.network) { try await source.collections() }
-    #expect(try await source.collections().count == 2)
+    #expect(try await source.collections().count == 14)
   }
 
   /// A failure set from the test while a call waits at the gate is thrown by that call when the
