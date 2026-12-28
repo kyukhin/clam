@@ -9,9 +9,12 @@ import SwiftUI
 /// button has no window: the screen puts it with `pixelPlaced`.
 ///
 /// The button answers a tap on an area of `tap-min` or more, which is 44 points, a whole count of
-/// pixels of the look (`PixelRule.tapMinPixels`), whatever the size of what it draws: the area goes over what is next to the button. VoiceOver reads `label` and the
-/// trait of a button, and reads a button that is on as selected. A skin that has no picture or no
-/// letters for the button gets a plain box with `label` as its text.
+/// pixels of the look (`PixelRule.tapMinPixels`), whatever the size of what it draws: the area goes
+/// over what is next to the button. Around its picture it stands in the middle of it. A button
+/// under the list has the area of its place `list-tap-button-1`, `-2` or `-3` (`ButtonArea`).
+/// VoiceOver reads `label` and the trait of a button, and reads a button that is on as selected. A
+/// skin that has no picture or no letters for the button gets a plain box with `label` as its
+/// text.
 public struct KitButton: View {
   /// What the button draws.
   public enum Face: Equatable, Sendable {
@@ -75,24 +78,59 @@ public struct KitButton: View {
     let inner = grid.placed(at: art.origin ?? PixelPoint(0, 0))
     let size = inner.size(width: art.rect.width, height: art.rect.height)
     let origin = art.origin.map { grid.point($0) } ?? .zero
-    let tap = PixelRule.tapMinPoints(pixel: pixel, in: skin)
+    let placement = ButtonArea(art: art, grid: grid, pixel: pixel, skin: skin)
+    let area = placement.frame
     Button(action: {
       recorder?.reportTap()
       action()
     }) { EmptyView() }
     .buttonStyle(
       KitButtonStyle(
-        art: art, label: label, isOn: isOn ?? false, isTouched: isTouched, size: size, tap: tap)
+        art: art, label: label, isOn: isOn ?? false, isTouched: isTouched, size: size, area: area,
+        look: placement.look)
     )
-    .fingerDown(
-      $isTouched, in: CGSize(width: max(size.width, tap), height: max(size.height, tap)),
-      isEnabled: isEnabled
-    )
-    .frame(width: size.width, height: size.height)
+    .fingerDown($isTouched, in: area.size, isEnabled: isEnabled)
+    // The button has the size of its area. It starts at the top left corner of the picture, and the
+    // offset below puts it where its area starts.
+    .frame(width: size.width, height: size.height, alignment: .topLeading)
     .environment(\.pixelOrigin, inner.origin)
-    .offset(x: origin.x, y: origin.y)
+    .offset(x: origin.x + area.minX, y: origin.y + area.minY)
     .accessibilityLabel(label)
     .accessibilityAddTraits(isOn == true ? .isSelected : [])
+  }
+}
+
+/// The area of a button that answers a tap, in points from the top left corner of its picture. A
+/// button under the list has the rectangle of its place `list-tap-button-1`, `-2` or `-3`, counted
+/// from the top left pixel of its window, so each edge is on the screen pixel that the rule of the
+/// edges gives it, and the areas of two neighbors meet at one edge and share no point. Each other
+/// button has an area of `tap-min` around the middle of its picture, or its picture when that is
+/// bigger.
+///
+/// `look` is the rectangle that the button draws on, in the same points. The area changes what
+/// answers a tap and nothing else, so a picture stands on its own rectangle, and the plain box of
+/// a skin with no picture keeps the size and the place that it had before the areas: `tap-min`
+/// around the middle of the picture.
+@MainActor
+struct ButtonArea: Equatable {
+  let frame: CGRect
+  let look: CGRect
+
+  init(art: ButtonArt, grid: PixelGrid, pixel: Double, skin: any Skin) {
+    let origin = art.origin ?? PixelPoint(0, 0)
+    let corner = grid.point(origin)
+    let size = grid.placed(at: origin).size(width: art.rect.width, height: art.rect.height)
+    let tap = PixelRule.tapMinPoints(pixel: pixel, in: skin)
+    let width = max(size.width, tap)
+    let height = max(size.height, tap)
+    let minimum = CGRect(
+      x: (size.width - width) / 2, y: (size.height - height) / 2, width: width, height: height)
+    if let place = art.tapRect {
+      frame = grid.rect(place).offsetBy(dx: -corner.x, dy: -corner.y)
+    } else {
+      frame = minimum
+    }
+    look = art.hasLook ? CGRect(origin: .zero, size: size) : minimum
   }
 }
 
@@ -104,14 +142,19 @@ private struct KitButtonStyle: ButtonStyle {
   /// view, so the look follows the finger itself (`FingerDown`).
   let isTouched: Bool
   let size: CGSize
-  let tap: CGFloat
+  /// The area that answers a tap, in points from the top left corner of the picture.
+  let area: CGRect
+  /// The rectangle that the button draws on, in points from the same corner.
+  let look: CGRect
 
   func makeBody(configuration: Configuration) -> some View {
     EnabledLook(
       art: art, label: label, isOn: isOn, isPressed: configuration.isPressed || isTouched,
       size: size
     )
-    .frame(width: max(size.width, tap), height: max(size.height, tap))
+    .frame(width: look.width, height: look.height)
+    .offset(x: look.minX - area.minX, y: look.minY - area.minY)
+    .frame(width: area.width, height: area.height, alignment: .topLeading)
     .contentShape(Rectangle())
   }
 

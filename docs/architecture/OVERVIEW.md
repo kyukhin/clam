@@ -189,6 +189,13 @@ Test targets    LocalizationTests       ──► Localization
   comes from the system font. `tap-min` is a whole count of pixels, 33 at most.
   A control has a tap area of that size or more: 44 points or more, and 38.4
   points on a screen 320 points wide. Spec E-05, "The kit" (#144).
+  A button under the list, the search field and its clear control have the area
+  of one of the five places `list-tap-button-1`, `list-tap-button-2`,
+  `list-tap-button-3`, `list-tap-field` and `list-tap-clear` of `skin.md`. Each
+  other tap area stays around its picture. The view `KitScrim` is the pattern
+  behind a confirmation. It is one bitmap of screen pixels and covers the whole
+  screen. It takes each touch and is no element for VoiceOver. Spec E-07,
+  "The kit" (#178).
   A button, a row and the cross of a task window ask the port `PressPort` for
   one light impact at the touch. The environment key `pressPort` holds it. The
   real port is the only code of `Packages/` and `App/` that asks iOS for a

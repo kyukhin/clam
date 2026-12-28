@@ -3,11 +3,12 @@ import Localization
 import SwiftUI
 
 /// K8. The text field under the list: empty, with a text, and the two states with the keyboard.
-/// The first two are working fields. The other two are pictures, because a screen has the
-/// keyboard for one field at a time.
+/// The first is a working field, and the user can type a text in it. The other three are pictures.
+/// A screen has the keyboard for one field at a time. The area of a field is 33 pixels high, and
+/// the two fields stand 28 pixels apart, so a second working field would have an area that shares
+/// points with the first (spec E-07, C11).
 struct TextFieldBoard: View {
   @State private var empty = ""
-  @State private var typed = KitGalleryStrings.fieldSample
 
   /// The part of `window-list-bottom` around the black box, and what stands in it.
   private let crop = PixelRect(126, 4, 100, 18)
@@ -19,8 +20,12 @@ struct TextFieldBoard: View {
         .pixelPlaced(x: 0, y: 14)
 
       Note(KitGalleryStrings.fieldWithText).pixelPlaced(x: 2, y: 32)
-      Panel(.windowListBottom, crop: crop) { field($typed) }
-        .pixelPlaced(x: 0, y: 42)
+      Panel(.windowListBottom, crop: crop) {
+        KitTextFieldSample(
+          .list, text: KitGalleryStrings.fieldSample, prompt: KitGalleryStrings.fieldPrompt,
+          hasKeyboard: false)
+      }
+      .pixelPlaced(x: 0, y: 42)
 
       Note(KitGalleryStrings.fieldKeyboardEmpty).pixelPlaced(x: 2, y: 60)
       Panel(.windowListBottom, crop: crop) {

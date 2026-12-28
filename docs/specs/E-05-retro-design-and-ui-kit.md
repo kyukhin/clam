@@ -455,3 +455,7 @@ recommendations: see the History line of 2026-12-22.
 - 2026-12-22: approved by kyukhin. He answered "yes and yes" (translated). The two questions were: merge the pull request of #167, and approve the spec of the vibration. Question 1 of #172, a scroll from a row: closed by the recommendation, (a), accepted by default. Question 2, the cross and the clear control: closed by the recommendation, (a), accepted by default. The status is `approved`. The ticket is #172 (T9).
 - 2026-12-22: #172 (T9) built the vibration. The generator uses `init(style:view:)` on the `UIWindow` of the pressed piece, one for each window, and `prepare()` runs after each impact. On the simulator `init(style:view:)` accepts a `UIWindow`, and the generator holds it weakly. Apple does not say it, and the simulator plays no vibration, so only the device check of kyukhin proves the real port. The names of the tests are in C17.
 - 2026-12-22: all tickets done. The device check of kyukhin passed on build 202612221419. The status is `implemented`.
+- 2026-12-26: #178 (T3 of E-07) gave the kit the five tap areas `list-tap-*` and the pattern of
+  `scrim`. A button under the list, the search field and its clear control now have the area of
+  their place in `skin.md`. Each other tap area stays as it was. On board K8 the second field is
+  a picture now, because its area would share points with the area of the first field.

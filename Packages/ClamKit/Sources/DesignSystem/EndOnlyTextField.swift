@@ -6,6 +6,33 @@ import UIKit
 /// has to land there too. A tap, a double tap, the menu of iOS and a change of the selection by
 /// code all leave the insertion point at the end. The one thing the menu can do is paste.
 final class EndOnlyTextField: UITextField {
+  /// The space between the bounds of the field and the rectangle of its text, its prompt and its
+  /// typing. The bounds are the area of the tap, and a plain field draws its text elsewhere.
+  var textInsets = UIEdgeInsets.zero
+
+  override func textRect(forBounds bounds: CGRect) -> CGRect {
+    inset(bounds) { super.textRect(forBounds: $0) }
+  }
+
+  override func editingRect(forBounds bounds: CGRect) -> CGRect {
+    inset(bounds) { super.editingRect(forBounds: $0) }
+  }
+
+  override func placeholderRect(forBounds bounds: CGRect) -> CGRect {
+    inset(bounds) { super.placeholderRect(forBounds: $0) }
+  }
+
+  /// UIKit asks for the rectangle of the prompt through the rectangle of the text, so the insets are
+  /// taken once, by the outer call.
+  private var isInsetting = false
+
+  private func inset(_ bounds: CGRect, _ rect: (CGRect) -> CGRect) -> CGRect {
+    if isInsetting { return rect(bounds) }
+    isInsetting = true
+    defer { isInsetting = false }
+    return rect(bounds.inset(by: textInsets))
+  }
+
   private var endOfText: UITextRange? { textRange(from: endOfDocument, to: endOfDocument) }
 
   override var selectedTextRange: UITextRange? {
@@ -38,6 +65,7 @@ struct InputField: UIViewRepresentable {
   let drawsNothing: Bool
   let prompt: String
   let plainColor: UIColor
+  var textInsets = UIEdgeInsets.zero
 
   func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -69,6 +97,10 @@ struct InputField: UIViewRepresentable {
     field.isSecureTextEntry = isSecure
     field.keyboardType = keyboard
     field.accessibilityLabel = label
+    if field.textInsets != textInsets {
+      field.textInsets = textInsets
+      field.setNeedsLayout()
+    }
     if drawsNothing {
       field.textColor = .clear
       field.tintColor = .clear
