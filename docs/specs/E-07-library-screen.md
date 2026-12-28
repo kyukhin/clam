@@ -404,8 +404,8 @@ gets no new file.
 | C3 | The library takes each collection that its sources list, one time in a run. A failed listing fails the read, and the next read asks again. A removal calls no method of a source. Two sources give their books to one library. | T1 | Unit: `LibraryReadTests` of `LibraryCoreTests`, on two fake sources |
 | C4 | `Shelf` gives the books by the rules of "Order" and "Search". For 3,000 books it gives the rows in 1 second, and the rows of a search in 0.5 seconds (PRD §10). | T1 | Unit: `ShelfTests` and `ShelfSpeedTests` of `LibraryCoreTests`, on a catalog that the test makes |
 | C5 | The first call for the chapters of a book in a run asks the source. After the source gave them, no later call asks. A failed listing fails the call, and the next call asks again. The order follows "Order" and "By file name". The library keeps the choice for each book. | T1 | Unit: `LibraryChapterTests` of `LibraryCoreTests` |
-| C6 | The model has each state of the two tables of "Behavior", from the answers of the library. "Try again" reads again. The removal follows "Removal". BACK returns to the same rows and the same place. | T4 | Unit: `FeatureLibraryTests`, with the gate and the failures of `SourceFake` |
-| C7 | For facts that the test gives, a row of a book has its percent and its place by the last listening. The row of the book in the player is marked, and so is the row of its chapter. A row of a chapter has its number and its duration. | T4 | Unit: `FeatureLibraryTests` |
+| C6 | The model has each state of the two tables of "Behavior", from the answers of the library. "Try again" reads again. The removal follows "Removal". BACK returns to the same rows and the same place. | T4 | Unit: `LibraryModelBooksTests`, `LibraryModelRemovalTests` and `LibraryModelChapterTests` of `FeatureLibraryTests`, with the gate and the failures of `SourceFake` |
+| C7 | For facts that the test gives, a row of a book has its percent and its place by the last listening. The row of the book in the player is marked, and so is the row of its chapter. A row of a chapter has its number and its duration. | T4 | Unit: `LibraryModelRowTests` of `FeatureLibraryTests` |
 | C8 | The texts are those of "Texts". Each is a key of the String Catalog with an English text and no other language, in letters of Basic Latin. | T4 | Unit: `LibraryStringsTests` of `LocalizationTests` |
 | C9 | In the app a UI test finds each control of the list window by its label, with its trait and its state. It does so in the retro skin and in the plain skin. It finds no decoration, ADD included, and no part of the main window. The accessibility audit of XCUITest finds no element without a description. | T5, T6 | UI test: `LibraryUITests` |
 | C10 | In the app: a text in the search field leaves the rows that have it. REM, a book and "Remove" take the row away. A tap on the book of 80 chapters shows them. SORT changes rows 4, 5, 9 and 10, and BACK returns to the books. | T5, T6 | UI test: `LibraryUITests` |
@@ -465,3 +465,21 @@ decisions 1, 2 and 3 of "Decisions", and "History".
   MS-14 makes the call fail. No behavior changed. The ticket did not name
   this sentence. The architect approved it on 2026-12-26 as a small detail
   (rule 4 of `docs/specs/README.md`), and the spec stays `approved`.
+- 2026-12-28: #179 (T4) names the tests of C6 and C7. "Texts" has no text for
+  the number of a chapter row and for a duration in words, so #179 adds two.
+  The number is `[n].`, as board K5 of `kit.html` shows it. A duration in words
+  has hours from one hour, as the end text has them:
+  `12 hours 0 minutes 0 seconds`. A count has no mark between groups of digits.
+  The model keeps the chapters that the library gave, so the rows of a book
+  come at once when it opens again.
+- 2026-12-28: the architect approved the details of the line above as small
+  details (rule 4 of `docs/specs/README.md`), and the spec stays `approved`.
+  The frames L9 to L11 of `library.html` show the number with its dot. The
+  words of a duration keep the form of the page, `42 minutes 10 seconds`.
+- 2026-12-28: the architect also approved four small details of the model of
+  #179. A text that the user types in Loading, None or Failed stays in the
+  field, and it becomes the search when the books come. On the level "books",
+  a tap on REM sets it on or off also while the place of the rows holds a
+  message. The message of a failure is one text: its sentence, a space and
+  the reason, as L12 shows it. A place of the list is a row, so BACK puts the
+  same row at the top of the list.
