@@ -285,3 +285,8 @@ What appears:
   the bullet about item 3 already said; the SQLite wrapper when its epic
   creates and names it. Only the moment of the edit moves: the three changes stay as they
   were.
+- 2026-12-26: E-07 keeps the books of the library in memory, so it makes no
+  file for them (spec E-07, "Decisions", 3). "Not decided here" names E-07
+  for the files of the library. The spec of E-11 now designs these files and
+  the SQLite module of "The store". No decision changes, and the status stays
+  `accepted`.
