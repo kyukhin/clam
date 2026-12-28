@@ -41,7 +41,7 @@ own the first, the index in `docs/specs/README.md` the second.
 | `App/` | the root | The source of the app target: `ClamApp.swift`, `Assembly.swift`, `CarSceneDelegate.swift`, `Info.plist`, `Clam.entitlements` and `Assets.xcassets`. The catalog holds the icon in three variants, the picture and the color of the screen before the first frame, all made by `scripts/make-icon.swift`. The icon is a placeholder of E-05 (#147), and the final icon replaces it. See "Modules" |
 | `UITests/` | the root | XCUITest. `AboutScreenUITests` starts the app and finds the three lines of its screen. `SoundCheckScreenUITests` taps the button of the sound check. `KitGalleryUITests` checks each control of the kit gallery, in the retro skin and in the plain skin. Every UI test starts the app with `-ClamOutputVolume 0`, so that none is heard |
 | `Config/` | the root | `Base.xcconfig`, `Debug.xcconfig`, `Release.xcconfig`, `Local.xcconfig.example` and `allowed-dependencies.txt`. The settings of the build live there; the project file names the files. See "Secrets". `allowed-dependencies.txt` lists the third-party code that the check `dependencies` allows: it has no entry, because the app links none (ADR-0001, "The dependency rule"; spec E-01, "Checks") |
-| `Packages/ClamKit` | | The Swift package of the app's modules, no package dependency: `Localization`, `DesignSystem`, `SkinRetro`, `FeatureKitGallery`, `FeatureAbout`, `SourceAPI`, `ContractSuite`, `SourceFake`, `PlayerCore`, `LibraryCore`, `FeatureSoundCheck` and `CarPlayUI`, each with a test target. See "Modules" |
+| `Packages/ClamKit` | | The Swift package of the app's modules, no package dependency: `Localization`, `DesignSystem`, `SkinRetro`, `FeatureKitGallery`, `FeatureAbout`, `SourceAPI`, `ContractSuite`, `SourceFake`, `PlayerCore`, `LibraryCore`, `FeatureLibrary`, `FeatureSoundCheck` and `CarPlayUI`, each with a test target. See "Modules" |
 | `Tools/ClamChecks` | | The check tool `clam-checks`: a Swift package for macOS with tests, no dependency. It has the four commands of E-03: `language`, `whitespace`, `tracked-files` and `secrets`, and the commands `dependencies` and `boundaries` of E-01. `boundaries` holds ADR-0002: its layer table is the one file `Sources/ClamChecksCore/LayerTable.swift`. It also has the command `release-guard` of E-01, which `make lint` does not run: the snapshot id of the tree and the conditions of a delivery (spec E-01, "TestFlight delivery"). Spec E-03, "The check tool"; the exceptions of `whitespace`, what `dependencies` counts and what `boundaries` holds are in spec E-01, "Checks"; the rules are ADR-0002 and ADR-0006 |
 | `.coderabbit.yaml` | the root | The settings of the review bot, with a path filter for PNG files (#143). Spec E-03, "`.coderabbit.yaml`". The bot reads it since 2026-11-29, when kyukhin added `clam` to its installation (#43) |
 | The repository `kyukhin/clam` on GitHub | | Public. Its settings are in force, see "GitHub" |
@@ -109,7 +109,8 @@ the selected and only Xcode. Its simulator runtimes are iOS 26.4 and iOS 17.5.
 
 **Exists:** `Localization`, `DesignSystem`, `SkinRetro`, `FeatureKitGallery`,
 `FeatureAbout`, `SourceAPI`, `ContractSuite`, `SourceFake`, `PlayerCore`,
-`LibraryCore`, `FeatureSoundCheck` and `CarPlayUI`, in `Packages/ClamKit`.
+`LibraryCore`, `FeatureLibrary`, `FeatureSoundCheck` and `CarPlayUI`, in
+`Packages/ClamKit`.
 **Decided,** ADR-0002: the layers, what each module may import, the eight
 rules and how a violation is caught. Read its sections "The graph" and "Rules"
 before designing or writing a module.
@@ -129,6 +130,8 @@ Assembly        Clam (the app target) ──► FeatureAbout, FeatureSoundCheck,
 Phone screens   FeatureAbout       ──► Localization
                 FeatureKitGallery  ──► DesignSystem, Localization
                 FeatureSoundCheck  ──► PlayerCore, SourceAPI, Localization
+                FeatureLibrary     ──► LibraryCore, SourceAPI, DesignSystem,
+                                       Localization
 Car screen      CarPlayUI          ──► PlayerCore, SourceAPI, Localization
 UI resources    Localization
                 DesignSystem
@@ -152,6 +155,8 @@ Test targets    LocalizationTests       ──► Localization
                 LibraryCoreTests        ──► LibraryCore, SourceAPI, SourceFake
                 FeatureSoundCheckTests  ──► FeatureSoundCheck, PlayerCore,
                                             SourceAPI, SourceFake
+                FeatureLibraryTests     ──► FeatureLibrary, LibraryCore,
+                                            SourceAPI, SourceFake
                 CarPlayUITests          ──► CarPlayUI, PlayerCore, SourceAPI,
                                             SourceFake
                 ClamUITests             no module: it starts the app
@@ -162,7 +167,9 @@ Test targets    LocalizationTests       ──► Localization
   its strings. The access types are `AboutStrings`, `SoundCheckStrings` for the
   five texts of the sound check, and `CarStrings` for the six texts of the car
   scene. `KitGalleryStrings` has the 32 texts of the kit gallery, English only
-  (spec E-05, "Decisions"). It imports Foundation only.
+  (spec E-05, "Decisions"). `LibraryStrings` has the texts of the list window
+  and its labels for VoiceOver, English only (spec E-07, "Texts"). A count in
+  it has the plural forms of English. It imports Foundation only.
 - `DesignSystem` (layer "UI resources"): the skin contract of
   `docs/design/skin.md`. A skin is a value of the protocol `Skin`. It gives a
   color, a number, a place, a picture or an alphabet for each name of a closed
@@ -240,6 +247,17 @@ Test targets    LocalizationTests       ──► Localization
   project it imports `PlayerCore`, `SourceAPI` and `Localization`, and no
   source; its tests use `SourceFake`. The app target shows the view (ticket #109).
   Spec E-02, "On the phone" and "The sound check screen".
+- `FeatureLibrary` (layer "Phone screens"): the model `LibraryModel` of the
+  list window, on the main actor. It gets the `Library`, a stream of
+  `ListeningFacts` and a closure for a tap on a chapter. It has the states of
+  the levels "books" and "chapters", the text of the search, the state of REM
+  and the confirmation. It gives each row by its place, with its texts and its
+  label for VoiceOver. It also gives the place where the list stands. An answer
+  of the library that comes late changes nothing. The module has no view yet:
+  #180 and #181 add the views. Of the project it depends on `LibraryCore`,
+  `SourceAPI`, `DesignSystem` and `Localization`, and on no source. Its tests
+  use `SourceFake`. The app target does not link it yet. Spec E-07, "The
+  screen" (#179).
 - `CarPlayUI` (layer "Car screen"): the car scene, a stub of stage 1 in the
   templates that CarPlay draws. `CarScreen`, on the main actor, gets a
   `CarInterface`, any `MediaSource` and a `MinimalPlayer`. At the start it sets
@@ -362,7 +380,7 @@ Test targets    LocalizationTests       ──► Localization
   bundle id is `com.kyukhin.clam`, and to nothing for any other bundle id. Spec
   E-09, "The car scene" and "The entitlement and the signing".
 
-The twelve modules compile in Swift language mode 6 with warnings as errors.
+The thirteen modules compile in Swift language mode 6 with warnings as errors.
 Spec E-01, "Layout" and "Project settings". Spec E-02, "Modules". Spec E-09,
 "Modules".
 

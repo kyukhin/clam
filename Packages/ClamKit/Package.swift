@@ -24,6 +24,7 @@ let package = Package(
     .library(name: "SourceFake", targets: ["SourceFake"]),
     .library(name: "PlayerCore", targets: ["PlayerCore"]),
     .library(name: "LibraryCore", targets: ["LibraryCore"]),
+    .library(name: "FeatureLibrary", targets: ["FeatureLibrary"]),
     .library(name: "FeatureSoundCheck", targets: ["FeatureSoundCheck"]),
     .library(name: "CarPlayUI", targets: ["CarPlayUI"]),
   ],
@@ -154,6 +155,19 @@ let package = Package(
     .testTarget(
       name: "LibraryCoreTests",
       dependencies: ["LibraryCore", "SourceAPI", "SourceFake"],
+      swiftSettings: strictSettings
+    ),
+    // The list window: for now its model, of the books and the chapters. Its texts are
+    // `LibraryStrings` of `Localization`. It imports no source; its tests use the fake source
+    // (ADR-0002, rule 1). Spec: docs/specs/E-07-library-screen.md, "Modules" and "The screen".
+    .target(
+      name: "FeatureLibrary",
+      dependencies: ["LibraryCore", "SourceAPI", "DesignSystem", "Localization"],
+      swiftSettings: strictSettings
+    ),
+    .testTarget(
+      name: "FeatureLibraryTests",
+      dependencies: ["FeatureLibrary", "LibraryCore", "SourceAPI", "SourceFake"],
       swiftSettings: strictSettings
     ),
     // The stub of stage 1 that plays the test sound: the model and the view of the one button and
