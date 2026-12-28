@@ -408,8 +408,8 @@ gets no new file.
 | C8 | The texts are those of "Texts". Each is a key of the String Catalog with an English text and no other language, in letters of Basic Latin. | T4 | Unit: `LibraryStringsTests` of `LocalizationTests` |
 | C9 | In the app a UI test finds each control of the list window by its label, with its trait and its state. It does so in the retro skin and in the plain skin. It finds no decoration, ADD included, and no part of the main window. The accessibility audit of XCUITest finds no element without a description. | T5, T6 | UI test: `LibraryUITests` |
 | C10 | In the app: a text in the search field leaves the rows that have it. REM, a book and "Remove" take the row away. A tap on the book of 80 chapters shows them. SORT changes rows 4, 5, 9 and 10, and BACK returns to the books. | T5, T6 | UI test: `LibraryUITests` |
-| C11 | The widths of the screen are 375, 393 and 440 points. At each, a control in the bottom of the list window has the area of its place `list-tap-*`, to the screen pixel. Each other control has an area of 44 by 44 points or more. Two areas that are on the screen at the same time share no point, with the keyboard and without it. | T0, T3, T5, T6 | Unit: `DesignSystemTests`. UI test: `LibraryUITests`. By hand by QA: the test at each width |
-| C12 | The window is as the frames L1, L2, L4 to L13 and L17 to L19 draw it, at 375, 393 and 440 points. The pattern behind the confirmation follows the rule of `scrim`. | T3, T5, T6 | Unit: `DesignSystemTests`, for the pattern. By hand by QA: the screenshots of `LibraryUITests`, each next to its frame |
+| C11 | The widths of the screen are 375, 393 and 440 points. At each, a control in the bottom of the list window has the area of its place `list-tap-*`, to the screen pixel. Each other control has an area of 44 by 44 points or more. Two areas that are on the screen at the same time share no point, with the keyboard and without it. | T0, T3, T5, T6 | Unit: `DesignSystemTests`, with `ButtonAreaTests` and `FieldAreaTests`. UI test: `LibraryUITests`. By hand by QA: the test at each width |
+| C12 | The window is as the frames L1, L2, L4 to L13 and L17 to L19 draw it, at 375, 393 and 440 points. The pattern behind the confirmation follows the rule of `scrim`. | T3, T5, T6 | Unit: `DesignSystemTests`, for the pattern, with `ScrimPatternTests`. By hand by QA: the screenshots of `LibraryUITests`, each next to its frame |
 | C13 | The root of the phone is the main screen. With `-ClamRoot stage1` it is the stub of E-01 and the gallery, and their UI tests pass. Each word of `-ClamFake` gives its state. After a failure, "Try again" brings the rows. | T5, T6 | UI tests: `LibraryUITests`, `AboutScreenUITests`, `KitGalleryUITests` |
 | C14 | The documents follow, as "Documents that follow" says. | T1 to T6 | QA reads them and runs `make lint` |
 | C15 | On kyukhin's phone the list window is as the page draws it, and it works. | T6 | By hand on the device, kyukhin: the steps below |
@@ -453,3 +453,8 @@ decisions 1, 2 and 3 of "Decisions", and "History".
   The OVERVIEW names the 14 books, and the specs of E-02 and E-09 have a line
   in "History" each (C14). The spec of E-09 also names the limit of rows of
   CarPlay in its row "Books listed".
+- 2026-12-26: #178 (T3) built the five tap areas and the pattern of `scrim`. A button under
+  the list, the search field and its clear control take their areas from the places
+  `list-tap-*`. The pattern is the view `KitScrim`. The test names of C11 and C12 are in the
+  plan. The places of REM and SORT meet at 4 pixels. The two controls are never on the
+  screen together, as the two drawings of the page show.

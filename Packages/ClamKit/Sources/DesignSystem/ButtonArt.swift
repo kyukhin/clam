@@ -100,6 +100,21 @@ struct ButtonArt {
 
   var size: PixelSize { PixelSize(width: rect.width, height: rect.height) }
 
+  /// The area of a button under the list that answers a tap, in the pixels of its window: the place
+  /// `list-tap-button-1`, `-2` or `-3` of the index of the button (`docs/design/skin.md`, "Places").
+  /// Nil for each other button, whose area stands around its picture (`ButtonArea`).
+  var tapRect: PixelRect? {
+    switch face {
+    case .listOriginal(let index, _), .listNew(let index, _):
+      let names: [PlaceName] = [.listTapButton1, .listTapButton2, .listTapButton3]
+      guard names.indices.contains(index) else { return nil }
+      let place = skin.place(names[index])
+      return PixelRect(place.start, place.top, place.width ?? 0, place.height ?? 0)
+    case .mainWindow, .text, .taskAction:
+      return nil
+    }
+  }
+
   /// Where the button starts in its window, or nil for a text button, which has no window.
   var origin: PixelPoint? {
     if case .taskAction = face { return PixelPoint(rect.x, rect.y) }

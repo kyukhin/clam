@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 /// Starts the app and checks the controls of the kit gallery, which stands under the two stubs of
@@ -17,7 +18,7 @@ final class KitGalleryUITests: XCTestCase {
   }
 
   /// The buttons of the boards that are built: the working buttons of K6, and the actions of K9,
-  /// K10 and K17, the controls that clear a text (K8 and K17) and the square with the cross of the
+  /// K10 and K17, the control that clears a text (K17) and the square with the cross of the
   /// task window. A button under the finger is a picture and no control. The rows of the list of K5
   /// are buttons too: `rows` has them.
   private let controls: [Control] = [
@@ -31,7 +32,7 @@ final class KitGalleryUITests: XCTestCase {
     Control(label: "Try again", count: 1, isEnabled: false, isSelected: false),
     // The action of K6 that removes something, and the action of the confirmation of K10.
     Control(label: "Remove", count: 2, isEnabled: true, isSelected: false),
-    Control(label: "Clear the text", count: 2, isEnabled: true, isSelected: false),
+    Control(label: "Clear the text", count: 1, isEnabled: true, isSelected: false),
     Control(label: "Add a book", count: 1, isEnabled: true, isSelected: false),
     Control(label: "Cancel", count: 2, isEnabled: true, isSelected: false),
     Control(label: "No", count: 1, isEnabled: true, isSelected: false),
@@ -52,7 +53,6 @@ final class KitGalleryUITests: XCTestCase {
 
   private let fields: [Field] = [
     Field(label: "Search", value: "", isSecure: false, plainValue: "Search"),
-    Field(label: "Search", value: "sea", isSecure: false),
     Field(
       label: "Password", value: "\u{2022}\u{2022}\u{2022}\u{2022}\u{2022}\u{2022}\u{2022}\u{2022}",
       isSecure: true),
@@ -151,6 +151,8 @@ final class KitGalleryUITests: XCTestCase {
     XCTAssertEqual(
       app.buttons.count - rowButtons(app).count, 1 + controls.reduce(0) { $0 + $1.count })
     checkFields(of: app, plain: plain)
+    checkAreasUnderTheListShareNoPoint(of: app)
+    checkAreasUnderTheListAre33PixelsHigh(of: app)
     checkRows(of: app)
     checkSliders(of: app)
     checkInsideTheWidth(of: app)
@@ -229,10 +231,55 @@ final class KitGalleryUITests: XCTestCase {
     }
   }
 
+  /// The areas of the controls under the list answer a tap on the places `list-tap-*` of `skin.md`,
+  /// and the area of the field ends where the area of the control that clears its text starts. Two
+  /// areas on the screen share no point, so the boards put no two working controls with those
+  /// areas so close that their areas touch: the one that would touch is a picture (spec E-07, C11).
+  /// A frame of an element is a float, so two areas that meet at an edge are not read as sharing it.
+  private func checkAreasUnderTheListShareNoPoint(of app: XCUIApplication) {
+    let buttons = app.buttons.matching(
+      NSPredicate(format: "label IN %@", ["Back", "Sort", "Remove books", "Clear the text"]))
+    let frames =
+      buttons.allElementsBoundByIndex.map(\.frame)
+      + app.textFields.allElementsBoundByIndex.map(\.frame)
+      + app.secureTextFields.allElementsBoundByIndex.map(\.frame)
+    for (index, first) in frames.enumerated() {
+      for second in frames[(index + 1)...] {
+        XCTAssertFalse(
+          first.insetBy(dx: tolerance, dy: tolerance).intersects(
+            second.insetBy(dx: tolerance, dy: tolerance)),
+          "the areas of two controls share a point: \(first), \(second)")
+      }
+    }
+  }
+
+  /// The area of each control under the list is 33 pixels of the look high, and 33 wide, or 92 for
+  /// the field with no text. A pixel of the look is the width that the gallery fills over 275, and
+  /// an edge moves to a screen pixel, so a size may be one screen pixel off (spec E-07, C11).
+  private func checkAreasUnderTheListAre33PixelsHigh(of app: XCUIApplication) {
+    // A pixel of the look is the width that the gallery fills over 275. The window can be wider than
+    // the gallery (the status bar at the side of a phone), so the pixel comes from a row of the list
+    // of K5, which is 245 pixels wide.
+    let row = rowButtons(app).firstMatch
+    XCTAssertTrue(row.waitForExistence(timeout: 10))
+    let pixel = row.frame.width / 245
+    // A screen pixel is half a point at most.
+    let screenPixel: CGFloat = 0.5
+    let buttons = app.buttons.matching(
+      NSPredicate(format: "label IN %@", ["Back", "Sort", "Remove books"]))
+    for element in buttons.allElementsBoundByIndex {
+      XCTAssertEqual(element.frame.width, 33 * pixel, accuracy: screenPixel, element.label)
+      XCTAssertEqual(element.frame.height, 33 * pixel, accuracy: screenPixel, element.label)
+    }
+    let empty = app.textFields.matching(NSPredicate(format: "label == 'Search'")).firstMatch
+    XCTAssertEqual(empty.frame.width, 92 * pixel, accuracy: screenPixel, "the field")
+    XCTAssertEqual(empty.frame.height, 33 * pixel, accuracy: screenPixel, "the field")
+  }
+
   /// The fields are found by their label and their value, with the type that VoiceOver gives them,
   /// and each has an area of 44 points high and 44 wide at least.
   private func checkFields(of app: XCUIApplication, plain: Bool) {
-    XCTAssertEqual(app.textFields.count, 2, "the fields that show their letters")
+    XCTAssertEqual(app.textFields.count, 1, "the field that shows its letters")
     XCTAssertEqual(app.secureTextFields.count, 1, "the field that hides its letters")
     for field in fields {
       let query = field.isSecure ? app.secureTextFields : app.textFields
@@ -599,7 +646,7 @@ final class KitGalleryUITests: XCTestCase {
     field.typeText("abc")
     XCTAssertEqual(field.value as? String, "abc")
     let clears = app.buttons.matching(NSPredicate(format: "label == 'Clear the text'"))
-    XCTAssertEqual(clears.count, 3, "the field has a control that clears its text now")
+    XCTAssertEqual(clears.count, 2, "the field has a control that clears its text now")
     // The control of that field stands at the height of the field.
     let clear = clears.allElementsBoundByIndex.first {
       abs($0.frame.midY - field.frame.midY) < 3
@@ -607,7 +654,7 @@ final class KitGalleryUITests: XCTestCase {
     XCTAssertNotNil(clear)
     clear?.tap()
     XCTAssertEqual((field.value as? String) ?? "", "")
-    XCTAssertEqual(clears.count, 2)
+    XCTAssertEqual(clears.count, 1)
   }
 
   /// The kit draws the caret after the last letter, so the typing must land there whatever the tap.
@@ -630,16 +677,20 @@ final class KitGalleryUITests: XCTestCase {
     XCTAssertEqual(typed.value as? String, "seaXY")
   }
 
-  /// The same for a field that holds a text and has no focus: the sample "sea" of the second field.
+  /// The same for a field that holds a text and has no focus: the working field of K8, which gets
+  /// its text from the typing and ends its focus with the return key.
   func testTheTypingLandsAfterTheLastLetterOfAFieldThatHasATextAndNoFocus() {
     let app = launchApp()
-    let sample = app.textFields.matching(NSPredicate(format: "label == 'Search'")).element(
-      boundBy: 1)
-    reveal(sample, in: app)
-    XCTAssertEqual(sample.value as? String, "sea")
-    sample.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5)).tap()
-    sample.typeText("Z")
-    XCTAssertEqual(sample.value as? String, "seaZ")
+    let field = app.textFields.matching(NSPredicate(format: "label == 'Search'")).element(
+      boundBy: 0)
+    reveal(field, in: app)
+    field.tap()
+    field.typeText("sea\n")
+    XCTAssertTrue(app.keyboards.count == 0, "the return key did not end the focus")
+    XCTAssertEqual(field.value as? String, "sea")
+    field.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5)).tap()
+    field.typeText("Z")
+    XCTAssertEqual(field.value as? String, "seaZ")
   }
 
   func testAFieldThatHidesItsLettersTakesALetterForEachKeyPressed() {
@@ -774,6 +825,112 @@ final class KitGalleryUITests: XCTestCase {
     XCTAssertEqual(last.label, "Sample row 23")
     XCTAssertFalse(app.buttons["kitgallery.k5.row.3"].exists, "a row far behind stays built")
     XCTAssertLessThanOrEqual(rowButtons(app).count, 12)
+  }
+
+  /// The box of the pixels that differ much from the face at the end of the middle row, and stand in the rows
+  /// `rows` (points from the top of the element, which keep out the notes over and under the field),
+  /// in points from the top left corner of the element that the picture shows, or nil when nothing
+  /// differs.
+  private func inkBox(of element: XCUIElement, rows: ClosedRange<CGFloat>) -> CGRect? {
+    guard let image = element.screenshot().image.cgImage else { return nil }
+    let width = image.width
+    let height = image.height
+    var bytes = [UInt8](repeating: 0, count: width * height * 4)
+    let space = CGColorSpaceCreateDeviceRGB()
+    let drawn = bytes.withUnsafeMutableBytes { buffer -> Bool in
+      guard
+        let context = CGContext(
+          data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8,
+          bytesPerRow: width * 4, space: space,
+          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+      else { return false }
+      context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+      return true
+    }
+    guard drawn else { return nil }
+    var left = width
+    var top = height
+    var right = -1
+    var bottom = -1
+    let scale = CGFloat(width) / element.frame.width
+    let first = Int(rows.lowerBound * scale)
+    let last = min(height, Int(rows.upperBound * scale))
+    // The color of the face under the letters: the last pixel of the middle row.
+    let reference = (((first + last) / 2) * width + width - 1) * 4
+    for y in first..<last {
+      for x in 0..<width {
+        let at = (y * width + x) * 4
+        // The face of a box differs from the page by 13 at most, a letter by 55 at least.
+        let differs = (0..<3).contains {
+          abs(Int(bytes[at + $0]) - Int(bytes[reference + $0])) > 32
+        }
+        if differs {
+          left = min(left, x)
+          right = max(right, x)
+          top = min(top, y)
+          bottom = max(bottom, y)
+        }
+      }
+    }
+    guard right >= 0 else { return nil }
+    return CGRect(
+      x: CGFloat(left) / scale, y: CGFloat(top) / scale,
+      width: CGFloat(right + 1 - left) / scale, height: CGFloat(bottom + 1 - top) / scale)
+  }
+
+  /// With the plain skin the field of iOS and its control that clears the text answer on their
+  /// areas under the list, but the text and the glyph stand where the box of the field was: 3.5
+  /// pixels of the look above the middle of the area, and the glyph of the control is at the end
+  /// of the box (ticket #178, review: the look of a skin does not change).
+  func testWithThePlainSkinTheTextAndTheClearGlyphStandWhereTheyDidBeforeTheAreas() {
+    let app = launchApp(plain: true)
+    let row = rowButtons(app).firstMatch
+    XCTAssertTrue(row.waitForExistence(timeout: 10))
+    let pixel = row.frame.width / 245
+    // The control `tap-min` is 44 points as whole pixels of the look.
+    let tapMin = (44 / pixel).rounded(.up)
+    // The rows between the notes: 5 to 22 pixels of the look under the top of the area.
+    let rows = 5 * pixel...22 * pixel
+    let field = app.textFields.matching(NSPredicate(format: "label == 'Search'")).element(
+      boundBy: 0)
+    reveal(field, in: app)
+    // A field that is only just on the screen is cut: its picture is not whole.
+    let screen = app.windows.firstMatch.frame
+    for _ in 0..<5 where field.frame.maxY > screen.maxY - 100 {
+      let origin = app.coordinate(withNormalizedOffset: .zero)
+      origin.withOffset(CGVector(dx: 5, dy: 400)).press(
+        forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: 5, dy: 300)),
+        withVelocity: .slow, thenHoldForDuration: 0.5)
+    }
+    XCTAssertLessThanOrEqual(field.frame.maxY, screen.maxY, "the field is cut by the screen")
+    // The prompt of an empty field.
+    let prompt = inkBox(of: field, rows: rows)
+    XCTAssertNotNil(prompt, "the prompt is not drawn")
+    if let prompt {
+      XCTAssertEqual(
+        prompt.midY - field.frame.height / 2, -3.5 * pixel, accuracy: 1.75 * pixel, "the prompt")
+    }
+    // A text, and the return key to end the focus, so that nothing covers the field.
+    field.tap()
+    field.typeText("H\n")
+    XCTAssertEqual(app.keyboards.count, 0, "the return key did not end the focus")
+    let text = inkBox(of: field, rows: rows)
+    XCTAssertNotNil(text, "the text is not drawn")
+    if let text {
+      XCTAssertEqual(
+        text.midY - field.frame.height / 2, -3.5 * pixel, accuracy: 1.75 * pixel, "the text")
+    }
+    let clear = app.buttons["Clear the text"].firstMatch
+    XCTAssertTrue(clear.waitForExistence(timeout: 10))
+    let glyph = inkBox(of: clear, rows: rows)
+    XCTAssertNotNil(glyph, "the glyph of the control is not drawn")
+    if let glyph {
+      XCTAssertEqual(
+        glyph.midY - clear.frame.height / 2, -3.5 * pixel, accuracy: 1.75 * pixel, "the glyph")
+      XCTAssertEqual(
+        glyph.midX - clear.frame.width / 2, (3.5 - tapMin / 2) * pixel, accuracy: 1.75 * pixel,
+        "the glyph")
+    }
   }
 
   func testWithThePlainSkinTheGalleryHasTheSameControls() {

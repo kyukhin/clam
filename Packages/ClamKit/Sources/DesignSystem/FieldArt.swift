@@ -81,6 +81,26 @@ struct FieldArt {
   /// letter, so it stays one pixel before that place.
   var room: Int { (hasClear ? clearAt.x : box.x + box.width) - textAt.x }
 
+  /// The area of the field under the list that answers a tap, in the pixels of its window: the place
+  /// `list-tap-field`. While the control that clears the text is on the screen, it ends where
+  /// `list-tap-clear` starts. Nil for the field of a task window, whose area stands around its box.
+  var tapRect: PixelRect? {
+    guard style == .list else { return nil }
+    let field = skin.place(.listTapField)
+    let clear = skin.place(.listTapClear)
+    return PixelRect(
+      field.start, field.top, hasClear ? clear.start - field.start : field.width ?? 0,
+      field.height ?? 0)
+  }
+
+  /// The area of the control that clears the text that answers a tap, in the pixels of its window:
+  /// the place `list-tap-clear`. Nil for the field of a task window.
+  var tapClearRect: PixelRect? {
+    guard style == .list else { return nil }
+    let clear = skin.place(.listTapClear)
+    return PixelRect(clear.start, clear.top, clear.width ?? 0, clear.height ?? 0)
+  }
+
   /// The area of the clear control in the pixels of the window.
   var clearRect: PixelRect {
     PixelRect(

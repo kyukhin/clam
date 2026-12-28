@@ -34,9 +34,9 @@ final class AboutScreenUITests: XCTestCase {
     XCTAssertEqual(build.label, "Build 1")
   }
 
-  /// The gallery of the kit stands under the stubs (spec E-05) and has 20 buttons, 10 rows of its
+  /// The gallery of the kit stands under the stubs (spec E-05) and has 19 buttons, 10 rows of its
   /// list (which are buttons, and are 10 of its 23 rows because a list builds the rows of its
-  /// screen), 6 sliders, two fields that show their letters and one that hides them, and no other
+  /// screen), 6 sliders, one field that shows its letters and one that hides them, and no other
   /// control yet. `KitGalleryUITests` checks each of them.
   func testScreenHasTheButtonOfTheSoundCheckAndTheControlsOfTheGalleryAndNoOtherControl() {
     let app = launchApp()
@@ -45,10 +45,10 @@ final class AboutScreenUITests: XCTestCase {
     let rows = app.buttons.matching(
       NSPredicate(format: "identifier BEGINSWITH 'kitgallery.k5.row.'"))
     XCTAssertEqual(rows.count, 10)
-    XCTAssertEqual(app.buttons.count - rows.count, 1 + 20)
+    XCTAssertEqual(app.buttons.count - rows.count, 1 + 19)
     XCTAssertTrue(app.buttons["soundcheck.button"].exists, "the sound check has no button")
     XCTAssertEqual(app.switches.count, 0)
-    XCTAssertEqual(app.textFields.count, 2)
+    XCTAssertEqual(app.textFields.count, 1)
     XCTAssertEqual(app.secureTextFields.count, 1)
     XCTAssertEqual(app.sliders.count, 6)
     XCTAssertEqual(app.tables.count, 0)
