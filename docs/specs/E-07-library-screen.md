@@ -1,6 +1,6 @@
 # E-07: Library screen
 
-> Status: approved by kyukhin 2026-12-24 · Milestone: v0.1.0 · Epic: #12 · Tickets: #175 (T0), #176 (T1), #177 (T2), #178 (T3), #179 (T4), #180 (T5), #181 (T6) · Updated: 2026-12-24
+> Status: approved by kyukhin 2026-12-24 · Milestone: v0.1.0 · Epic: #12 · Tickets: #175 (T0), #176 (T1), #177 (T2), #178 (T3), #179 (T4), #180 (T5), #181 (T6) · Updated: 2026-12-29
 
 Read first: `docs/architecture/OVERVIEW.md`. `docs/design/README.md`,
 `docs/design/skin.md` and the page `docs/design/screens/library.html`. The
@@ -52,7 +52,7 @@ The list has one level on the screen at a time. The first level is the books.
 | Failed | L4 | The library cannot read its books | A message with the reason, and the action "Try again", which reads again |
 | Search with rows | L5, L13b | The search field has a text, and a title has it | The rows of those books |
 | Search with no row | L6 | No title has the text | A message with the text only |
-| Remove | L7a, L7b | REM is on | The rows, and then the confirmation |
+| Remove | L7a, L7b, L20a, L20b | REM is on | The rows, and then the confirmation |
 
 A row of a book holds its title, the count of its chapters, its progress in
 percent and the progress mark. The row of the book in the player is marked.
@@ -91,13 +91,15 @@ answer to the confirmation.
 - While REM is on, a tap on a book brings the confirmation of L7b with the
   title of that book. A second tap on REM sets it off.
 - While the confirmation is on the screen, nothing behind it answers a
-  touch.
+  touch, and the keyboard is not on the screen.
 - "Remove" takes the book out of the library, and its row goes. "Cancel"
   changes nothing. Each answer sets REM off.
 - A removal changes nothing in the source, and it calls no method of the
   source (PRD M2).
 - For VoiceOver a row of a book has the action "Remove". It brings the
-  confirmation with no tap on REM.
+  confirmation with no tap on REM. If the search field has the keyboard at
+  that time, the keyboard goes away. The text of the search stays, and the
+  keyboard does not come back after the answer.
 
 ### The level "chapters"
 
@@ -202,6 +204,7 @@ network.
 | 2026-12-12 | kyukhin | "yes", to the spec of E-05 and its pages. They hold the functions of the list window, the removal in three steps and the frames L1 to L16. L17 came on 2026-12-19, with #163 |
 | 2026-12-20 | architect, on #12 | The areas of a text field and of its clear control touch no other area on a screen. A UI test proves it at 375, 393 and 440 points |
 | 2026-12-24 | kyukhin | The gate of this spec and of its pages. For the spec: decisions 1, 2 and 3 of the list below. For the pages: the tap areas of the two drawings, the rule of `scrim`, and the frames L18 and L19. The main window before E-08 has a note and no frame. "History" has kyukhin's words |
+| 2026-12-29 | kyukhin | "1 yes, 2 yes, 3 yes" (translated), to the designer's rule for the place of the confirmation. The three are the place `list-confirm` with the frames L20a and L20b and the drawing C1, the growth of a long text upward, and the place `about-confirm` |
 
 Decisions of the architect, which kyukhin approves with this spec:
 
@@ -315,7 +318,9 @@ views of it: `LibraryWindow` and `LibraryConfirmation`.
 - `LibraryWindow` is the list window. It has pieces of the kit only, and it
   sets no color, no letter and no size of its own.
 - `LibraryConfirmation` is the confirmation of L7b over its pattern. The
-  root puts it over the whole screen, as the rule of `scrim` says.
+  root puts it over the whole screen, as the rule of `scrim` says. The
+  confirmation stands at the place `list-confirm` of `skin.md`, and
+  `LibraryLayout` has the sums of that place.
 - The list builds a row when the row comes on the screen, so the model
   gives a row by its place.
 - The texts are keys of the String Catalog of `Localization`, in English
@@ -328,9 +333,11 @@ views of it: `LibraryWindow` and `LibraryConfirmation`.
 
 - The pattern behind a confirmation, by the rule of `scrim`. A square of the
   pattern is one pixel of the look, and the pattern covers the whole screen.
-- The five places `list-tap-*`, as names of the skin contract. A button
-  under the list, the search field and its clear control get their tap
-  areas from them.
+- The five places `list-tap-*` and the two places `list-confirm` and
+  `about-confirm`, as names of the skin contract. A button under the list,
+  the search field and its clear control get their tap areas from the five.
+  `LibraryConfirmation` reads `list-confirm`. In E-07 nothing reads
+  `about-confirm`, the place of frame B3 of `about.html`.
 
 The kit has the line of text in the black box, for L7a and L9. It is the
 scrolling title at its place `listBox`.
@@ -407,11 +414,11 @@ gets no new file.
 | C6 | The model has each state of the two tables of "Behavior", from the answers of the library. "Try again" reads again. The removal follows "Removal". BACK returns to the same rows and the same place. | T4 | Unit: `LibraryModelBooksTests`, `LibraryModelRemovalTests` and `LibraryModelChapterTests` of `FeatureLibraryTests`, with the gate and the failures of `SourceFake` |
 | C7 | For facts that the test gives, a row of a book has its percent and its place by the last listening. The row of the book in the player is marked, and so is the row of its chapter. A row of a chapter has its number and its duration. | T4 | Unit: `LibraryModelRowTests` of `FeatureLibraryTests` |
 | C8 | The texts are those of "Texts". Each is a key of the String Catalog with an English text and no other language, in letters of Basic Latin. | T4 | Unit: `LibraryStringsTests` of `LocalizationTests` |
-| C9 | In the app a UI test finds each control of the list window by its label, with its trait and its state. It does so in the retro skin and in the plain skin. It finds no decoration, ADD included, and no part of the main window. The accessibility audit of XCUITest finds no element without a description. | T5, T6 | UI test: `LibraryUITests` |
-| C10 | In the app: a text in the search field leaves the rows that have it. REM, a book and "Remove" take the row away. A tap on the book of 80 chapters shows them. SORT changes rows 4, 5, 9 and 10, and BACK returns to the books. | T5, T6 | UI test: `LibraryUITests` |
-| C11 | The widths of the screen are 375, 393 and 440 points. At each, a control in the bottom of the list window has the area of its place `list-tap-*`, to the screen pixel. Each other control has an area of 44 by 44 points or more. Two areas that are on the screen at the same time share no point, with the keyboard and without it. | T0, T3, T5, T6 | Unit: `DesignSystemTests`, with `ButtonAreaTests` and `FieldAreaTests`. UI test: `LibraryUITests`. By hand by QA: the test at each width |
-| C12 | The window is as the frames L1, L2, L4 to L13 and L17 to L19 draw it, at 375, 393 and 440 points. The pattern behind the confirmation follows the rule of `scrim`. | T3, T5, T6 | Unit: `DesignSystemTests`, for the pattern, with `ScrimPatternTests`. By hand by QA: the screenshots of `LibraryUITests`, each next to its frame |
-| C13 | The root of the phone is the main screen. With `-ClamRoot stage1` it is the stub of E-01 and the gallery, and their UI tests pass. Each word of `-ClamFake` gives its state. After a failure, "Try again" brings the rows. | T5, T6 | UI tests: `LibraryUITests`, `AboutScreenUITests`, `KitGalleryUITests` |
+| C9 | In the app a UI test finds each control of the list window by its label, with its trait and its state. It does so in the retro skin and in the plain skin. It finds no decoration, ADD included, and no part of the main window. The accessibility audit of XCUITest finds no element without a description. | T5, T6 | UI test: `LibraryUITests`, with `testEachControlHasItsLabelItsTraitAndItsStateInTheRetroSkin`, `testEachControlHasItsLabelItsTraitAndItsStateInThePlainSkin`, `testNoDecorationAndNoPartOfTheMainWindowIsAnElementThatTheUserCanFind` and `testTheAccessibilityAuditFindsNoElementWithoutADescription` |
+| C10 | In the app: a text in the search field leaves the rows that have it. REM, a book and "Remove" take the row away. A tap on the book of 80 chapters shows them. SORT changes rows 4, 5, 9 and 10, and BACK returns to the books. | T5, T6 | UI test: `LibraryUITests`, with `testATextInTheSearchFieldLeavesTheRowsThatHaveItAndClearBringsEachBookBack`, `testRemABookAndRemoveTakeTheRowAwayAndCancelChangesNothing` and `testTheRemovalFollowsTheSearchAndTheConfirmationNamesTheBook` |
+| C11 | The widths of the screen are 375, 393 and 440 points. At each, a control in the bottom of the list window has the area of its place `list-tap-*`, to the screen pixel. Each other control has an area of 44 by 44 points or more. Two areas that are on the screen at the same time share no point, with the keyboard and without it. | T0, T3, T5, T6 | Unit: `DesignSystemTests`, with `ButtonAreaTests` and `FieldAreaTests`. UI test: `LibraryUITests`, with `testRemAndTheClearControlHaveTheAreasOfTheirPlaces`, `testTheSearchFieldAnswersATapOnItsAreaAndNotOutsideIt`, `testTwoAreasThatAreOnTheScreenTogetherShareNoPoint` and `testEachOtherControlHas44PointsOrMore`. By hand by QA: the test at each width |
+| C12 | The frames are L1, L2, L4 to L13, L17 to L19, L20a and L20b. The window is as they draw it, at 375, 393 and 440 points. The pattern behind the confirmation follows the rule of `scrim`. The confirmation stands at the place `list-confirm`, to the screen pixel. | T3, T5, T6 | Unit: `DesignSystemTests`, for the pattern, with `ScrimPatternTests`. Unit: `LibraryLayoutTests` of `FeatureLibraryTests`, for the sums of the window and of `list-confirm`. For the place, the tests have the three tops of the table of the page. They also have a text of four lines, and rows less than 138 pixels high. UI test: `LibraryUITests`, with `testTheListWindowEndsAtTheKeyboardWhileItIsOnTheScreen`, `testTheScreenshotsOfTheFrames` `testTheConfirmationStandsAtItsPlace`, which finds the confirmation at its place, to the screen pixel, and `testTheTappedRowKeepsTheBarOfARowUnderTheFingerWhileTheConfirmationIsOnTheScreen`. By hand by QA: the screenshots of `LibraryUITests`, each next to its frame. The screenshot of the confirmation goes next to L20a at 375 points, L7b at 393 and L20b at 440 |
+| C13 | The root of the phone is the main screen. With `-ClamRoot stage1` it is the stub of E-01 and the gallery, and their UI tests pass. Each word of `-ClamFake` gives its state. After a failure, "Try again" brings the rows. | T5, T6 | UI tests: `LibraryUITests`, with `testTheRootIsTheMainScreenWithTheBooksOfTheLibrary`, `testTheWordNoBookGivesTheMessageOfAnEmptyLibraryWithNoAction`, `testTheWordBooksWaitGivesTheMessageOfALibraryThatReads` and `testTheWordBooksFailGivesTheReasonAndTryAgainBringsTheRows`. Also `AboutScreenUITests` and `KitGalleryUITests`, which start the app with `-ClamRoot stage1` |
 | C14 | The documents follow, as "Documents that follow" says. | T1 to T6 | QA reads them and runs `make lint` |
 | C15 | On kyukhin's phone the list window is as the page draws it, and it works. | T6 | By hand on the device, kyukhin: the steps below |
 
@@ -430,7 +437,10 @@ gets no new file.
    and 10. BACK returns to the same place of the list.
 6. "Twelve hours" has one row with `12:00:00`.
 7. With VoiceOver on, a swipe reaches each control and each row, and no
-   decoration. A row of a book has the action "Remove".
+   decoration. A row of a book has the action "Remove". With the keyboard on
+   the screen, that action brings the confirmation, and the keyboard goes
+   away. While the confirmation is on the screen, a swipe reaches its title,
+   its text and its two actions, and nothing behind it.
 8. After the app starts again, the list has 14 books.
 
 ## Open questions
@@ -483,3 +493,80 @@ decisions 1, 2 and 3 of "Decisions", and "History".
   message. The message of a failure is one text: its sentence, a space and
   the reason, as L12 shows it. A place of the list is a row, so BACK puts the
   same row at the top of the list.
+- 2026-12-29: #180 (T5) names the tests of C9 to C13. Three details came up.
+  First, the page drew the confirmation of L7b for one phone only. The view
+  first put it at the same share of the screen height. The designer then gave
+  the place `list-confirm`, and the view follows it. Second, REM is a word of the letter
+  sheet of the look. The view holds it as a literal, not as a key of the
+  String Catalog. Its label for VoiceOver is a key. Third, the list of the
+  kit has no call that tells which row is at the top, so the view does not
+  call `listScrolled(toRow:)`. After a search the view puts the list at the
+  place of the model. #181 needs that call for BACK. The architect has to
+  approve these details as small details (rule 4 of `docs/specs/README.md`).
+- 2026-12-29: the architect approved the second and the third detail of the
+  line above as small details (rule 4 of `docs/specs/README.md`), and the
+  spec stays `approved`. The first detail is a look, so the designer draws
+  its rule and kyukhin approves it. BACK and SORT of #181 are words of the
+  same sheet (`skin.md`, "Alphabets"), so they are literals too. The spec of
+  E-06 says what a translation does with these words. For the third detail,
+  `KitList` gets a call that tells the row at its top. A new ticket before
+  #181 adds the call and changes "The kit". The call adds no look.
+- 2026-12-29: the architect also approved three small details of #180. For
+  VoiceOver the confirmation is one modal element. Apple's documentation of
+  the trait `isModal` says that an assistive technology then ignores each
+  sibling element that is not modal. The model does nothing behind the
+  confirmation (#179). No UI test can show what VoiceOver reads, and none
+  can read the action "Remove" of a row. Nobody checked the two on a phone.
+  Step 7 of C15 checks the action. The architect adds the check of the
+  confirmation to that step before #181 starts. In the plain skin, which
+  only the UI tests use, an empty search field gives its prompt as its value.
+- 2026-12-29: the designer gave the rule for the first detail of #180, and
+  kyukhin approved it ("Decisions", 2026-12-29). The confirmation stands at
+  the place `list-confirm` of `skin.md`. The frames L20a and L20b draw it at
+  375 and 440 points. The table of the level "books" and C12 name the two
+  frames. "The screen" and C12 name the place, and C12 has a unit test and a
+  UI test for it. #180 keeps the two numbers of the place in
+  `LibraryLayout`, because it does not change the kit. The new ticket before
+  #181 makes the place a name of the skin contract.
+- 2026-12-29: the architect approved one more small detail of #180 (rule 4
+  of `docs/specs/README.md`), and the spec stays `approved`. The action
+  "Remove" of VoiceOver can bring the confirmation while the search field
+  has the keyboard. The keyboard then goes away, as "Removal" now says. The
+  pattern covers the whole screen (rule of `scrim`), and iOS draws the
+  keyboard over the app. The field takes no typing behind the confirmation
+  (#179), and no frame has a confirmation with the keyboard. The view sends
+  the keyboard away, and REM stays off on that path (#179). No UI test can
+  do that action, so step 7 of C15 checks it. Step 7 also checks that
+  VoiceOver reads only the confirmation, as the architect said above.
+- 2026-12-29: #180 built the place `list-confirm` and the keyboard rule. The
+  view counts the lines of the text from the height that the kit gives the
+  picture, because the kit does not tell the count. The confirmation has no
+  opacity until that height is read. `testTheKeyboardGoesAwayWhenRemIsTappedAndDoesNotComeBack`
+  proves the keyboard rule on the path of a tap on REM. The view also sends
+  the keyboard away when the confirmation comes with no tap, but no test can
+  do the action "Remove" of VoiceOver. QA reads that from the code.
+- 2026-12-29: the architect changed a ruling. The line of this date about
+  the rule of the designer left the two numbers of `list-confirm` in
+  `LibraryLayout`. But the skin contract has each name of `skin.md` but two
+  (spec E-05, C3), and `SkinNamesTests` and `SkinValuesTests` compare the
+  contract with that file. So the names of a place come in the commit that
+  brings its rows. #180 adds `listConfirm` and `aboutConfirm` to
+  `PlaceName`, with the numbers of `skin.md`, and `SkinNamesTests` counts 44
+  places. #180 changes no other file of `DesignSystem`. `LibraryConfirmation`
+  reads `list-confirm` from the skin, and `FeatureLibrary` holds no copy of
+  its two numbers. #190 does not get the place. No module, no boundary and
+  no dependency changes, so the spec stays `approved`.
+- 2026-12-29: the architect approved one more small detail of #180 (rule 4
+  of `docs/specs/README.md`), and the spec stays `approved`. It is the
+  reading of the height, which the line of #180 above tells of. For the
+  count of lines, the view uses the height of the picture and two numbers of
+  `skin.md`, `confirm-height` and `confirm-line`.
+  `testTheConfirmationStandsAtItsPlace` proves the place for three lines of
+  text and for more. #184 has a line about a kit that tells the count.
+- 2026-12-29: QA returned #180 with two findings. First, frames L7b, L20a and
+  L20b draw the tapped row with the bar of a row under the finger. The view now
+  gives that row to `held` of `KitList` while its confirmation is on the
+  screen, and the bar goes away with "Cancel" and with "Remove". Second, the
+  UI test of the place now takes the width of the picture as the edge of 220
+  pixels, as the kit draws it. At 466 points the difference of two edges is one
+  screen pixel more. No behavior of the spec changed.

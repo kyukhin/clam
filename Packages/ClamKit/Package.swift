@@ -25,7 +25,6 @@ let package = Package(
     .library(name: "PlayerCore", targets: ["PlayerCore"]),
     .library(name: "LibraryCore", targets: ["LibraryCore"]),
     .library(name: "FeatureLibrary", targets: ["FeatureLibrary"]),
-    .library(name: "FeatureSoundCheck", targets: ["FeatureSoundCheck"]),
     .library(name: "CarPlayUI", targets: ["CarPlayUI"]),
   ],
   targets: [
@@ -168,19 +167,6 @@ let package = Package(
     .testTarget(
       name: "FeatureLibraryTests",
       dependencies: ["FeatureLibrary", "LibraryCore", "SourceAPI", "SourceFake"],
-      swiftSettings: strictSettings
-    ),
-    // The stub of stage 1 that plays the test sound: the model and the view of the one button and
-    // its line. It imports no source; its tests use the fake source (ADR-0002, rule 1). Spec:
-    // docs/specs/E-02-source-contract.md, "Modules" and "The sound check screen".
-    .target(
-      name: "FeatureSoundCheck",
-      dependencies: ["PlayerCore", "SourceAPI", "Localization"],
-      swiftSettings: strictSettings
-    ),
-    .testTarget(
-      name: "FeatureSoundCheckTests",
-      dependencies: ["FeatureSoundCheck", "PlayerCore", "SourceAPI", "SourceFake"],
       swiftSettings: strictSettings
     ),
     // The car scene, the stub of stage 1: the list of books and the tap that plays one, as CarPlay

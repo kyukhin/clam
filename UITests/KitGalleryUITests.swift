@@ -1,11 +1,12 @@
 import UIKit
 import XCTest
 
-/// Starts the app and checks the controls of the kit gallery, which stands under the two stubs of
-/// stage 1 (spec E-05, C7 to C9 and C11). The controls are found by their label, with their trait and
+/// Starts the app and checks the controls of the kit gallery, which stands under the stub of stage 1
+/// (spec E-05, C7 to C9 and C11). The controls are found by their label, with their trait and
 /// their state, as VoiceOver finds them; the identifiers of `KitGalleryView.Identifier` are written
 /// out here on purpose, so a changed identifier fails the test. The app is launched with
-/// `-ClamOutputVolume 0`, as every launch is.
+/// `-ClamRoot stage1`, which makes the stub and the gallery the root (spec E-07, "The assembly"),
+/// and with `-ClamOutputVolume 0`, as every launch is.
 @MainActor
 final class KitGalleryUITests: XCTestCase {
   /// A control of the boards: its label, how many of them there are with that label and state, and
@@ -114,7 +115,7 @@ final class KitGalleryUITests: XCTestCase {
   private func launchApp(plain: Bool = false, probe: Bool = false) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments =
-      ["-ClamOutputVolume", "0"] + (plain ? ["-ClamSkin", "plain"] : [])
+      ["-ClamRoot", "stage1", "-ClamOutputVolume", "0"] + (plain ? ["-ClamSkin", "plain"] : [])
       + (probe ? ["-ClamPressProbe"] : [])
     app.launch()
     return app
@@ -131,7 +132,7 @@ final class KitGalleryUITests: XCTestCase {
   }
 
   private func checkControls(of app: XCUIApplication, plain: Bool = false) {
-    XCTAssertTrue(app.buttons["soundcheck.button"].waitForExistence(timeout: 10))
+    XCTAssertTrue(app.staticTexts["about.title"].waitForExistence(timeout: 10))
     for control in controls {
       let found = buttons(app, control)
       XCTAssertEqual(
@@ -146,10 +147,10 @@ final class KitGalleryUITests: XCTestCase {
           frame.height, tapMin - tolerance, "\(control.label) is \(frame.height) points high")
       }
     }
-    // These buttons, the rows of the list and the button of the sound check are all the buttons,
-    // so no picture of a button under the finger and no window picture is an element.
+    // These buttons and the rows of the list are all the buttons, so no picture of a button under
+    // the finger and no window picture is an element.
     XCTAssertEqual(
-      app.buttons.count - rowButtons(app).count, 1 + controls.reduce(0) { $0 + $1.count })
+      app.buttons.count - rowButtons(app).count, controls.reduce(0) { $0 + $1.count })
     checkFields(of: app, plain: plain)
     checkAreasUnderTheListShareNoPoint(of: app)
     checkAreasUnderTheListAre33PixelsHigh(of: app)
@@ -305,7 +306,7 @@ final class KitGalleryUITests: XCTestCase {
 
   func testTheGalleryHasNoDecorationThatVoiceOverReads() {
     let app = launchApp()
-    XCTAssertTrue(app.buttons["soundcheck.button"].waitForExistence(timeout: 10))
+    XCTAssertTrue(app.staticTexts["about.title"].waitForExistence(timeout: 10))
     XCTAssertEqual(app.images.count, 0, "a picture is an element")
     XCTAssertEqual(app.switches.count, 0)
     XCTAssertEqual(app.sliders.count, 6, "the sliders that work or are disabled")
@@ -396,7 +397,7 @@ final class KitGalleryUITests: XCTestCase {
 
   func testTheAccessibilityAuditFindsNoElementWithoutADescription() throws {
     let app = launchApp()
-    XCTAssertTrue(app.buttons["soundcheck.button"].waitForExistence(timeout: 10))
+    XCTAssertTrue(app.staticTexts["about.title"].waitForExistence(timeout: 10))
     // The audit looks at the elements on the screen, so it runs after each swipe over the gallery.
     for _ in 0..<24 {
       try app.performAccessibilityAudit(for: .sufficientElementDescription)

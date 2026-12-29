@@ -1473,3 +1473,6 @@ Question 5 is closed with option (a), by kyukhin's "yes" of 2026-11-27:
   icon of `app-icon.html` in three variants, and `UILaunchScreen` names a color and
   a picture of the catalog. The records of the placeholder stay. The status
   stays `implemented`.
+- 2026-12-29: #180 of E-07 made the main screen the root of the app. The stub
+  of this spec, `AboutView`, shows only with `-ClamRoot stage1`. Its UI test
+  starts the app with that argument. The status stays `implemented`.
