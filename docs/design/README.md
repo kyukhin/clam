@@ -280,3 +280,13 @@ reference pictures of kyukhin are not in the repository.
   in the table of tap targets, and the paragraph under that table. No look,
   no value and no frame changed. `skin.md` and `library.html` stay
   `approved`.
+- 2026-12-29: an answer to #180. No page said where the
+  confirmation of a removal stands on a phone that is not the reference
+  phone. `skin.md` has two new places. `list-confirm` puts the top of that
+  confirmation 138 pixels over the end of the rows. `about-confirm` is the
+  place of frame B3 of `about.html`. `library.html` has two new frames, L20a
+  and L20b, a drawing C1 and a section with the numbers of three phones. L7b
+  and each other frame did not change. 2026-12-29 (kyukhin, translated):
+  "1 yes, 2 yes, 3 yes" to three questions. They were the rule "138 pixels
+  over the end of the rows" with L20a, L20b and C1, the growth of a long text
+  upward, and `about-confirm`. `skin.md` and `library.html` are `approved`.

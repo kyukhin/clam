@@ -459,3 +459,9 @@ recommendations: see the History line of 2026-12-22.
   `scrim`. A button under the list, the search field and its clear control now have the area of
   their place in `skin.md`. Each other tap area stays as it was. On board K8 the second field is
   a picture now, because its area would share points with the area of the first field.
+- 2026-12-29: #180 of E-07 made the main screen the root of the app. The kit
+  gallery is there only with `-ClamRoot stage1`, and its UI test starts the app
+  with that argument. The gallery has no button of the sound check above it,
+  so its test counts one button less. `PlaceName` also has the two new
+  names `listConfirm` and `aboutConfirm` of `skin.md`. The status stays
+  `implemented`.

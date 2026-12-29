@@ -361,3 +361,9 @@ None. kyukhin closed the five questions of the draft on 2026-12-02
   Nobody observed the number in CarPlay Simulator or in the car. The row "Books
   listed" names the limit, and #183 keeps it for the spec of E-19. The status
   stays `implemented`.
+- 2026-12-29: #180 of E-07 took the sound check of E-02 off the phone, with
+  its player. The app target makes one player now, the player of the car
+  scene. The phone shows the main screen of E-07. So the row "The sound check
+  of E-02 plays on the phone at the same time" has no case. The car scene, its
+  player and the now-playing part did not change. The fake source and the
+  minimal player did not change, so the status stays `implemented`.

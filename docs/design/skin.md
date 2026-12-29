@@ -1,6 +1,6 @@
 # The skin: the look as named values
 
-> Status: approved. kyukhin approved it on 2026-12-12, and the note of `line-step` on 2026-12-16. kyukhin approved the windows that fill the width of the screen on 2026-12-19. kyukhin approved the rule of `scrim` and the five places `list-tap-*` on 2026-12-24.
+> Status: approved. kyukhin approved it on 2026-12-12, and the note of `line-step` on 2026-12-16. kyukhin approved the windows that fill the width of the screen on 2026-12-19. kyukhin approved the rule of `scrim` and the five places `list-tap-*` on 2026-12-24. kyukhin approved the two places `list-confirm` and `about-confirm`, with their paragraphs, on 2026-12-29.
 
 This file gives each value of the look a name. The values here are the retro
 skin, the look of `v0.1.0` (PRD M13). It is the look of
@@ -72,6 +72,19 @@ it. An example: a
 screen of 393 by 852 points has 275 columns and 597 rows of squares, and the
 screen cuts the last row. There a square is 4 or 5 screen pixels wide and
 high.
+
+A confirmation stands in the window of the action that brings it, at a place
+of that window: `list-confirm` or `about-confirm`. Its start is 27 pixels
+after the start of the window. So it is in the middle of the width, and the
+odd pixel goes after it. Its top left pixel is on a whole screen pixel: the
+kit moves each distance of the place to the nearest screen pixel.
+
+The confirmation of a removal counts its top from the end of the rows. So it
+moves with the bottom of the list window, and its two actions stay near the
+thumb on each phone. An example: on a screen of 393 by 852 points the rows
+end at screen pixel 2291. 138 times `pixel` is 592 screen pixels, so the top
+of the confirmation is screen pixel 1699. `screens/library.html` gives the
+numbers of two other phones.
 
 The table gives `pixel` for each width of an iPhone that the app is for.
 The list of the phones and Display Zoom are from the memory of the designer.
@@ -321,6 +334,7 @@ but where the table gives another top.
 | `list-field-clear` | 216, 10 | The control that clears the text |
 | `list-field-edge` | 129, 7, 94, 12 | The lit edge of the box with the keyboard: a line of 1 pixel |
 | `list-time` | 198, 23 | The minutes in the small box. The colon is at 207 and the seconds at 211 |
+| `list-confirm` | 27, -138 | The confirmation of a removal, from the top of `window-list-bottom`. Its top is 138 pixels over the end of the rows, and 60 pixels of the rows are under it. Each line of text over three puts the top `confirm-line` pixels higher, so the actions stay at their place. If the rows are not as high as that distance, the top of the confirmation is the top of the rows |
 | `list-tap-button-1` | 7, 0, 33, 33 | The tap area of the first button under the list, from the top of `window-list-bottom`: ADD, and BACK on the level of the chapters. It ends where `list-tap-button-2` starts |
 | `list-tap-button-2` | 40, 0, 33, 33 | The tap area of the second button, REM. It starts with the bar before the button: 3 pixels of the picture |
 | `list-tap-button-3` | 69, 0, 33, 33 | The tap area of the third button, SORT. It starts with the bar before the button |
@@ -351,6 +365,7 @@ A task window counts them from the top left pixel of its top picture.
 | `about-row` | 12, 111, 251, 33 | The row of the repository. Its text has the top 123 |
 | `about-account` | 16, 149 | The account line |
 | `about-buttons` | 11, 176 | The two actions of the About window |
+| `about-confirm` | 27, 89 | The confirmation of Sign out, as frame B3 of `screens/about.html` draws it |
 
 ## Pictures
 

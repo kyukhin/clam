@@ -3,7 +3,8 @@
 ///
 /// Each place gives its numbers in the order of `skin.md`: a start, a top, a width and a height.
 /// Two places differ. `listRows` has three numbers: its start, its top and its width. `listBar` has
-/// two: its start and its width.
+/// two: its start and its width. The top of `listConfirm` is negative: it is counted up from the top
+/// of `window-list-bottom`.
 public enum PlaceName: SkinName {
   case mainLampPlay
   case mainLampBusy
@@ -31,6 +32,7 @@ public enum PlaceName: SkinName {
   case listFieldClear
   case listFieldEdge
   case listTime
+  case listConfirm
   case listTapButton1
   case listTapButton2
   case listTapButton3
@@ -47,6 +49,7 @@ public enum PlaceName: SkinName {
   case aboutRow
   case aboutAccount
   case aboutButtons
+  case aboutConfirm
 
   /// The value of `skin.md`.
   public var standard: Place {
@@ -77,6 +80,7 @@ public enum PlaceName: SkinName {
     case .listFieldClear: Place(216, 10)
     case .listFieldEdge: Place(129, 7, 94, 12)
     case .listTime: Place(198, 23)
+    case .listConfirm: Place(27, -138)
     case .listTapButton1: Place(7, 0, 33, 33)
     case .listTapButton2: Place(40, 0, 33, 33)
     case .listTapButton3: Place(69, 0, 33, 33)
@@ -93,6 +97,7 @@ public enum PlaceName: SkinName {
     case .aboutRow: Place(12, 111, 251, 33)
     case .aboutAccount: Place(16, 149)
     case .aboutButtons: Place(11, 176)
+    case .aboutConfirm: Place(27, 89)
     }
   }
 }
