@@ -1,6 +1,6 @@
 # E-07: Library screen
 
-> Status: approved by kyukhin 2026-12-24 · Milestone: v0.1.0 · Epic: #12 · Tickets: #175 (T0), #176 (T1), #177 (T2), #178 (T3), #179 (T4), #180 (T5), #181 (T6) · Updated: 2026-12-29
+> Status: approved by kyukhin 2026-12-24 · Milestone: v0.1.0 · Epic: #12 · Tickets: #175 (T0), #176 (T1), #177 (T2), #178 (T3), #179 (T4), #180 (T5), #190 (T5a), #181 (T6) · Updated: 2026-12-30
 
 Read first: `docs/architecture/OVERVIEW.md`. `docs/design/README.md`,
 `docs/design/skin.md` and the page `docs/design/screens/library.html`. The
@@ -241,7 +241,7 @@ each new module fits a row of its table. So no ADR is necessary, and
 |---|---|---|---|
 | `LibraryCore`, new | Core | `SourceAPI` | The books, the chapters, their order and the search |
 | `FeatureLibrary`, new | Phone screens | `LibraryCore`, `SourceAPI`, `DesignSystem`, `Localization` | The list window and its model |
-| `DesignSystem` | UI resources | nothing | Two things that the kit lacks ("The kit") |
+| `DesignSystem` | UI resources | nothing | Three things that the kit lacks ("The kit") |
 | `Localization` | UI resources | nothing | The texts of the window, with the accessor type `LibraryStrings`. The texts of the sound check go |
 | `SourceFake` | Sources | `SourceAPI` | 12 more books in the standard catalog |
 | `FeatureSoundCheck` | — | — | Gone |
@@ -329,7 +329,8 @@ views of it: `LibraryWindow` and `LibraryConfirmation`.
 
 ### The kit
 
-`DesignSystem` gets two things, each from `skin.md`. None is a new piece.
+`DesignSystem` gets three things. None is a new piece. The first two are each
+from `skin.md`.
 
 - The pattern behind a confirmation, by the rule of `scrim`. A square of the
   pattern is one pixel of the look, and the pattern covers the whole screen.
@@ -338,6 +339,16 @@ views of it: `LibraryWindow` and `LibraryConfirmation`.
   the search field and its clear control get their tap areas from the five.
   `LibraryConfirmation` reads `list-confirm`. In E-07 nothing reads
   `about-confirm`, the place of frame B3 of `about.html`.
+- The call that tells the row at the top of a list. `KitList` has the new
+  argument `onTopRowChange: ((Int) -> Void)? = nil`. The row is the first row
+  that shows, from 0, also when only a part of it shows. The list calls one
+  time for each change of that row. A list that comes on the screen at
+  `initialRow` over 0 tells the row that it settles on. That row is `initialRow`, or
+  the last row that can be at the top when `initialRow` is past it. No call comes while nothing scrolls the
+  list, a tap on a row included. The call draws nothing, and a list with no call
+  is as it was. #181 needs it for BACK, and `FeatureLibrary` does not use it
+  before #181. With the argument `-ClamPressProbe` the list of K5 of the gallery
+  has the call. A second probe line holds the last row and the count of calls.
 
 The kit has the line of text in the black box, for L7a and L9. It is the
 scrolling title at its place `listBox`.
@@ -415,7 +426,7 @@ gets no new file.
 | C7 | For facts that the test gives, a row of a book has its percent and its place by the last listening. The row of the book in the player is marked, and so is the row of its chapter. A row of a chapter has its number and its duration. | T4 | Unit: `LibraryModelRowTests` of `FeatureLibraryTests` |
 | C8 | The texts are those of "Texts". Each is a key of the String Catalog with an English text and no other language, in letters of Basic Latin. | T4 | Unit: `LibraryStringsTests` of `LocalizationTests` |
 | C9 | In the app a UI test finds each control of the list window by its label, with its trait and its state. It does so in the retro skin and in the plain skin. It finds no decoration, ADD included, and no part of the main window. The accessibility audit of XCUITest finds no element without a description. | T5, T6 | UI test: `LibraryUITests`, with `testEachControlHasItsLabelItsTraitAndItsStateInTheRetroSkin`, `testEachControlHasItsLabelItsTraitAndItsStateInThePlainSkin`, `testNoDecorationAndNoPartOfTheMainWindowIsAnElementThatTheUserCanFind` and `testTheAccessibilityAuditFindsNoElementWithoutADescription` |
-| C10 | In the app: a text in the search field leaves the rows that have it. REM, a book and "Remove" take the row away. A tap on the book of 80 chapters shows them. SORT changes rows 4, 5, 9 and 10, and BACK returns to the books. | T5, T6 | UI test: `LibraryUITests`, with `testATextInTheSearchFieldLeavesTheRowsThatHaveItAndClearBringsEachBookBack`, `testRemABookAndRemoveTakeTheRowAwayAndCancelChangesNothing` and `testTheRemovalFollowsTheSearchAndTheConfirmationNamesTheBook` |
+| C10 | In the app: a text in the search field leaves the rows that have it. REM, a book and "Remove" take the row away. A tap on the book of 80 chapters shows them. SORT changes rows 4, 5, 9 and 10, and BACK returns to the books. In the gallery, the list of K5 tells the row at its top. It tells 3 when it comes on the screen at row 3. After a slow drag the last row that it told is the row at the top. It makes one call at most for each row that passed the top. No call comes while nothing scrolls the list, a tap on a row included. This holds in the retro skin and in the plain skin. A list with no call is as it was. | T5, T5a, T6 | UI test: `LibraryUITests`, with `testATextInTheSearchFieldLeavesTheRowsThatHaveItAndClearBringsEachBookBack`, `testRemABookAndRemoveTakeTheRowAwayAndCancelChangesNothing` and `testTheRemovalFollowsTheSearchAndTheConfirmationNamesTheBook`. T5a: `KitGalleryUITests`, with `testTheListOfK5TellsTheRowAtItsTopInTheRetroSkin` and `testTheListOfK5TellsTheRowAtItsTopInThePlainSkin`. Unit: `TopRowTellingTests` of `DesignSystemTests`, because a render has no scroll view |
 | C11 | The widths of the screen are 375, 393 and 440 points. At each, a control in the bottom of the list window has the area of its place `list-tap-*`, to the screen pixel. Each other control has an area of 44 by 44 points or more. Two areas that are on the screen at the same time share no point, with the keyboard and without it. | T0, T3, T5, T6 | Unit: `DesignSystemTests`, with `ButtonAreaTests` and `FieldAreaTests`. UI test: `LibraryUITests`, with `testRemAndTheClearControlHaveTheAreasOfTheirPlaces`, `testTheSearchFieldAnswersATapOnItsAreaAndNotOutsideIt`, `testTwoAreasThatAreOnTheScreenTogetherShareNoPoint` and `testEachOtherControlHas44PointsOrMore`. By hand by QA: the test at each width |
 | C12 | The frames are L1, L2, L4 to L13, L17 to L19, L20a and L20b. The window is as they draw it, at 375, 393 and 440 points. The pattern behind the confirmation follows the rule of `scrim`. The confirmation stands at the place `list-confirm`, to the screen pixel. | T3, T5, T6 | Unit: `DesignSystemTests`, for the pattern, with `ScrimPatternTests`. Unit: `LibraryLayoutTests` of `FeatureLibraryTests`, for the sums of the window and of `list-confirm`. For the place, the tests have the three tops of the table of the page. They also have a text of four lines, and rows less than 138 pixels high. UI test: `LibraryUITests`, with `testTheListWindowEndsAtTheKeyboardWhileItIsOnTheScreen`, `testTheScreenshotsOfTheFrames` `testTheConfirmationStandsAtItsPlace`, which finds the confirmation at its place, to the screen pixel, and `testTheTappedRowKeepsTheBarOfARowUnderTheFingerWhileTheConfirmationIsOnTheScreen`. By hand by QA: the screenshots of `LibraryUITests`, each next to its frame. The screenshot of the confirmation goes next to L20a at 375 points, L7b at 393 and L20b at 440 |
 | C13 | The root of the phone is the main screen. With `-ClamRoot stage1` it is the stub of E-01 and the gallery, and their UI tests pass. Each word of `-ClamFake` gives its state. After a failure, "Try again" brings the rows. | T5, T6 | UI tests: `LibraryUITests`, with `testTheRootIsTheMainScreenWithTheBooksOfTheLibrary`, `testTheWordNoBookGivesTheMessageOfAnEmptyLibraryWithNoAction`, `testTheWordBooksWaitGivesTheMessageOfALibraryThatReads` and `testTheWordBooksFailGivesTheReasonAndTryAgainBringsTheRows`. Also `AboutScreenUITests` and `KitGalleryUITests`, which start the app with `-ClamRoot stage1` |
@@ -570,3 +581,10 @@ decisions 1, 2 and 3 of "Decisions", and "History".
   UI test of the place now takes the width of the picture as the edge of 220
   pixels, as the kit draws it. At 466 points the difference of two edges is one
   screen pixel more. No behavior of the spec changed.
+- 2026-12-30: #190 (T5a) built the call of "The kit". `KitList` tells the row at its top with
+  `onTopRowChange`. The scroll view reports the offset 0 once before the list appears. Then the
+  list scrolls to `initialRow`. So the list does not tell a report that comes before it appears.
+  The gallery has the second probe line. The test names of C10 are in the plan.
+- 2026-12-30: the review of #190 found that a list with fewer rows than its place holds cannot
+  scroll to `initialRow`, so it stays at row 0. The call now tells the row that the list settles
+  on, not `initialRow`. C10 has a unit test for it, because the gallery has no short list.

@@ -91,6 +91,7 @@ private struct ListWindowStack: View {
 
   @Environment(\.pixel) private var pixel
   @Environment(\.displayScale) private var displayScale
+  @Environment(\.topRowProbe) private var probe
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -99,7 +100,8 @@ private struct ListWindowStack: View {
         rowCount: ListBoard.rowCount,
         rowsHeight: ListBoard.rowsHeight(pixel: pixel, scale: Double(displayScale)),
         marked: ListBoard.marked, held: ListBoard.held, initialRow: ListBoard.firstPageRow,
-        row: ListBoard.row, identifier: { Identifier.listRow($0) }
+        row: ListBoard.row, identifier: { Identifier.listRow($0) },
+        onTopRowChange: probe.map { probe in { probe.told($0) } }
       )
       Panel(.windowListBottom) {
         KitTextFieldSample(.list, prompt: Strings.fieldPrompt, hasKeyboard: false)

@@ -43,16 +43,24 @@ public struct KitGalleryView: View {
     /// The line over the first board that tells the pressed looks, when the app is launched with
     /// `pressProbeArgument`.
     public static let pressProbe = "kitgallery.press.probe"
+
+    /// The second line under it: the last row that the list of K5 told as the row at its top, and
+    /// how many times it told.
+    public static let topRowProbe = "kitgallery.toprow.probe"
   }
 
   /// The launch argument that makes the gallery record the pressed looks, the taps and the
   /// vibrations of its pieces and show the summary in a line over the first board, for the UI
-  /// test. Without it the gallery has no such line.
+  /// test. It also makes the list of K5 tell the row at its top, with a second line for that. Without
+  /// it the gallery has no such line.
   public static let pressProbeArgument = "-ClamPressProbe"
 
   @State private var recorder: PressRecorder? =
     ProcessInfo.processInfo.arguments.contains(KitGalleryView.pressProbeArgument)
     ? PressRecorder() : nil
+  @State private var topRow: TopRowProbe? =
+    ProcessInfo.processInfo.arguments.contains(KitGalleryView.pressProbeArgument)
+    ? TopRowProbe() : nil
 
   public init() {}
 
@@ -60,6 +68,9 @@ public struct KitGalleryView: View {
     VStack(alignment: .center, spacing: 16) {
       if let recorder {
         Text(verbatim: recorder.summary).accessibilityIdentifier(Identifier.pressProbe)
+      }
+      if let topRow {
+        Text(verbatim: topRow.summary).accessibilityIdentifier(Identifier.topRowProbe)
       }
       ForEach(KitBoard.allCases, id: \.self) { board in
         VStack(alignment: .center, spacing: 8) {
@@ -71,6 +82,7 @@ public struct KitGalleryView: View {
       }
     }
     .environment(\.pressRecorder, recorder)
+    .environment(\.topRowProbe, topRow)
     // The record is the port too: it counts each vibration that a piece asks for and asks iOS for
     // none.
     .transformEnvironment(\.pressPort) { port in

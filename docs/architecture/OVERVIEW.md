@@ -204,6 +204,10 @@ Test targets    LocalizationTests       ──► Localization
   one light impact at the touch. The environment key `pressPort` holds it. The
   real port is the only code of `Packages/` and `App/` that asks iOS for a
   vibration. Spec E-05, "The vibration" (#172).
+  `KitList` can tell its screen the row at its top. Its optional argument
+  `onTopRowChange` gets the first row that shows, from 0. The list calls it one
+  time for each change of that row. It draws nothing. Spec E-07, "The kit"
+  (#190).
 - `SkinRetro` (layer "Skins"): the retro skin `RetroSkin`, the look of
   `docs/design/skin.md`. It gives each color, picture and alphabet, and asks for
   the dark look of iOS. Its pictures are data sets of its asset catalog, made by
@@ -224,7 +228,8 @@ Test targets    LocalizationTests       ──► Localization
   argument `-ClamPressProbe` the gallery records the pressed looks, the taps
   and the vibrations of its pieces. The record is the port, so iOS gets no ask.
   The gallery shows one line about the record over its first board, for the UI
-  test.
+  test. With the same argument the list of K5 tells the row at its top. A second
+  line holds the last row and the count of calls.
   Spec E-05, "The gallery and the assembly" (#144).
 - `FeatureAbout` (layer "Phone screens"): the version model `AboutModel`, made
   from an info dictionary that is handed in, and the screen `AboutView`. Of the

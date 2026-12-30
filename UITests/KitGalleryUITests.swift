@@ -605,6 +605,104 @@ final class KitGalleryUITests: XCTestCase {
     XCTAssertEqual(after.taps, before.taps, "a scroll is no tap")
   }
 
+  /// What the second line of the probe says: the last row that the list of K5 told as the row at its
+  /// top, and how many times it told. The app writes the line only when it is launched with
+  /// `-ClamPressProbe`. `row` is nil while the list told nothing.
+  private struct TopRowReading {
+    let row: Int?
+    let calls: Int
+  }
+
+  private func topRowReading(_ app: XCUIApplication) -> TopRowReading {
+    let line = app.staticTexts["kitgallery.toprow.probe"].label
+    let numbers = line.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
+    XCTAssertEqual(line.hasPrefix("top row none"), numbers.count == 1, "the line is \(line)")
+    XCTAssertTrue(numbers.count == 1 || numbers.count == 2, "the line is \(line)")
+    return TopRowReading(
+      row: numbers.count == 2 ? numbers.first : nil, calls: numbers.last ?? -1)
+  }
+
+  /// The row at the top of the list of K5 as the screen shows it: the first row that has more than
+  /// a screen pixel under the top of the list. `listTop` is the top of the list, which is the top of
+  /// row 3 while the list stands where it came. The rows under the finger are pictures with no
+  /// element, so the count goes from a row that is an element: all the rows are as high as the
+  /// first one and stand one under another.
+  private func rowAtTheTop(_ app: XCUIApplication, listTop: CGFloat) -> Int? {
+    let anchors = rowButtons(app).allElementsBoundByIndex.compactMap {
+      element -> (row: Int, top: CGFloat, height: CGFloat)? in
+      guard let row = Int(element.identifier.split(separator: ".").last ?? "") else { return nil }
+      guard element.frame.maxY > listTop else { return nil }
+      return (row, element.frame.minY, element.frame.height)
+    }
+    guard let anchor = anchors.min(by: { $0.row < $1.row }), anchor.height > 0 else { return nil }
+    let rows = ((listTop + tolerance - anchor.top) / anchor.height).rounded(.down)
+    return anchor.row + Int(rows)
+  }
+
+  /// The list of K5 comes on the screen at row 3 and tells 3, one time (spec E-07, C10). A tap on a
+  /// row moves nothing, so it tells nothing more. Slow drags of about one row tell the row at the
+  /// top after each drag, one call for each row that passed the top.
+  private func checkTheListTellsItsTopRow(plain: Bool) {
+    let app = launchApp(plain: plain, probe: true)
+    let first = app.buttons["kitgallery.k5.row.3"]
+    reveal(first, in: app)
+    putTheListOnTheScreen(app, firstRow: first)
+    let listTop = first.frame.minY
+    let rowHeight = first.frame.height
+    // AC1: the row it came at, told one time, as the list comes on the screen.
+    let start = topRowReading(app)
+    XCTAssertEqual(start.row, 3, "the list came at row 3")
+    XCTAssertEqual(start.calls, 1, "the list told its first row more than one time")
+    // AC3: a tap on a row scrolls nothing and tells nothing.
+    app.buttons["kitgallery.k5.row.4"].tap()
+    XCTAssertEqual(rowAtTheTop(app, listTop: listTop), 3, "a tap moved the list")
+    let afterTap = topRowReading(app)
+    XCTAssertEqual(afterTap.row, start.row)
+    XCTAssertEqual(afterTap.calls, start.calls, "a tap on a row made a call")
+    // AC2: five short drags of about one row each, with a check after each. The finger goes down
+    // on the last row of the screen. A drag may give no event for a row that passed the top, so a
+    // check after a drag counts the rows that it moved: no row moved, no call; one row moved, one
+    // call; more rows moved, a call for at least the last of them and for no more than the rows.
+    let origin = app.coordinate(withNormalizedOffset: .zero)
+    let from = origin.withOffset(CGVector(dx: first.frame.midX, dy: listTop + 6.5 * rowHeight))
+    var before = start
+    var oneRowMoves = 0
+    for drag in 1...5 {
+      let topBefore = rowAtTheTop(app, listTop: listTop) ?? -1
+      from.press(
+        forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -1.2 * rowHeight)),
+        withVelocity: .slow, thenHoldForDuration: 0.5)
+      let top = rowAtTheTop(app, listTop: listTop) ?? -1
+      let after = topRowReading(app)
+      let moved = top - topBefore
+      let calls = after.calls - before.calls
+      XCTAssertGreaterThanOrEqual(moved, 0, "drag \(drag): the list moved back")
+      XCTAssertEqual(after.row, top, "drag \(drag): the last call is not the row at the top")
+      if moved == 0 {
+        XCTAssertEqual(calls, 0, "drag \(drag): a call came and the top row did not change")
+      } else {
+        XCTAssertGreaterThanOrEqual(calls, 1, "drag \(drag): the top row changed with no call")
+        XCTAssertLessThanOrEqual(calls, moved, "drag \(drag): more than one call for a row")
+      }
+      if moved == 1 {
+        oneRowMoves += 1
+        XCTAssertEqual(calls, 1, "drag \(drag): the row that passed the top was not told")
+      }
+      before = after
+    }
+    XCTAssertGreaterThanOrEqual(
+      (before.row ?? 0) - 3, 3, "the list did not scroll from the row")
+    XCTAssertGreaterThanOrEqual(oneRowMoves, 2, "the drags moved the list by more than a row each")
+  }
+
+  func testTheListOfK5TellsTheRowAtItsTopInTheRetroSkin() {
+    checkTheListTellsItsTopRow(plain: false)
+  }
+
+  func testTheListOfK5TellsTheRowAtItsTopInThePlainSkin() {
+    checkTheListTellsItsTopRow(plain: true)
+  }
+
   /// A button that does not work, a slider, a text field and the control that clears a text ask for
   /// no vibration (spec E-05, C17).
   func testADisabledButtonASliderATextFieldAndTheClearControlAskForNoVibration() {
