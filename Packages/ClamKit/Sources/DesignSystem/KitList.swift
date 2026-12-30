@@ -99,6 +99,57 @@ public struct KitRowAction {
   }
 }
 
+/// What a list tells its screen about the row at its top (`KitList.init`, `onTopRowChange`): a row
+/// once for each change of it. A list that comes on the screen at `initialRow` over 0 tells the row
+/// that it settles on when it appears: `initialRow`, or the last row that can be at the top when
+/// `initialRow` is past it. A list at row 0 tells nothing until it scrolls, and nothing that stands still
+/// tells anything. It is a value of its own so that a test can call it, as a render has no scroll
+/// view that reports an offset.
+///
+/// The scroll view reports the offset 0 once before the list appears, and the scroll to
+/// `initialRow` comes after it. That report is no change of the user's list, so a report before
+/// `appear()` is not told.
+struct TopRowTelling: Equatable {
+  /// The row of the top of the list before any change: the row it came on the screen at.
+  private let start: Int
+  /// The last row that was told, or nil when nothing was told.
+  private var told: Int?
+  private var hasAppeared = false
+
+  init(initialRow: Int) {
+    start = initialRow
+  }
+
+  /// The last row that can be at the top of a list of `count` rows of `rowHeight`, in a place of
+  /// rows that is `viewport` high, all in points. A list that is no taller than its place cannot
+  /// scroll, so its last top row is 0. The tiny allowance keeps 15.9999999 from being 15.
+  static func lastTopRow(count: Int, rowHeight: Double, viewport: Double) -> Int {
+    guard count > 0, rowHeight > 0 else { return 0 }
+    let travel = Double(count) * rowHeight - viewport
+    guard travel > 0 else { return 0 }
+    return min(Int((travel / rowHeight + 1e-9).rounded(.down)), count - 1)
+  }
+
+  /// The row to tell when the list appears: the row it settles on, when it comes at an
+  /// `initialRow` over 0. That is the row it comes at, or `lastTopRow` when the scroll to that row
+  /// stops short of it, and then it can be 0. A list that comes at row 0 tells nothing.
+  mutating func appear(lastTopRow: Int) -> Int? {
+    guard !hasAppeared else { return nil }
+    hasAppeared = true
+    let row = min(start, max(lastTopRow, 0))
+    told = row
+    return start > 0 ? row : nil
+  }
+
+  /// The row to tell when `row` is the row at the top of the list now, or nil when that row is the
+  /// one that the screen knows, or when the list has not appeared yet.
+  mutating func change(to row: Int) -> Int? {
+    guard hasAppeared, row != (told ?? start) else { return nil }
+    told = row
+    return row
+  }
+}
+
 /// A list of rows (spec E-05, "The kit", List and row): the rows in the black place of a list
 /// window, between its two sides, with a thumb at the side. It stands from the top of the place of
 /// the rows, so it is put under the top of its window and over the bottom of it.
@@ -123,6 +174,13 @@ public struct KitRowAction {
 /// `held` draws the rows of the set as rows under the finger and as nothing more: they answer no
 /// tap and VoiceOver does not read them. The kit gallery draws a row under the finger with it.
 /// `initialRow` is the row at the top of the list when it comes on the screen.
+///
+/// `onTopRowChange` tells the screen the row at the top of the list, from 0: the first row that
+/// shows, also when only a part of it does. The list calls it one time for each change of that row,
+/// and when it comes on the screen at an `initialRow` over 0, with the row it settles on. That row
+/// is `initialRow`, or the last row that can be at the top when `initialRow` is past it. It makes
+/// no call while nothing scrolls the list, a tap on a row included. It draws nothing and changes
+/// nothing else.
 public struct KitList: View {
   private let rowCount: Int
   private let rowsHeight: CGFloat
@@ -133,8 +191,10 @@ public struct KitList: View {
   private let identifier: (Int) -> String?
   private let actions: (Int) -> [KitRowAction]
   private let select: (Int) -> Void
+  private let onTopRowChange: ((Int) -> Void)?
 
   @State private var firstRow: Int
+  @State private var telling: TopRowTelling
   @State private var thumbTop: Int?
   @State private var position = ScrollPosition()
   @Environment(\.skin) private var skin
@@ -146,7 +206,8 @@ public struct KitList: View {
     initialRow: Int = 0,
     row: @escaping (Int) -> KitRowContent, identifier: @escaping (Int) -> String? = { _ in nil },
     actions: @escaping (Int) -> [KitRowAction] = { _ in [] },
-    select: @escaping (Int) -> Void = { _ in }
+    select: @escaping (Int) -> Void = { _ in },
+    onTopRowChange: ((Int) -> Void)? = nil
   ) {
     self.rowCount = rowCount
     self.rowsHeight = rowsHeight
@@ -157,7 +218,9 @@ public struct KitList: View {
     self.identifier = identifier
     self.actions = actions
     self.select = select
+    self.onTopRowChange = onTopRowChange
     _firstRow = State(initialValue: initialRow)
+    _telling = State(initialValue: TopRowTelling(initialRow: initialRow))
   }
 
   public var body: some View {
@@ -200,6 +263,7 @@ public struct KitList: View {
           offset: Double(geometry.contentOffset.y), rowHeight: Double(rowHeight), count: rowCount)
       } action: { _, first in
         firstRow = first
+        if let row = telling.change(to: first) { onTopRowChange?(row) }
       }
       .onScrollGeometryChange(for: Int.self) { geometry in
         ListThumb.place(
@@ -219,6 +283,9 @@ public struct KitList: View {
     .pixelPicture()
     .onAppear {
       if initialRow > 0 { position.scrollTo(y: CGFloat(initialRow) * rowHeight) }
+      let last = TopRowTelling.lastTopRow(
+        count: rowCount, rowHeight: Double(rowHeight), viewport: Double(viewport))
+      if let row = telling.appear(lastTopRow: last) { onTopRowChange?(row) }
     }
   }
 

@@ -465,3 +465,7 @@ recommendations: see the History line of 2026-12-22.
   so its test counts one button less. `PlaceName` also has the two new
   names `listConfirm` and `aboutConfirm` of `skin.md`. The status stays
   `implemented`.
+- 2026-12-30: #190 (T5a of E-07) gave `KitList` the optional argument `onTopRowChange`. The list
+  tells its screen the row at its top, one time for each change of it. The look and the tap
+  areas do not change, and a list with no call is as it was. With `-ClamPressProbe` the list of
+  K5 has the call, and the gallery shows a second line about it. The status stays `implemented`.
