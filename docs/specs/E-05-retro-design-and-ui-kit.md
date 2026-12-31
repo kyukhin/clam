@@ -469,3 +469,7 @@ recommendations: see the History line of 2026-12-22.
   tells its screen the row at its top, one time for each change of it. The look and the tap
   areas do not change, and a list with no call is as it was. With `-ClamPressProbe` the list of
   K5 has the call, and the gallery shows a second line about it. The status stays `implemented`.
+- 2026-12-31: #192 (T5b of E-07) changed `TextWrap` of "The kit", the rows Message and
+  Confirmation. A word that is wider than a line is now broken from one layout of the word, not
+  from a layout of each shorter start. The lines, the look and the tests of E-05 do not change.
+  The status stays `implemented`.
