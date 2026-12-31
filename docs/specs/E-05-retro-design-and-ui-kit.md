@@ -342,7 +342,7 @@ that call cuts no delay.
 | C14 | The documents follow, as "Documents that follow" says. | T1, T2, T3, T6, T7, T8, T9 | QA reads them and runs `make lint` |
 | C15 | On kyukhin's phone the icon and the gallery are as the pages draw them. | T5, T6, T8 | By hand on the device, kyukhin: the steps below |
 | C16 | A button and a row look pressed from the touch of the finger. For a quick tap the look stands as long as the finger is down. The tap is still answered. A finger that goes down on a button and scrolls the gallery ends the look and taps nothing. A disabled button never looks pressed. | T8 | UI test: `KitGalleryUITests` (`testAQuickTapShowsThePressedLookFromTheTouchAndStillAnswersTheTap`, `testAFingerThatScrollsTheGalleryFromAButtonEndsThePressedLookAndTapsNothing`, `testADisabledButtonShowsNoPressedLookAndAnswersNoTap`). Unit: `FingerDownTests` |
-| C17 | Each piece asks for one vibration at each touch, or for none, as the rule "The vibration" says. | T9 | Unit: `FingerDownTests` (`aTouchThatBeginsAPressAsksOnceForTheViewThatWasPressed`, `aMoveAScrollAndTheLiftAskNoMore`, `eachNewTouchAsksAgain`, `aTouchOutsideTheAreaAsksNothing`, `withVoiceOverOnATouchAsksNothingAndStillPresses`, `theRecordIsAPortAndCountsTheVibrationsInItsSummary`, `theRealPortAsksNothingOfIOSForAViewThatHasNoWindow`), with a counter as the port. UI test: `KitGalleryUITests` (`testATapOnAButtonARowAndTheCrossAsksForOneVibration`, `testAFingerThatScrollsTheGalleryFromAButtonAsksForOneVibration`, `testAFingerThatScrollsTheListFromARowAsksForOneVibration`, `testADisabledButtonASliderATextFieldAndTheClearControlAskForNoVibration`), by the count in the line of `-ClamPressProbe`. By hand on the device, kyukhin: the steps below |
+| C17 | Each piece asks for one vibration at each touch, or for none, as the rule "The vibration" says. | T9 | Unit: `FingerDownTests` (`aTouchThatBeginsAPressAsksOnceForTheViewThatWasPressed`, `aMoveAScrollAndTheLiftAskNoMore`, `eachNewTouchAsksAgain`, `aTouchOutsideTheAreaAsksNothing`, `withVoiceOverOnATouchAsksNothingAndStillPresses`, `theRecordIsAPortAndCountsTheVibrationsInItsSummary`, `theRealPortAsksNothingOfIOSForAViewThatHasNoWindow`), with a counter as the port. UI test: `KitGalleryUITests` (`testATapOnAButtonARowAndTheCrossAsksForOneVibration`, `testAFingerThatScrollsTheGalleryFromAButtonAsksForOneVibration`, `testAFingerThatScrollsTheListFromARowAsksForOneVibration`, `testADisabledButtonASliderATextFieldAndTheClearControlAskForNoVibration`), by the count in the line of `-ClamPressProbe`. The last test reads the count for each piece after the `reveal` of that piece (`assertNoVibration`). By hand on the device, kyukhin: the steps below |
 
 **The device check, C15.** It needs a TestFlight build, on kyukhin's word.
 
@@ -473,3 +473,10 @@ recommendations: see the History line of 2026-12-22.
   Confirmation. A word that is wider than a line is now broken from one layout of the word, not
   from a layout of each shorter start. The lines, the look and the tests of E-05 do not change.
   The status stays `implemented`.
+- 2026-12-31: #189 made the no-vibration test of the gallery stable (C17, C14). The test read the
+  count one time, before the first `reveal`, and compared each piece with it. A `reveal` drags the
+  gallery from the left side of the screen. There the area of a button of K6 took the drag as its
+  touch. The area of "Back" starts 3 points left of the screen at 440 points. A touch that becomes
+  a scroll gives one vibration by the rule "The vibration". So the test counted it for the piece.
+  The code is right and the test was wrong. Now each piece has its own count, read after its
+  `reveal`. The status stays `implemented`.
