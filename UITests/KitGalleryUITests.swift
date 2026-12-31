@@ -703,36 +703,53 @@ final class KitGalleryUITests: XCTestCase {
     checkTheListTellsItsTopRow(plain: true)
   }
 
+  /// Does the touches of one piece that the test has revealed, and checks that they asked for no
+  /// vibration. The count is read right before the touches, after `reveal`: `reveal` drags the
+  /// gallery from the left side of the screen, and at that place stands the area of a button (the
+  /// area of a button of K6 reaches the left edge), so a drag can be the touch of a button, and a
+  /// touch that becomes a scroll vibrates once by the rule "The vibration" (spec E-05, C17). That
+  /// vibration is of the drag and not of the piece.
+  private func assertNoVibration(
+    _ app: XCUIApplication, _ piece: String, touches: () -> Void
+  ) {
+    let before = pressReading(app)
+    touches()
+    XCTAssertEqual(pressReading(app).vibrations, before.vibrations, piece)
+  }
+
   /// A button that does not work, a slider, a text field and the control that clears a text ask for
-  /// no vibration (spec E-05, C17).
+  /// no vibration (spec E-05, C17). Each piece has its own count, read after its `reveal`.
   func testADisabledButtonASliderATextFieldAndTheClearControlAskForNoVibration() {
     let app = launchApp(probe: true)
-    let start = pressReading(app)
     let disabled = app.buttons.matching(
       NSPredicate(format: "label == 'Try again' AND isEnabled == false")
     ).firstMatch
     reveal(disabled, in: app)
-    disabled.tap()
-    disabled.press(forDuration: 0.3)
-    XCTAssertEqual(pressReading(app).vibrations, start.vibrations, "a disabled button")
+    assertNoVibration(app, "a disabled button") {
+      disabled.tap()
+      disabled.press(forDuration: 0.3)
+    }
     let slider = app.sliders["kitgallery.k7.volume.start"]
     reveal(slider, in: app)
-    slider.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-    XCTAssertEqual(slider.value as? String, "50 percent", "the slider answered the tap")
-    XCTAssertEqual(pressReading(app).vibrations, start.vibrations, "a slider")
+    assertNoVibration(app, "a slider") {
+      slider.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+      XCTAssertEqual(slider.value as? String, "50 percent", "the slider answered the tap")
+    }
     let field = app.textFields.matching(NSPredicate(format: "label == 'Search'")).element(
       boundBy: 0)
     reveal(field, in: app)
-    field.tap()
-    field.typeText("abc")
-    XCTAssertEqual(field.value as? String, "abc")
-    XCTAssertEqual(pressReading(app).vibrations, start.vibrations, "a text field")
+    assertNoVibration(app, "a text field") {
+      field.tap()
+      field.typeText("abc")
+      XCTAssertEqual(field.value as? String, "abc")
+    }
     let clear = app.buttons.matching(NSPredicate(format: "label == 'Clear the text'"))
       .allElementsBoundByIndex.first { abs($0.frame.midY - field.frame.midY) < 3 }
     XCTAssertNotNil(clear)
-    clear?.tap()
-    XCTAssertEqual((field.value as? String) ?? "", "", "the control cleared the text")
-    XCTAssertEqual(pressReading(app).vibrations, start.vibrations, "the control that clears")
+    assertNoVibration(app, "the control that clears") {
+      clear?.tap()
+      XCTAssertEqual((field.value as? String) ?? "", "", "the control cleared the text")
+    }
   }
 
   func testTheFieldTakesATextAndTheControlThatClearsItEmptiesTheField() {
