@@ -32,7 +32,9 @@ import SourceFake
 /// assembly".
 ///
 /// `-ClamRoot stage1` makes the root of the phone the stub of stage 1 and the kit gallery, which
-/// the UI tests of those still start. Any other value, and no argument, give the main screen.
+/// the UI tests of those still start. `-ClamRoot k5` makes it board K5 of the gallery alone, with
+/// no scroll view around it, for the UI tests of its list. Any other value, and no argument, give
+/// the main screen.
 ///
 /// `-ClamFake <word>` makes the fake source for one state, for the UI tests of the list window:
 /// `no-book` is a catalog with no book, `books-wait` holds the listing of the books until the
@@ -49,6 +51,8 @@ final class Assembly {
   enum Root {
     case main
     case stage1
+    /// Board K5 of the gallery alone, with no scroll view around it.
+    case k5
   }
 
   /// The name of the launch argument; `UserDefaults` reads `-ClamOutputVolume 0` as its argument
@@ -58,6 +62,7 @@ final class Assembly {
   private static let plainSkinValue = "plain"
   private static let rootArgument = "ClamRoot"
   private static let stage1Value = "stage1"
+  private static let k5Value = "k5"
   private static let fakeArgument = "ClamFake"
 
   let source: any MediaSource
@@ -81,7 +86,16 @@ final class Assembly {
     self.library = LibraryModel(library: library, facts: facts, onChapter: { _, _ in })
     carPlayer = MinimalPlayer(volume: Self.outputVolume(), publishesNowPlaying: true)
     skin = Self.makeSkin()
-    root = defaults.string(forKey: Self.rootArgument) == Self.stage1Value ? .stage1 : .main
+    root = Self.root(word: defaults.string(forKey: Self.rootArgument))
+  }
+
+  /// The root for a word of `-ClamRoot`, or the main screen.
+  private static func root(word: String?) -> Root {
+    switch word {
+    case stage1Value: .stage1
+    case k5Value: .k5
+    default: .main
+    }
   }
 
   /// The fake source for a word of `-ClamFake`, or the one with the standard catalog.

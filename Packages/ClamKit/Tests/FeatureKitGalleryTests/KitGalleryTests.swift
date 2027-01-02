@@ -40,6 +40,18 @@ import Testing
     #expect(KitGalleryView.caption(of: .k17) == "K17. Task window")
   }
 
+  @Test func aGalleryWithNoArgumentShowsEachBoardInTheOrderOfThePage() {
+    #expect(KitGalleryView().boards == KitBoard.allCases)
+  }
+
+  /// The root `k5` of the app shows board K5 alone (spec E-05, "The gallery and the assembly").
+  @Test func aGalleryOfSomeBoardsShowsThoseOnlyInTheOrderOfThePage() {
+    #expect(KitGalleryView(boards: [.k5]).boards == [.k5])
+    #expect(KitGalleryView(boards: [.k17, .k5, .k1]).boards == [.k1, .k5, .k17])
+    #expect(KitGalleryView(boards: [.k5, .k5]).boards == [.k5])
+    #expect(KitGalleryView(boards: []).boards.isEmpty)
+  }
+
   @Test func theCaptionOfEachBoardHasItsOwnIdentifier() {
     let identifiers = KitBoard.allCases.map { KitGalleryView.Identifier.caption($0) }
     #expect(Set(identifiers).count == KitBoard.allCases.count)

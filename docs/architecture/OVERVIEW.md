@@ -39,7 +39,7 @@ own the first, the index in `docs/specs/README.md` the second.
 | `.swift-format` | the root | The rules of `swift format`. `make lint` checks the Swift files of the checked set against them, and `make format` rewrites those files by them. Spec E-01, "Layout" and "Commands" |
 | `Clam.xcodeproj` | the root | The Xcode project, written and kept by hand: the app target `Clam`, the UI test target `ClamUITests`, the shared scheme `Clam`, and `Packages/ClamKit` as a local package. `App/` and `UITests/` are synchronized folders: a new source file needs no project edit. Spec E-01, "Layout" and "Project settings" |
 | `App/` | the root | The source of the app target: `ClamApp.swift`, `Assembly.swift`, `MainScreen.swift`, `CarSceneDelegate.swift`, `Info.plist`, `Clam.entitlements` and `Assets.xcassets`. The catalog holds the icon in three variants, the picture and the color of the screen before the first frame, all made by `scripts/make-icon.swift`. The icon is a placeholder of E-05 (#147), and the final icon replaces it. See "Modules" |
-| `UITests/` | the root | XCUITest. `LibraryUITests` starts the app and finds each control of the main screen by its label, its trait and its state. It also checks the search, the removal of a book and the areas of the controls. `AboutScreenUITests` and `KitGalleryUITests` start the app with `-ClamRoot stage1`. The first finds the three lines of the stub. The second checks each control of the kit gallery, in the retro skin and in the plain skin. Every UI test starts the app with `-ClamOutputVolume 0`, so that none is heard |
+| `UITests/` | the root | XCUITest. `LibraryUITests` starts the app and finds each control of the main screen by its label, its trait and its state. It also checks the search, the removal of a book and the areas of the controls. `AboutScreenUITests` and `KitGalleryUITests` start the app with `-ClamRoot stage1`. The first finds the three lines of the stub. The second checks each control of the kit gallery, in the retro skin and in the plain skin. Its tests that drag the list of K5 start the app with `-ClamRoot k5`. Every UI test starts the app with `-ClamOutputVolume 0`, so that none is heard |
 | `Config/` | the root | `Base.xcconfig`, `Debug.xcconfig`, `Release.xcconfig`, `Local.xcconfig.example` and `allowed-dependencies.txt`. The settings of the build live there; the project file names the files. See "Secrets". `allowed-dependencies.txt` lists the third-party code that the check `dependencies` allows: it has no entry, because the app links none (ADR-0001, "The dependency rule"; spec E-01, "Checks") |
 | `Packages/ClamKit` | | The Swift package of the app's modules, no package dependency: `Localization`, `DesignSystem`, `SkinRetro`, `FeatureKitGallery`, `FeatureAbout`, `SourceAPI`, `ContractSuite`, `SourceFake`, `PlayerCore`, `LibraryCore`, `FeatureLibrary` and `CarPlayUI`, each with a test target. See "Modules" |
 | `Tools/ClamChecks` | | The check tool `clam-checks`: a Swift package for macOS with tests, no dependency. It has the four commands of E-03: `language`, `whitespace`, `tracked-files` and `secrets`, and the commands `dependencies` and `boundaries` of E-01. `boundaries` holds ADR-0002: its layer table is the one file `Sources/ClamChecksCore/LayerTable.swift`. It also has the command `release-guard` of E-01, which `make lint` does not run: the snapshot id of the tree and the conditions of a delivery (spec E-01, "TestFlight delivery"). Spec E-03, "The check tool"; the exceptions of `whitespace`, what `dependencies` counts and what `boundaries` holds are in spec E-01, "Checks"; the rules are ADR-0002 and ADR-0006 |
@@ -340,14 +340,16 @@ Test targets    LocalizationTests       ──► Localization
   `Library` of that source, and a `MinimalPlayer` for the car scene. Only the
   car's player has the now-playing part on. The entry point `ClamApp`, with
   the SwiftUI life cycle, shows the root that `Assembly` names. The root is
-  `MainScreen`, or the stub of stage 1 with `-ClamRoot stage1`. `MainScreen`
+  `MainScreen`, the stub of stage 1 with `-ClamRoot stage1`, or board K5 of
+  the kit gallery with `-ClamRoot k5`. `MainScreen`
   puts the picture of the main window over the list window of
   `FeatureLibrary`, and the confirmation of a removal over both. It takes the
   size of the screen and the insets of the system, and it gives the list
   window the height that is left. `-ClamRoot stage1` shows `AboutView` and
   under it `KitGalleryView`, in one system scroll view with the defaults of
-  the system. These stay for the UI tests. A build from TestFlight gets no
-  argument, so it opens on `MainScreen`.
+  the system. `-ClamRoot k5` shows `KitGalleryView` with board K5 only, at
+  the top and with no scroll view around it. These stay for the UI tests. A
+  build from TestFlight gets no argument, so it opens on `MainScreen`.
   The argument `-ClamFake` takes a word that sets the fake source. `no-book`
   gives a library with no book. `books-wait` closes the gate of
   `collections()`, so that the books never come. `books-fail` fails
@@ -431,8 +433,9 @@ fills the width of the screen, and a pixel of the look is that width divided by
 of the screen. A pixel of the look is then that width divided by 275. kyukhin
 approved the spec on 2026-12-19. The kit has this rule (#166), and the gallery
 builds each board by it (#167).
-Since #180 the gallery shows only with `-ClamRoot stage1`, so a build from
-TestFlight does not show it (spec E-07, "Decisions", 1). Its code is still in
+Since #180 the gallery shows only with `-ClamRoot stage1`, and since #196
+board K5 also shows alone with `-ClamRoot k5`. So a build from TestFlight
+does not show them (spec E-07, "Decisions", 1). Its code is still in
 each build. E-15 checks that no build for App Review has it (spec E-05, "The
 gallery and the assembly").
 

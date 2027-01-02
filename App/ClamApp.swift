@@ -13,9 +13,11 @@ import SwiftUI
 ///
 /// With `-ClamRoot stage1` the root is the scroll view of stage 1: the version screen of
 /// `FeatureAbout` and under it the kit gallery (`FeatureKitGallery`), in one system scroll view with
-/// the defaults of the system. The UI tests of those two start the app so. The root sets the skin
-/// of `Assembly` in the environment and applies the look of what iOS draws that the skin names.
-/// Spec E-05, "The gallery and the assembly".
+/// the defaults of the system. The UI tests of those two start the app so. With `-ClamRoot k5` the
+/// root is board K5 of the gallery alone, with no scroll view around it, so that a finger on a row
+/// of its list has one scroll view to move: the UI tests of the list start the app so. The root
+/// sets the skin of `Assembly` in the environment and applies the look of what iOS draws that the
+/// skin names. Spec E-05, "The gallery and the assembly".
 ///
 /// `-ClamOutputVolume <0 to 1>` on the command line sets the output volume of the car's player:
 /// see `Assembly`.
@@ -44,6 +46,11 @@ struct ClamApp: App {
               KitGalleryView()
             }
           }
+        case .k5:
+          // At the top, as the gallery stands in the scroll view of stage 1: a board in the middle
+          // of the screen can start at a half screen pixel, and the board is drawn in screen pixels.
+          KitGalleryView(boards: [.k5])
+            .frame(maxHeight: .infinity, alignment: .top)
         }
       }
       .environment(\.skin, skin)
