@@ -11,6 +11,9 @@ import SwiftUI
 /// pixels the page gives them, with the caption of the page over it in the plain system look, as
 /// the stubs of stage 1 have. A board that only shows pictures and letters is hidden from VoiceOver;
 /// a board with a control gives VoiceOver the control and nothing else.
+///
+/// A gallery can show some of the boards only, in the same order: the root `k5` of the app shows
+/// board K5 alone, for the UI tests of its list.
 public struct KitGalleryView: View {
   /// The accessibility identifiers that the UI test looks for. They are written out in the test on
   /// purpose, so a changed identifier fails it.
@@ -62,7 +65,14 @@ public struct KitGalleryView: View {
     ProcessInfo.processInfo.arguments.contains(KitGalleryView.pressProbeArgument)
     ? TopRowProbe() : nil
 
-  public init() {}
+  /// The boards that the gallery shows, in the order of the page.
+  let boards: [KitBoard]
+
+  /// A gallery of `boards`, or of all the boards. The boards stand in the order of the page,
+  /// whatever the order of the argument is.
+  public init(boards: [KitBoard] = KitBoard.allCases) {
+    self.boards = KitBoard.allCases.filter(boards.contains)
+  }
 
   public var body: some View {
     VStack(alignment: .center, spacing: 16) {
@@ -72,7 +82,7 @@ public struct KitGalleryView: View {
       if let topRow {
         Text(verbatim: topRow.summary).accessibilityIdentifier(Identifier.topRowProbe)
       }
-      ForEach(KitBoard.allCases, id: \.self) { board in
+      ForEach(boards, id: \.self) { board in
         VStack(alignment: .center, spacing: 8) {
           Text(verbatim: Self.caption(of: board))
             .accessibilityAddTraits(.isHeader)

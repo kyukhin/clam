@@ -6,7 +6,10 @@ import XCTest
 /// their state, as VoiceOver finds them; the identifiers of `KitGalleryView.Identifier` are written
 /// out here on purpose, so a changed identifier fails the test. The app is launched with
 /// `-ClamRoot stage1`, which makes the stub and the gallery the root (spec E-07, "The assembly"),
-/// and with `-ClamOutputVolume 0`, as every launch is.
+/// and with `-ClamOutputVolume 0`, as every launch is. The tests that drag the list of K5 launch it
+/// with `-ClamRoot k5`, which makes board K5 alone the root, with no scroll view around it (spec
+/// E-05, "The gallery and the assembly"). In the scroll view of `stage1` a slow drag from a row goes
+/// to the list or to the gallery, and the place of the touch decides which, to a part of a point.
 @MainActor
 final class KitGalleryUITests: XCTestCase {
   /// A control of the boards: its label, how many of them there are with that label and state, and
@@ -112,11 +115,21 @@ final class KitGalleryUITests: XCTestCase {
     continueAfterFailure = false
   }
 
-  private func launchApp(plain: Bool = false, probe: Bool = false) -> XCUIApplication {
+  /// The roots of `-ClamRoot` that the tests start.
+  private enum Root: String {
+    /// The stub of stage 1 and the whole gallery, in one system scroll view.
+    case stage1
+    /// Board K5 alone, with no scroll view around it.
+    case k5
+  }
+
+  private func launchApp(
+    plain: Bool = false, probe: Bool = false, root: Root = .stage1
+  ) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments =
-      ["-ClamRoot", "stage1", "-ClamOutputVolume", "0"] + (plain ? ["-ClamSkin", "plain"] : [])
-      + (probe ? ["-ClamPressProbe"] : [])
+      ["-ClamRoot", root.rawValue, "-ClamOutputVolume", "0"]
+      + (plain ? ["-ClamSkin", "plain"] : []) + (probe ? ["-ClamPressProbe"] : [])
     app.launch()
     return app
   }
@@ -583,12 +596,13 @@ final class KitGalleryUITests: XCTestCase {
   }
 
   /// A finger that goes down on a row of the list of K5 and scrolls the list asked at the touch:
-  /// one vibration and no tap. The gallery stays where it is, so the list took the finger.
+  /// one vibration and no tap. The caption stays where it is, so the list took the finger. The root
+  /// is board K5 alone, so the list is the one scroll view under the finger.
   func testAFingerThatScrollsTheListFromARowAsksForOneVibration() {
-    let app = launchApp(probe: true)
+    let app = launchApp(probe: true, root: .k5)
     let first = app.buttons["kitgallery.k5.row.3"]
     reveal(first, in: app)
-    putTheListOnTheScreen(app, firstRow: first)
+    checkTheListIsOnTheScreen(app, firstRow: first)
     let caption = app.staticTexts["kitgallery.caption.k5"]
     let captionTop = caption.frame.minY
     let top = first.frame.minY
@@ -643,10 +657,10 @@ final class KitGalleryUITests: XCTestCase {
   /// row moves nothing, so it tells nothing more. Slow drags of about one row tell the row at the
   /// top after each drag, one call for each row that passed the top.
   private func checkTheListTellsItsTopRow(plain: Bool) {
-    let app = launchApp(plain: plain, probe: true)
+    let app = launchApp(plain: plain, probe: true, root: .k5)
     let first = app.buttons["kitgallery.k5.row.3"]
     reveal(first, in: app)
-    putTheListOnTheScreen(app, firstRow: first)
+    checkTheListIsOnTheScreen(app, firstRow: first)
     let listTop = first.frame.minY
     let rowHeight = first.frame.height
     // AC1: the row it came at, told one time, as the list comes on the screen.
@@ -890,33 +904,65 @@ final class KitGalleryUITests: XCTestCase {
     XCTAssertEqual(disabled.value as? String, "50 percent", "a disabled slider answers no finger")
   }
 
-  /// Scrolls the gallery until the whole list of K5 stands on the screen, with its first row built.
-  /// A finger at the left edge of the screen, over the frame of the list window, scrolls the
-  /// gallery and not the list. The screen of the list is seven rows.
-  private func putTheListOnTheScreen(_ app: XCUIApplication, firstRow first: XCUIElement) {
-    let origin = app.coordinate(withNormalizedOffset: .zero)
+  /// The whole list of K5 stands on the screen, with its first row built. The root `k5` puts it
+  /// there with no scroll: under the caption of the board, which stands under the status bar, and
+  /// 60 points or more over the bottom edge, where iOS takes a touch for itself. The screen of the
+  /// list is seven rows.
+  private func checkTheListIsOnTheScreen(_ app: XCUIApplication, firstRow first: XCUIElement) {
     let screen = app.windows.firstMatch.frame
+    let caption = app.staticTexts["kitgallery.caption.k5"]
     let listHeight = 7 * first.frame.height
-    for _ in 0..<8 {
-      let frame = first.frame
-      if frame.minY < 100 {
-        origin.withOffset(CGVector(dx: 5, dy: 300)).press(
-          forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: 5, dy: 500)),
-          withVelocity: .slow, thenHoldForDuration: 0.4)
-      } else if frame.minY + listHeight > screen.height - 60 {
-        origin.withOffset(CGVector(dx: 5, dy: 500)).press(
-          forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: 5, dy: 300)),
-          withVelocity: .slow, thenHoldForDuration: 0.4)
-      }
-    }
-    XCTAssertGreaterThanOrEqual(first.frame.minY, 100)
+    XCTAssertGreaterThan(first.frame.minY, caption.frame.maxY)
     XCTAssertLessThanOrEqual(first.frame.minY + listHeight, screen.height - 60)
+  }
+
+  /// The root `k5` is board K5 alone: its caption and its list, and no other board and no stub.
+  /// The list is the one scroll view, and the seven rows of its screen stand on the screen of the
+  /// phone. So a finger on a row has no other scroll view to move (spec E-05, C17).
+  func testTheRootK5IsBoardK5AloneWithItsSevenRowsOnTheScreenAndOneScrollView() {
+    let app = launchApp(root: .k5)
+    let caption = app.staticTexts["kitgallery.caption.k5"]
+    XCTAssertTrue(caption.waitForExistence(timeout: 10))
+    XCTAssertEqual(caption.label, "K5. List and row")
+    let others = [
+      "k1", "k2", "k3", "k4", "k6", "k7", "k8", "k9", "k10", "k11", "k12", "k13", "k14", "k15",
+      "k17",
+    ]
+    for board in others {
+      XCTAssertFalse(
+        app.staticTexts["kitgallery.caption.\(board)"].exists, "the root shows board \(board)")
+    }
+    XCTAssertFalse(app.staticTexts["about.title"].exists, "the root shows the stub of stage 1")
+    XCTAssertEqual(app.sliders.count, 0, "the root shows a board with a slider")
+    XCTAssertEqual(app.scrollViews.count, 1, "the list is not the one scroll view")
+    let first = app.buttons["kitgallery.k5.row.3"]
+    XCTAssertTrue(first.exists)
+    XCTAssertTrue(
+      app.scrollViews.firstMatch.buttons["kitgallery.k5.row.3"].exists,
+      "the one scroll view is not the list")
+    // The seven rows of the screen of the list are the rows 3 to 9. The rows 5 and 8 are under the
+    // finger, so they are pictures and no element.
+    let screen = app.windows.firstMatch.frame
+    let height = first.frame.height
+    XCTAssertGreaterThan(height, 0)
+    XCTAssertGreaterThanOrEqual(first.frame.minY, screen.minY)
+    XCTAssertLessThanOrEqual(first.frame.minY + 7 * height, screen.maxY + tolerance)
+    for row in [3, 4, 6, 7, 9] {
+      let element = app.buttons["kitgallery.k5.row.\(row)"]
+      XCTAssertTrue(element.exists, "row \(row) is not built")
+      XCTAssertTrue(element.isHittable, "row \(row) cannot be tapped")
+      XCTAssertEqual(
+        element.frame.minY, first.frame.minY + CGFloat(row - 3) * height, accuracy: 1,
+        "row \(row) is not in its place")
+      XCTAssertGreaterThanOrEqual(element.frame.minX, screen.minX - tolerance, "row \(row)")
+      XCTAssertLessThanOrEqual(element.frame.maxX, screen.maxX + tolerance, "row \(row)")
+    }
   }
 
   /// The list holds 23 rows and builds the rows of its screen: the rows far from the screen are not
   /// there until the list scrolls to them, and the first rows leave when it scrolls away.
   func testTheListBuildsARowWhenItComesOnTheScreen() {
-    let app = launchApp()
+    let app = launchApp(root: .k5)
     let marked = app.buttons["kitgallery.k5.row.4"]
     reveal(marked, in: app)
     XCTAssertTrue(marked.isSelected)
@@ -928,7 +974,7 @@ final class KitGalleryUITests: XCTestCase {
     let origin = app.coordinate(withNormalizedOffset: .zero)
     // The screen of the list is seven rows, and a row is as high as its first row on each phone.
     let listHeight = 7 * first.frame.height
-    putTheListOnTheScreen(app, firstRow: first)
+    checkTheListIsOnTheScreen(app, firstRow: first)
     // The finger drags the list up over the height of its screen, many times.
     let x = first.frame.midX
     let top = first.frame.minY

@@ -294,7 +294,9 @@ that call cuts no delay.
   this, against the translation rule of the developer's skill.
 - The app target makes the retro skin once, with its other objects (ADR-0002,
   rule 3). Its root is one system scroll view with the defaults of the
-  system: the two stubs, then the gallery.
+  system: the two stubs, then the gallery. With `-ClamRoot k5` the root is
+  board K5 alone, at the top and with no scroll view around it, for the UI
+  tests that drag its list.
 - The spec of the epic that replaces the root says what becomes of the
   gallery. E-15 checks that no build for App Review has it.
 
@@ -342,7 +344,7 @@ that call cuts no delay.
 | C14 | The documents follow, as "Documents that follow" says. | T1, T2, T3, T6, T7, T8, T9 | QA reads them and runs `make lint` |
 | C15 | On kyukhin's phone the icon and the gallery are as the pages draw them. | T5, T6, T8 | By hand on the device, kyukhin: the steps below |
 | C16 | A button and a row look pressed from the touch of the finger. For a quick tap the look stands as long as the finger is down. The tap is still answered. A finger that goes down on a button and scrolls the gallery ends the look and taps nothing. A disabled button never looks pressed. | T8 | UI test: `KitGalleryUITests` (`testAQuickTapShowsThePressedLookFromTheTouchAndStillAnswersTheTap`, `testAFingerThatScrollsTheGalleryFromAButtonEndsThePressedLookAndTapsNothing`, `testADisabledButtonShowsNoPressedLookAndAnswersNoTap`). Unit: `FingerDownTests` |
-| C17 | Each piece asks for one vibration at each touch, or for none, as the rule "The vibration" says. | T9 | Unit: `FingerDownTests` (`aTouchThatBeginsAPressAsksOnceForTheViewThatWasPressed`, `aMoveAScrollAndTheLiftAskNoMore`, `eachNewTouchAsksAgain`, `aTouchOutsideTheAreaAsksNothing`, `withVoiceOverOnATouchAsksNothingAndStillPresses`, `theRecordIsAPortAndCountsTheVibrationsInItsSummary`, `theRealPortAsksNothingOfIOSForAViewThatHasNoWindow`), with a counter as the port. UI test: `KitGalleryUITests` (`testATapOnAButtonARowAndTheCrossAsksForOneVibration`, `testAFingerThatScrollsTheGalleryFromAButtonAsksForOneVibration`, `testAFingerThatScrollsTheListFromARowAsksForOneVibration`, `testADisabledButtonASliderATextFieldAndTheClearControlAskForNoVibration`), by the count in the line of `-ClamPressProbe`. The last test reads the count for each piece after the `reveal` of that piece (`assertNoVibration`). By hand on the device, kyukhin: the steps below |
+| C17 | Each piece asks for one vibration at each touch, or for none, as the rule "The vibration" says. | T9 | Unit: `FingerDownTests` (`aTouchThatBeginsAPressAsksOnceForTheViewThatWasPressed`, `aMoveAScrollAndTheLiftAskNoMore`, `eachNewTouchAsksAgain`, `aTouchOutsideTheAreaAsksNothing`, `withVoiceOverOnATouchAsksNothingAndStillPresses`, `theRecordIsAPortAndCountsTheVibrationsInItsSummary`, `theRealPortAsksNothingOfIOSForAViewThatHasNoWindow`), with a counter as the port. UI test: `KitGalleryUITests` (`testATapOnAButtonARowAndTheCrossAsksForOneVibration`, `testAFingerThatScrollsTheGalleryFromAButtonAsksForOneVibration`, `testAFingerThatScrollsTheListFromARowAsksForOneVibration`, `testADisabledButtonASliderATextFieldAndTheClearControlAskForNoVibration`), by the count in the line of `-ClamPressProbe`. The last test reads the count for each piece after the `reveal` of that piece (`assertNoVibration`). The test of a scroll from a row starts the app with `-ClamRoot k5`. `testTheRootK5IsBoardK5AloneWithItsSevenRowsOnTheScreenAndOneScrollView` proves that this root has board K5 only, its seven rows on the screen and one scroll view. By hand on the device, kyukhin: the steps below |
 
 **The device check, C15.** It needs a TestFlight build, on kyukhin's word.
 
@@ -480,3 +482,12 @@ recommendations: see the History line of 2026-12-22.
   a scroll gives one vibration by the rule "The vibration". So the test counted it for the piece.
   The code is right and the test was wrong. Now each piece has its own count, read after its
   `reveal`. The status stays `implemented`.
+- 2027-01-02: #196 made the test of a scroll from a row of K5 stable (C17, C14). In the root
+  `stage1` the list of K5 is a scroll view in the system scroll view of the gallery. A slow drag
+  from a row goes to one of the two. The place of the touch decides which, to a part of a point.
+  On the iPhone Duo type, with the caption of K5 at 175.0 points, the gallery took the drag
+  5 of 5 times. The main screen has no scroll view around its list, so no user sees this. There,
+  at 466 points, 24 slow drags from a row moved the list by 140 points each. kyukhin (translated)
+  answered "1 a" to option (a), a root for the UI tests only. With `-ClamRoot k5` the root is board
+  K5 alone, at the top and with no scroll view around it. The board has the same pixels as in the
+  gallery. Four UI tests of the list start the app with it. The status stays `implemented`.
